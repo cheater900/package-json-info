@@ -272,12 +272,15 @@ export function usePackageJsonHistory(visibleColumns: Ref<ReadonlySet<string>>) 
     }
 
     /**
-     * Drops every entry's column snapshot so each one refetches when shown,
-     * then refetches the current one. Cells that failed earlier (rate limit,
-     * proxy) are cached as missing until then. Fetches still in flight
-     * started under the old settings, so their results are discarded too.
+     * Clears the lookup caches and drops every entry's column snapshot so
+     * each one refetches when shown, then refetches the current one. Cells
+     * that failed earlier (rate limit, proxy) are cached as missing until
+     * then. Lookups and fetches still in flight started under the old
+     * settings, so the refetch shares none of them and their results are
+     * discarded.
      */
     function refetchAllEntries() {
+        clearPackageInfoCache();
         for (const entry of history.value) {
             entry.visibleColumnsSnapshot = null;
             latestFetchByEntry.delete(toRaw(entry));
@@ -290,18 +293,10 @@ export function usePackageJsonHistory(visibleColumns: Ref<ReadonlySet<string>>) 
         if (!token) {
             return;
         }
-        // Lookups still in flight went out without the token; the refetch must not share them.
-        clearPackageInfoCache();
         refetchAllEntries();
     });
 
-    watch(
-        () => settings.proxyUrl,
-        () => {
-            clearPackageInfoCache();
-            refetchAllEntries();
-        },
-    );
+    watch(() => settings.proxyUrl, refetchAllEntries);
 
     // When column visibility changes, re-check whether the current entry's
     // cached data still covers every visible column - and re-fetch if not.
