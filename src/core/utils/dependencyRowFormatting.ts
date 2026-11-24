@@ -1,4 +1,5 @@
 import { formatKilobytes } from "./bytes";
+import { parseTime } from "./date";
 import { healthBand } from "./healthScore";
 import { hasLicenseWarning } from "./license";
 import { MISSING_VALUE, NUMBER_LOCALE } from "../constants";
@@ -19,20 +20,20 @@ const WEEKDAY_PREFIX_LENGTH = 4;
 const ISO_DATE_LENGTH = 10;
 
 export function fmtDate(dateStr: string | null | undefined): string {
-    const date = new Date(dateStr ?? "");
-    if (!dateStr || Number.isNaN(date.getTime())) {
+    const time = parseTime(dateStr);
+    if (time === null) {
         return MISSING_VALUE;
     }
-    return date.toDateString().slice(WEEKDAY_PREFIX_LENGTH);
+    return new Date(time).toDateString().slice(WEEKDAY_PREFIX_LENGTH);
 }
 
 /** UTC `YYYY-MM-DD`, the same in every time zone; `MISSING_VALUE` unless `value` is a valid date string. */
 export function fmtIsoDate(value: unknown): string {
-    const date = new Date(typeof value === "string" ? value : "");
-    if (Number.isNaN(date.getTime())) {
+    const time = parseTime(value);
+    if (time === null) {
         return MISSING_VALUE;
     }
-    return date.toISOString().slice(0, ISO_DATE_LENGTH);
+    return new Date(time).toISOString().slice(0, ISO_DATE_LENGTH);
 }
 
 /** Note shown on a row built from stored values; empty when the row is live. */

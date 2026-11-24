@@ -15,6 +15,7 @@ import {
     MS_PER_MONTH,
 } from "../constants";
 import type { PackageInfo } from "../types";
+import { parseTime } from "./date";
 
 /** Row fields the score reads. A null field means "signal unavailable", not "bad". */
 export type HealthSignals = Pick<
@@ -51,8 +52,8 @@ function clampUnit(value: number): number {
 }
 
 function rateReleaseAge({ latestReleaseDate }: HealthSignals, now: Date): number | null {
-    const releasedAt = new Date(latestReleaseDate ?? "").getTime();
-    if (Number.isNaN(releasedAt)) {
+    const releasedAt = parseTime(latestReleaseDate);
+    if (releasedAt === null) {
         return null;
     }
     const months = (now.getTime() - releasedAt) / MS_PER_MONTH;

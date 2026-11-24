@@ -1,5 +1,6 @@
 import { BYTES_PER_KB, FILTER_RATIO_MIN_SAMPLE } from "../constants";
 import type { DependencyListId, DependencyRow, PackageInfo } from "../types";
+import { parseTime, subtractMonths } from "./date";
 import { healthBand } from "./healthScore";
 import { isCopyleftLicense, isCustomLicense } from "./license";
 import { majorVersionsBehind } from "./semver";
@@ -23,28 +24,10 @@ type NumberField =
 
 const MONTHS_PER_YEAR = 12;
 
-/** Date `months` calendar months before `date` (UTC), clamped to the target month's last day. */
-function subtractMonths(date: Date, months: number): Date {
-    const result = new Date(date.getTime());
-    const day = result.getUTCDate();
-    result.setUTCDate(1);
-    result.setUTCMonth(result.getUTCMonth() - months);
-    const lastDay = new Date(
-        Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0),
-    ).getUTCDate();
-    result.setUTCDate(Math.min(day, lastDay));
-    return result;
-}
-
-function timeOf(value: string | null): number | null {
-    const time = new Date(value ?? "").getTime();
-    return Number.isNaN(time) ? null : time;
-}
-
 /** Field date is at or after `now` minus `months`. */
 function within(field: DateField, months: number): PresetMatcher {
     return (info, now) => {
-        const time = timeOf(info[field]);
+        const time = parseTime(info[field]);
         return time !== null && time >= subtractMonths(now, months).getTime();
     };
 }
@@ -52,13 +35,13 @@ function within(field: DateField, months: number): PresetMatcher {
 /** Field date is before `now` minus `months`. */
 function over(field: DateField, months: number): PresetMatcher {
     return (info, now) => {
-        const time = timeOf(info[field]);
+        const time = parseTime(info[field]);
         return time !== null && time < subtractMonths(now, months).getTime();
     };
 }
 
 function dateMissing(field: DateField): PresetMatcher {
-    return (info) => timeOf(info[field]) === null;
+    return (info) => parseTime(info[field]) === null;
 }
 
 /** Numeric field is present and passes `test`. */
