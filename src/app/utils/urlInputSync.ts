@@ -10,28 +10,17 @@ export function readInputUrlParam(search: string): string {
 }
 
 /**
- * Returns a new `location.search` string with `inputUrl` set to `value`,
- * or removed entirely when `value` is empty - preserving any other
- * existing query params untouched either way.
- */
-export function withInputUrlParam(search: string, value: string): string {
-    const params = new URLSearchParams(search);
-    if (value) {
-        params.set(INPUT_URL_QUERY_PARAM, value);
-    } else {
-        params.delete(INPUT_URL_QUERY_PARAM);
-    }
-    const query = params.toString();
-    return query ? `?${query}` : "";
-}
-
-/**
- * `href` with `inputUrl` set to `value`, as an absolute URL for
- * `history.replaceState`. A relative "path?query" would not do: under a
- * path starting with "//" it names another host, and replaceState throws.
+ * `href` with `inputUrl` set to `value`, or removed when `value` is empty,
+ * other params kept, as an absolute URL for `history.replaceState`. A
+ * relative "path?query" would not do: under a path starting with "//" it
+ * names another host, and replaceState throws.
  */
 export function hrefWithInputUrlParam(href: string, value: string): string {
     const url = new URL(href);
-    url.search = withInputUrlParam(url.search, value);
+    if (!value) {
+        url.searchParams.delete(INPUT_URL_QUERY_PARAM);
+        return url.href;
+    }
+    url.searchParams.set(INPUT_URL_QUERY_PARAM, value);
     return url.href;
 }

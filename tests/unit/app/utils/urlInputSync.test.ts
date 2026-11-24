@@ -1,9 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-    hrefWithInputUrlParam,
-    readInputUrlParam,
-    withInputUrlParam,
-} from "../../../../src/app/utils/urlInputSync";
+import { hrefWithInputUrlParam, readInputUrlParam } from "../../../../src/app/utils/urlInputSync";
 
 describe("readInputUrlParam", () => {
     it("reads and decodes inputUrl param", () => {
@@ -24,39 +20,25 @@ describe("readInputUrlParam", () => {
     });
 });
 
-describe("withInputUrlParam", () => {
-    it("adds param to empty search string", () => {
-        expect(withInputUrlParam("", "https://example.com")).toBe(
-            "?inputUrl=https%3A%2F%2Fexample.com",
-        );
-    });
-
-    it("replaces existing inputUrl value", () => {
-        expect(withInputUrlParam("?inputUrl=old-value", "https://example.com")).toBe(
-            "?inputUrl=https%3A%2F%2Fexample.com",
-        );
-    });
-
-    it("removes param for empty value", () => {
-        expect(withInputUrlParam("?inputUrl=https://example.com", "")).toBe("");
-    });
-
-    it("returns empty string for empty search and value", () => {
-        expect(withInputUrlParam("", "")).toBe("");
-    });
-
-    it("preserves other query params", () => {
-        expect(withInputUrlParam("?foo=bar", "https://example.com")).toBe(
-            "?foo=bar&inputUrl=https%3A%2F%2Fexample.com",
-        );
-    });
-
-    it("preserves other query params on clearing inputUrl", () => {
-        expect(withInputUrlParam("?foo=bar&inputUrl=https://example.com", "")).toBe("?foo=bar");
-    });
-});
-
 describe("hrefWithInputUrlParam", () => {
+    it.each([
+        [
+            "https://h.example/",
+            "https://a.example",
+            "https://h.example/?inputUrl=https%3A%2F%2Fa.example",
+        ],
+        [
+            "https://h.example/?inputUrl=old",
+            "https://a.example",
+            "https://h.example/?inputUrl=https%3A%2F%2Fa.example",
+        ],
+        ["https://h.example/?inputUrl=x", "", "https://h.example/"],
+        ["https://h.example/", "", "https://h.example/"],
+        ["https://h.example/?foo=bar&inputUrl=x", "", "https://h.example/?foo=bar"],
+    ])("turns %s with %j into %s", (href, value, expected) => {
+        expect(hrefWithInputUrlParam(href, value)).toBe(expected);
+    });
+
     it("keeps path, other params, hash", () => {
         expect(
             hrefWithInputUrlParam("https://h.example/app/?foo=bar#top", "https://a.example"),
