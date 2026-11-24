@@ -332,7 +332,7 @@ describe("fetchPackageInfo", () => {
     });
 
     it("sums vulnerabilities across OSV pages", async () => {
-        const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+        const fetchMock = stubFetchWith((url, init) => {
             if (!url.includes("api.osv.dev")) {
                 return jsonResponse(minimalRegistryDoc);
             }
@@ -341,7 +341,6 @@ describe("fetchPackageInfo", () => {
                 ? jsonResponse({ vulns: [{ id: "B" }] })
                 : jsonResponse({ vulns: [{ id: "A" }], next_page_token: "p2" });
         });
-        vi.stubGlobal("fetch", fetchMock);
 
         const info = await fetchPackageInfo("paged-pkg", "1.0.0");
 
@@ -363,14 +362,13 @@ describe("fetchPackageInfo", () => {
 
     it("stops OSV paging on token cycle", async () => {
         const nextToken: Record<string, string> = { start: "A", A: "B", B: "A" };
-        const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+        const fetchMock = stubFetchWith((url, init) => {
             if (!url.includes("api.osv.dev")) {
                 return jsonResponse(minimalRegistryDoc);
             }
             const { page_token = "start" } = JSON.parse(String(init?.body));
             return jsonResponse({ vulns: [{ id: "X" }], next_page_token: nextToken[page_token] });
         });
-        vi.stubGlobal("fetch", fetchMock);
 
         const info = await fetchPackageInfo("cycle-pkg", "1.0.0");
 
@@ -380,14 +378,13 @@ describe("fetchPackageInfo", () => {
 
     it("gives up with null count on endless OSV tokens", async () => {
         let page = 0;
-        const fetchMock = vi.fn(async (url: string) => {
+        const fetchMock = stubFetchWith((url) => {
             if (!url.includes("api.osv.dev")) {
                 return jsonResponse(minimalRegistryDoc);
             }
             page++;
             return jsonResponse({ vulns: [{ id: "X" }], next_page_token: `p${page}` });
         });
-        vi.stubGlobal("fetch", fetchMock);
 
         const info = await fetchPackageInfo("endless-pkg", "1.0.0");
 
@@ -420,21 +417,18 @@ describe("fetchPackageInfo", () => {
     });
 
     it("resolves vulnerabilityCount and bundleSizeGzip null on API errors, lookup survives", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async (url: string) => {
-                if (url.includes("registry.npmjs.org/flaky-pkg")) {
-                    return jsonResponse(minimalRegistryDoc);
-                }
-                if (url.includes("api.npmjs.org/downloads")) {
-                    return jsonResponse({ downloads: 0 });
-                }
-                if (url.includes("api.osv.dev") || url.includes("bundlephobia.com")) {
-                    throw new Error("network error");
-                }
-                return jsonResponse(null, false);
-            }),
-        );
+        stubFetchWith((url) => {
+            if (url.includes("registry.npmjs.org/flaky-pkg")) {
+                return jsonResponse(minimalRegistryDoc);
+            }
+            if (url.includes("api.npmjs.org/downloads")) {
+                return jsonResponse({ downloads: 0 });
+            }
+            if (url.includes("api.osv.dev") || url.includes("bundlephobia.com")) {
+                throw new Error("network error");
+            }
+            return jsonResponse(null, false);
+        });
 
         const info = await fetchPackageInfo("flaky-pkg", "1.0.0");
 
@@ -466,14 +460,13 @@ describe("fetchPackageInfo", () => {
         async (_label, tokenBefore, tokenDuring, authorization) => {
             coreSettings.githubToken = tokenBefore;
             let releaseRegistry: (response: unknown) => void = () => {};
-            const fetchMock = vi.fn(async (url: string, _init?: RequestInit) =>
+            const fetchMock = stubFetchWith((url) =>
                 url.includes("registry.npmjs.org")
                     ? new Promise((resolve) => {
                           releaseRegistry = resolve;
                       })
                     : jsonResponse({ stargazers_count: 1 }),
             );
-            vi.stubGlobal("fetch", fetchMock);
 
             const request = fetchPackageInfo("pkg", "1.0.0", {
                 visibleColumns: new Set(["gitStars"]),
@@ -539,7 +532,7 @@ describe("fetchPackageInfo sourceTree", () => {
     });
 
     it("falls back to matching GitHub release tag without npm tarball", async () => {
-        const fetchMock = vi.fn(async (url: string) => {
+        stubFetchWith((url) => {
             if (url.includes("registry.npmjs.org/no-tarball")) {
                 return jsonResponse({
                     "dist-tags": { latest: "1.0.0" },
@@ -559,7 +552,6 @@ describe("fetchPackageInfo sourceTree", () => {
             }
             return jsonResponse(null, false);
         });
-        vi.stubGlobal("fetch", fetchMock);
 
         const info = await fetchPackageInfo("no-tarball", "1.0.0");
 
@@ -572,7 +564,7 @@ describe("fetchPackageInfo sourceTree", () => {
     });
 
     it("tries bare version tag without v-prefixed tag", async () => {
-        const fetchMock = vi.fn(async (url: string) => {
+        stubFetchWith((url) => {
             if (url.includes("registry.npmjs.org/bare-tag")) {
                 return jsonResponse({
                     "dist-tags": { latest: "2.0.0" },
@@ -592,7 +584,6 @@ describe("fetchPackageInfo sourceTree", () => {
             }
             return jsonResponse(null, false);
         });
-        vi.stubGlobal("fetch", fetchMock);
 
         const info = await fetchPackageInfo("bare-tag", "2.0.0");
 
@@ -650,7 +641,7 @@ describe("fetchPackageInfo sourceTree", () => {
     });
 
     it("caches GitHub tag lookup by repo slug and version across package names", async () => {
-        const fetchMock = vi.fn(async (url: string) => {
+        const fetchMock = stubFetchWith((url) => {
             if (
                 url.includes("registry.npmjs.org/shared-a") ||
                 url.includes("registry.npmjs.org/shared-b")
@@ -673,7 +664,6 @@ describe("fetchPackageInfo sourceTree", () => {
             }
             return jsonResponse(null, false);
         });
-        vi.stubGlobal("fetch", fetchMock);
 
         const a = await fetchPackageInfo("shared-a", "1.0.0");
         const b = await fetchPackageInfo("shared-b", "1.0.0");
@@ -752,7 +742,7 @@ describe("fetchPackageInfo caching", () => {
         const sharedRepo = {
             repository: { type: "git", url: "git+https://github.com/shared-org/shared-repo.git" },
         };
-        const fetchMock = vi.fn(async (url: string) => {
+        const fetchMock = stubFetchWith((url) => {
             if (url.includes("registry.npmjs.org/pkg-a")) {
                 return jsonResponse({ ...minimalRegistryDoc, ...sharedRepo });
             }
@@ -773,7 +763,6 @@ describe("fetchPackageInfo caching", () => {
             }
             return jsonResponse(null, false);
         });
-        vi.stubGlobal("fetch", fetchMock);
 
         // sourceCodeTree isn't this test's concern, and (with no dist.tarball
         // in the mock) would otherwise also hit api.github.com/repos/... as a
@@ -790,22 +779,19 @@ describe("fetchPackageInfo caching", () => {
 
     it("skips caching failed lookup, next same-key call retries", async () => {
         let registryAttempts = 0;
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async (url: string) => {
-                if (url.includes("registry.npmjs.org/retry-pkg")) {
-                    registryAttempts++;
-                    if (registryAttempts === 1) {
-                        throw new Error("network down");
-                    }
-                    return jsonResponse(minimalRegistryDoc);
+        stubFetchWith((url) => {
+            if (url.includes("registry.npmjs.org/retry-pkg")) {
+                registryAttempts++;
+                if (registryAttempts === 1) {
+                    throw new Error("network down");
                 }
-                if (url.includes("api.npmjs.org/downloads")) {
-                    return jsonResponse({ downloads: 1 });
-                }
-                return jsonResponse(null, false);
-            }),
-        );
+                return jsonResponse(minimalRegistryDoc);
+            }
+            if (url.includes("api.npmjs.org/downloads")) {
+                return jsonResponse({ downloads: 1 });
+            }
+            return jsonResponse(null, false);
+        });
 
         await expect(fetchPackageInfo("retry-pkg", "1.0.0")).rejects.toThrow("network down");
 
@@ -882,18 +868,15 @@ describe("fetchPackageInfo request subjects", () => {
     });
 
     it("tags every OSV page with one shared subject", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async (url: string, init?: RequestInit) => {
-                if (!url.includes("api.osv.dev")) {
-                    return jsonResponse(minimalRegistryDoc);
-                }
-                const { page_token } = JSON.parse(String(init?.body));
-                return page_token === "p2"
-                    ? jsonResponse({ vulns: [] })
-                    : jsonResponse({ vulns: [{ id: "A" }], next_page_token: "p2" });
-            }),
-        );
+        stubFetchWith((url, init) => {
+            if (!url.includes("api.osv.dev")) {
+                return jsonResponse(minimalRegistryDoc);
+            }
+            const { page_token } = JSON.parse(String(init?.body));
+            return page_token === "p2"
+                ? jsonResponse({ vulns: [] })
+                : jsonResponse({ vulns: [{ id: "A" }], next_page_token: "p2" });
+        });
 
         await fetchPackageInfo("paged-pkg", "1.0.0", {
             visibleColumns: new Set(["vulnerabilityCount"]),
@@ -1058,7 +1041,7 @@ describe("fetchPackageInfo column gating", () => {
     });
 
     it("skips repo metadata request with repo columns hidden, License visible", async () => {
-        const fetchMock = vi.fn(async (url: string) => {
+        const fetchMock = stubFetchWith((url) => {
             if (url.includes("registry.npmjs.org/license-only")) {
                 return jsonResponse({
                     "dist-tags": { latest: "1.0.0" },
@@ -1075,7 +1058,6 @@ describe("fetchPackageInfo column gating", () => {
             }
             return jsonResponse(null, false);
         });
-        vi.stubGlobal("fetch", fetchMock);
 
         const info = await fetchPackageInfo("license-only", "1.0.0", {
             visibleColumns: visibleColumnsExcept(
@@ -1301,21 +1283,18 @@ describe("fetchPackageJsonForVersion", () => {
 
 describe("fetchPackagesInfo", () => {
     it("resolves every package, reports failures per package, no batch reject", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async (url: string) => {
-                if (url.includes("registry.npmjs.org/good")) {
-                    return jsonResponse(minimalRegistryDoc);
-                }
-                if (url.includes("registry.npmjs.org/bad")) {
-                    throw new Error("network down");
-                }
-                if (url.includes("api.npmjs.org/downloads")) {
-                    return jsonResponse({ downloads: 1 });
-                }
-                return jsonResponse(null, false);
-            }),
-        );
+        stubFetchWith((url) => {
+            if (url.includes("registry.npmjs.org/good")) {
+                return jsonResponse(minimalRegistryDoc);
+            }
+            if (url.includes("registry.npmjs.org/bad")) {
+                throw new Error("network down");
+            }
+            if (url.includes("api.npmjs.org/downloads")) {
+                return jsonResponse({ downloads: 1 });
+            }
+            return jsonResponse(null, false);
+        });
 
         const results = await fetchPackagesInfo([
             { name: "good", version: "1.0.0" },
@@ -1353,11 +1332,10 @@ describe("fetchPackagesInfo", () => {
         const gate = new Promise<void>((resolve) => {
             release = resolve;
         });
-        const fetchMock = vi.fn(async () => {
+        const fetchMock = stubFetchWith(async () => {
             await gate;
             return jsonResponse(minimalRegistryDoc);
         });
-        vi.stubGlobal("fetch", fetchMock);
 
         const request = fetchPackagesInfo([
             { name: "one", version: "1.0.0" },
@@ -1824,7 +1802,7 @@ describe("fetchPackageInfo input edge cases", () => {
     });
 
     it("looks up tag by leading version of caret range", async () => {
-        const fetchMock = vi.fn(async (url: string) => {
+        stubFetchWith((url) => {
             if (url.includes("registry.npmjs.org")) {
                 return jsonResponse({
                     "dist-tags": { latest: "1.2.3" },
@@ -1834,7 +1812,6 @@ describe("fetchPackageInfo input edge cases", () => {
             }
             return jsonResponse({}, url.endsWith("/git/ref/tags/v1.2.3"));
         });
-        vi.stubGlobal("fetch", fetchMock);
 
         const info = await fetchPackageInfo("r", "^1.2.3");
 

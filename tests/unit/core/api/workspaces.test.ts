@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import {
     fetchWorkspaceContext,
     fetchWorkspacePackageJson,
@@ -34,7 +34,7 @@ const TREE = {
 
 /** Answers the tree URL with `tree`, the pnpm file URL with `pnpm`; 404 otherwise. */
 function stubRepo(responses: { tree?: unknown; pnpm?: unknown }) {
-    const fetchMock = vi.fn(async (url: string) => {
+    const fetchMock = stubFetchWith((url) => {
         if (url === TREE_URL && responses.tree) {
             return responses.tree;
         }
@@ -43,7 +43,6 @@ function stubRepo(responses: { tree?: unknown; pnpm?: unknown }) {
         }
         return statusResponse(HTTP_STATUS.notFound);
     });
-    vi.stubGlobal("fetch", fetchMock);
     return fetchMock;
 }
 
@@ -121,12 +120,9 @@ describe("fetchWorkspaceContext", () => {
     });
 
     it("flags failed for network error", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => {
-                throw new TypeError("Failed to fetch");
-            }),
-        );
+        stubFetchWith(() => {
+            throw new TypeError("Failed to fetch");
+        });
 
         const context = await fetchWorkspaceContext(monorepoRef, monorepoRootJson);
 
@@ -181,8 +177,7 @@ describe("fetchWorkspaceContext", () => {
 
 describe("fetchWorkspacePackageJson", () => {
     it("fetches workspace package.json with encoded path segments", async () => {
-        const fetchMock = vi.fn(async (_url: string) => textResponse('{"name":"a"}'));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => textResponse('{"name":"a"}'));
 
         const text = await fetchWorkspacePackageJson(monorepoRef, "packages/a b#c");
 
@@ -193,8 +188,7 @@ describe("fetchWorkspacePackageJson", () => {
     });
 
     it("fetches root package.json for root path", async () => {
-        const fetchMock = vi.fn(async (_url: string) => textResponse("{}"));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => textResponse("{}"));
 
         await fetchWorkspacePackageJson(monorepoRef, "");
 
@@ -204,8 +198,7 @@ describe("fetchWorkspacePackageJson", () => {
     });
 
     it("encodes branch holding # or %", async () => {
-        const fetchMock = vi.fn(async (_url: string) => textResponse("{}"));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => textResponse("{}"));
 
         await fetchWorkspacePackageJson({ ...monorepoRef, branch: "fix#1%" }, "packages/a");
 

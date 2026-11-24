@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { fetchSourceTree } from "../../../../src/core/api/sourceTree";
 import { buildNpmTarball, buildTar, gzipToArrayBuffer } from "../../../fixtures/tarball";
 import { coreSettings } from "../../../helpers/core";
@@ -26,10 +26,9 @@ const GITHUB_TREE_REF = { provider: "github", owner: "o", repo: "r", tag: "v1.0.
 
 /** Fetch mock: git-trees API answers `treeBody`, raw file host answers `rawResponse`. */
 function stubGithubFetch(treeBody: unknown, rawResponse: unknown = textResponse("content")) {
-    const fetchMock = vi.fn(async (url: string, _init?: RequestInit) =>
+    const fetchMock = stubFetchWith((url) =>
         url.includes("api.github.com") ? jsonResponse(treeBody) : rawResponse,
     );
-    vi.stubGlobal("fetch", fetchMock);
     return fetchMock;
 }
 
@@ -85,10 +84,7 @@ describe("fetchSourceTree - npm provider", () => {
     });
 
     it("throws corrupt-tarball error for 2xx response without body", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => new Response(null, { status: 204 })),
-        );
+        stubFetchWith(() => new Response(null, { status: 204 }));
 
         await expect(fetchSourceTree(NPM_TREE_REF)).rejects.toThrow(/corrupt or incomplete/);
     });
@@ -159,7 +155,7 @@ describe("fetchSourceTree - npm provider", () => {
 
 describe("fetchSourceTree - github provider", () => {
     it("builds tree from git-trees API, fetches file content lazily", async () => {
-        const fetchMock = vi.fn(async (url: string) => {
+        const fetchMock = stubFetchWith((url) => {
             if (url.includes("api.github.com")) {
                 return jsonResponse({
                     tree: [
@@ -174,7 +170,6 @@ describe("fetchSourceTree - github provider", () => {
             }
             throw new Error(`unexpected url: ${url}`);
         });
-        vi.stubGlobal("fetch", fetchMock);
 
         const { tree, readFile } = await fetchSourceTree({
             provider: "github",
@@ -190,11 +185,8 @@ describe("fetchSourceTree - github provider", () => {
     });
 
     it("flags truncated tree", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () =>
-                jsonResponse({ tree: [{ path: "a.js", type: "blob" }], truncated: true }),
-            ),
+        stubFetchWith(() =>
+            jsonResponse({ tree: [{ path: "a.js", type: "blob" }], truncated: true }),
         );
 
         const { truncated } = await fetchSourceTree(GITHUB_TREE_REF);
@@ -244,16 +236,13 @@ describe("fetchSourceTree - github provider", () => {
     });
 
     it("omits submodule entries", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () =>
-                jsonResponse({
-                    tree: [
-                        { path: "index.js", type: "blob", size: 1 },
-                        { path: "vendor", type: "commit" },
-                    ],
-                }),
-            ),
+        stubFetchWith(() =>
+            jsonResponse({
+                tree: [
+                    { path: "index.js", type: "blob", size: 1 },
+                    { path: "vendor", type: "commit" },
+                ],
+            }),
         );
 
         const { tree } = await fetchSourceTree(GITHUB_TREE_REF);
@@ -330,10 +319,7 @@ describe("fetchSourceTree request subjects", () => {
     const SUBJECT = subjectOf(["x"], ["sourceCodeTree"]);
 
     it("tags tarball download with subject", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => binaryResponse(buildNpmTarball({ "index.js": "x" }))),
-        );
+        stubFetchWith(() => binaryResponse(buildNpmTarball({ "index.js": "x" })));
         const recorder = recordRequests();
 
         await fetchSourceTree(NPM_TREE_REF, SUBJECT);

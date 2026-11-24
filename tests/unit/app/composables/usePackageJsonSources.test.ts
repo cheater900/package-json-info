@@ -104,8 +104,7 @@ describe("loadFromUrlInput", () => {
     );
 
     it("resolves repo host URL through raw file host", async () => {
-        const fetchMock = vi.fn(async (_url: string) => textResponse(PACKAGE_JSON));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => textResponse(PACKAGE_JSON));
         const { urlInput, loadFromUrlInput, loadPackageJsonText } = setup();
         urlInput.value = "  https://github.com/o/r  ";
 
@@ -169,7 +168,7 @@ describe("loadFromUrlInput", () => {
 
 describe("workspaces", () => {
     function stubMonorepo() {
-        const fetchMock = vi.fn(async (url: string) => {
+        const fetchMock = stubFetchWith((url) => {
             if (url.includes("/git/trees/")) {
                 return jsonResponse(githubTreeBody(rootWorkspaceContext.paths));
             }
@@ -177,7 +176,6 @@ describe("workspaces", () => {
                 url.endsWith("/main/package.json") ? monorepoRootJson : PACKAGE_JSON,
             );
         });
-        vi.stubGlobal("fetch", fetchMock);
         return fetchMock;
     }
 
@@ -226,7 +224,7 @@ describe("workspaces", () => {
     });
 
     it("lists workspaces on branch holding package.json", async () => {
-        const fetchMock = vi.fn(async (url: string) => {
+        const fetchMock = stubFetchWith((url) => {
             if (url.includes("/main/")) {
                 return statusResponse(HTTP_STATUS.notFound);
             }
@@ -235,7 +233,6 @@ describe("workspaces", () => {
             }
             return textResponse(monorepoRootJson);
         });
-        vi.stubGlobal("fetch", fetchMock);
         const { urlInput, loadFromUrlInput, loadPackageJsonText } = setup();
         urlInput.value = "https://github.com/o/r";
 
@@ -280,13 +277,10 @@ describe("workspaces", () => {
     });
 
     it("loads root with failed context for failed workspace listing", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async (url: string) =>
-                url.includes("/git/trees/")
-                    ? statusResponse(HTTP_STATUS.forbidden)
-                    : textResponse(monorepoRootJson),
-            ),
+        stubFetchWith((url) =>
+            url.includes("/git/trees/")
+                ? statusResponse(HTTP_STATUS.forbidden)
+                : textResponse(monorepoRootJson),
         );
         const { urlInput, loadFromUrlInput, loadPackageJsonText, loadError } = setup();
         urlInput.value = "https://github.com/o/r";
@@ -357,10 +351,7 @@ describe("load result", () => {
     });
 
     it("resolves false for text rejected by loadPackageJsonText", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => textResponse("{bad")),
-        );
+        stubFetchWith(() => textResponse("{bad"));
         const { loadUrl, loadPackageJsonText } = setup();
         loadPackageJsonText.mockReturnValue(false);
 
@@ -404,14 +395,11 @@ describe("load result", () => {
 
 describe("loadDependency", () => {
     it("tags loaded text with dependency name and range", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () =>
-                jsonResponse({
-                    "dist-tags": { latest: "1.2.0" },
-                    versions: { "1.2.0": { name: "@scope/dep" } },
-                }),
-            ),
+        stubFetchWith(() =>
+            jsonResponse({
+                "dist-tags": { latest: "1.2.0" },
+                versions: { "1.2.0": { name: "@scope/dep" } },
+            }),
         );
         const { loadDependency, loadPackageJsonText } = setup();
 

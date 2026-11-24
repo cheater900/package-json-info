@@ -10,7 +10,7 @@ import {
     startNetworkLog,
 } from "../../../../src/app/utils/networkLog";
 import { settle } from "../../../../src/core/utils/settle";
-import { HTTP_STATUS, stubFetchPending } from "../../../helpers/fetchMock";
+import { HTTP_STATUS, stubFetchPending, stubFetchWith } from "../../../helpers/fetchMock";
 import { resetSettings } from "../../../helpers/settings";
 import { subjectOf } from "../../../helpers/requests";
 
@@ -26,10 +26,7 @@ const SUBJECT = subjectOf(["left-pad"], ["gitStars"]);
 let stopNetworkLog = () => {};
 
 function stubFetchStatus(status: number, body = "hello") {
-    vi.stubGlobal(
-        "fetch",
-        vi.fn(async () => new Response(body, { status })),
-    );
+    stubFetchWith(() => new Response(body, { status }));
 }
 
 /** Keeps one request pending, then fills the batch past its cap with successes. */
@@ -126,12 +123,9 @@ describe("networkLog", () => {
     });
 
     it("logs thrown error as failure with message, null status", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => {
-                throw new Error("network down");
-            }),
-        );
+        stubFetchWith(() => {
+            throw new Error("network down");
+        });
 
         await settle(() => fetchWithTimeout("https://a.test/x"));
 
@@ -148,10 +142,7 @@ describe("networkLog", () => {
                 controller.error(new Error("connection reset"));
             },
         });
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => new Response(source, { status: HTTP_STATUS.ok })),
-        );
+        stubFetchWith(() => new Response(source, { status: HTTP_STATUS.ok }));
 
         const response = await fetchWithTimeout("https://a.test/x");
         await settle(() => response.text());
@@ -262,12 +253,9 @@ describe("networkLog", () => {
     it("logs failed replay as new failure entry", async () => {
         stubFetchStatus(HTTP_STATUS.serverError);
         await fetchWithTimeout("https://a.test/x");
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => {
-                throw new Error("network down");
-            }),
-        );
+        stubFetchWith(() => {
+            throw new Error("network down");
+        });
 
         replayRequest(networkLogEntries[0]);
 

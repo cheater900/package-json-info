@@ -22,8 +22,7 @@ const WORKSPACE_CONTEXT = {
 
 describe("fetchUrlSource", () => {
     it("fetches non-repo URL as-is", async () => {
-        const fetchMock = vi.fn(async () => textResponse('{"name":"x"}'));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => textResponse('{"name":"x"}'));
 
         const source = await fetchUrlSource("https://example.com/package.json");
 
@@ -41,8 +40,7 @@ describe("fetchUrlSource", () => {
     });
 
     it("resolves non-GitHub repo URL without workspace lookup", async () => {
-        const fetchMock = vi.fn(async () => textResponse('{"name":"x"}'));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => textResponse('{"name":"x"}'));
 
         const source = await fetchUrlSource("https://gitlab.com/o/r");
 
@@ -114,10 +112,7 @@ describe("fetchDependencySource", () => {
 
 describe("fetchWorkspaceSource", () => {
     it("carries workspace list over with new current path", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => textResponse('{"name":"a"}')),
-        );
+        stubFetchWith(() => textResponse('{"name":"a"}'));
 
         const source = await fetchWorkspaceSource(WORKSPACE_CONTEXT, "packages/a");
 

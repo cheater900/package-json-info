@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import {
     fetchGithubRateLimit,
     fetchGithubTree,
@@ -19,19 +19,13 @@ import { githubRateLimit, githubRateLimitBody } from "../../../fixtures/github";
 
 describe("findGithubReleaseTag", () => {
     it("returns v-prefixed tag if present", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async (url: string) => jsonResponse({}, url.endsWith("/tags/v1.2.3"))),
-        );
+        stubFetchWith((url) => jsonResponse({}, url.endsWith("/tags/v1.2.3")));
 
         expect(await findGithubReleaseTag("o", "r", "1.2.3")).toBe("v1.2.3");
     });
 
     it("falls back to bare version without v-prefixed tag", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async (url: string) => jsonResponse({}, url.endsWith("/tags/1.2.3"))),
-        );
+        stubFetchWith((url) => jsonResponse({}, url.endsWith("/tags/1.2.3")));
 
         expect(await findGithubReleaseTag("o", "r", "1.2.3")).toBe("1.2.3");
     });
@@ -43,8 +37,7 @@ describe("findGithubReleaseTag", () => {
     });
 
     it("uses exact-match ref endpoint", async () => {
-        const fetchMock = vi.fn(async (_url: string) => jsonResponse({}, true));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => jsonResponse({}, true));
 
         await findGithubReleaseTag("o", "r", "1.2.3");
 
@@ -86,8 +79,7 @@ describe("githubHeaders", () => {
 
 describe("fetchGithubRateLimit", () => {
     it("returns remaining and limit, sends token", async () => {
-        const fetchMock = vi.fn(async () => jsonResponse(githubRateLimitBody));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => jsonResponse(githubRateLimitBody));
 
         expect(await fetchGithubRateLimit("abc")).toEqual(githubRateLimit);
         expect(fetchMock).toHaveBeenCalledWith(
@@ -125,10 +117,7 @@ describe("fetchGithubRateLimit", () => {
 describe("fetchGithubTree", () => {
     it("returns entries and truncated flag, encodes ref, sends token", async () => {
         const entries = [{ path: "a.js", type: "blob", size: 3 }];
-        const fetchMock = vi.fn(async (_url: string, _init?: RequestInit) =>
-            jsonResponse({ tree: entries, truncated: true }),
-        );
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => jsonResponse({ tree: entries, truncated: true }));
         coreSettings.githubToken = "mem";
 
         expect(await fetchGithubTree("o", "r", "feat/x")).toEqual({ entries, truncated: true });
@@ -141,10 +130,7 @@ describe("fetchGithubTree", () => {
     });
 
     it("returns no entries, untruncated, for answer without tree", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => jsonResponse({})),
-        );
+        stubFetchWith(() => jsonResponse({}));
 
         expect(await fetchGithubTree("o", "r", "main")).toEqual({ entries: [], truncated: false });
     });
@@ -164,14 +150,11 @@ describe("fetchGithubTree", () => {
     });
 
     it("rejects on malformed JSON body", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => ({
-                ok: true,
-                status: HTTP_STATUS.ok,
-                json: async () => JSON.parse("<html>"),
-            })),
-        );
+        stubFetchWith(() => ({
+            ok: true,
+            status: HTTP_STATUS.ok,
+            json: async () => JSON.parse("<html>"),
+        }));
 
         await expect(fetchGithubTree("o", "r", "main")).rejects.toThrow(SyntaxError);
     });

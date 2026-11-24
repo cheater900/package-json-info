@@ -23,8 +23,7 @@ afterEach(() => {
 describe("fetchRepoCommitActivity", () => {
     it("requests 12 commits since 365 days ago", async () => {
         vi.useFakeTimers({ now: NOW });
-        const fetchMock = vi.fn(async () => jsonResponse([]));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => jsonResponse([]));
 
         await fetchRepoCommitActivity(GITHUB_SLUG, {});
 
@@ -86,10 +85,7 @@ describe("fetchRepoCommitActivity", () => {
             },
             cancel: cancelSource,
         });
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => new Response(body, { status: HTTP_STATUS.ok })),
-        );
+        stubFetchWith(() => new Response(body, { status: HTTP_STATUS.ok }));
 
         await fetchRepoCommitActivity(GITHUB_SLUG, {});
 
@@ -97,24 +93,18 @@ describe("fetchRepoCommitActivity", () => {
     });
 
     it("throws on malformed body", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => jsonResponse({ message: "x" })),
-        );
+        stubFetchWith(() => jsonResponse({ message: "x" }));
 
         await expect(fetchRepoCommitActivity(GITHUB_SLUG, {})).rejects.toThrow();
     });
 
     it("counts commits + takes date of newest dated commit", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () =>
-                jsonResponse([
-                    { commit: { committer: null } },
-                    { commit: { committer: { date: "2025-05-01T00:00:00Z" } } },
-                    { commit: { committer: { date: "2025-01-01T00:00:00Z" } } },
-                ]),
-            ),
+        stubFetchWith(() =>
+            jsonResponse([
+                { commit: { committer: null } },
+                { commit: { committer: { date: "2025-05-01T00:00:00Z" } } },
+                { commit: { committer: { date: "2025-01-01T00:00:00Z" } } },
+            ]),
         );
 
         expect(await fetchRepoCommitActivity(GITHUB_SLUG, {})).toEqual({

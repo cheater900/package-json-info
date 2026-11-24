@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { fetchWithTimeout } from "../../../src/core/api/http";
 import {
     CORE_SETTINGS_DEFAULTS,
@@ -6,7 +6,7 @@ import {
     coreRuntime,
     resetCore,
 } from "../../../src/core/runtime";
-import { textResponse } from "../../helpers/fetchMock";
+import { stubFetchWith, textResponse } from "../../helpers/fetchMock";
 
 describe("core runtime", () => {
     it("defaults to no proxy + no token + no lookup store", () => {
@@ -41,8 +41,7 @@ describe("core runtime", () => {
     it("reads settings at request time", async () => {
         let proxyUrl = "";
         configureCore({ settings: () => ({ ...CORE_SETTINGS_DEFAULTS, proxyUrl }) });
-        const fetchMock = vi.fn(async () => textResponse(""));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => textResponse(""));
 
         proxyUrl = "https://proxy.example/?u=";
         await fetchWithTimeout("https://registry.npmjs.org/a");

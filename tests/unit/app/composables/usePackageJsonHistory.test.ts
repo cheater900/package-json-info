@@ -476,10 +476,9 @@ describe("async fetch ordering", () => {
     });
 
     it("refetches entry with failed rows on revisit", async () => {
-        const fetchMock = vi.fn(async () => {
+        const fetchMock = stubFetchWith(() => {
             throw new TypeError("Failed to fetch");
         });
-        vi.stubGlobal("fetch", fetchMock);
         const visibleColumns = ref(new Set(["latestVersion"]));
         const { loadPackageJsonText, goBack, deps } = useHistory(visibleColumns);
         loadPackageJsonText(packageJsonWith("broken"));
@@ -637,13 +636,12 @@ describe("settings refetch", () => {
 
     /** Registry doc for every URL; GitHub answers 403 (rate limit) unless authorized. */
     function stubGithubRateLimitedWithoutToken() {
-        const fetchMock = vi.fn(async (url: string, init: RequestInit = {}) => {
+        const fetchMock = stubFetchWith((url, init = {}) => {
             if (url.includes(GITHUB_API_URL)) {
                 return githubStarsResponse(init);
             }
             return registryDocWithRepo("settings-repo");
         });
-        vi.stubGlobal("fetch", fetchMock);
         return fetchMock;
     }
 
@@ -685,19 +683,16 @@ describe("settings refetch", () => {
         const gate = new Promise<void>((resolve) => {
             releaseGated = resolve;
         });
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async (url: string, init: RequestInit = {}) => {
-                if (url.includes(GITHUB_API_URL)) {
-                    return githubStarsResponse(init);
-                }
-                const name = url.split("/").pop();
-                if (name === "gated-pkg") {
-                    await gate;
-                }
-                return registryDocWithRepo(name!);
-            }),
-        );
+        stubFetchWith(async (url, init = {}) => {
+            if (url.includes(GITHUB_API_URL)) {
+                return githubStarsResponse(init);
+            }
+            const name = url.split("/").pop();
+            if (name === "gated-pkg") {
+                await gate;
+            }
+            return registryDocWithRepo(name!);
+        });
         const { loadPackageJsonText, goBack, deps } = useHistory(ref(new Set(["gitStars"])));
         loadPackageJsonText(JSON.stringify({ dependencies: { "gated-pkg": "1.0.0" } }));
         loadPackageJsonText(JSON.stringify({ dependencies: { "other-pkg": "1.0.0" } }));
@@ -718,18 +713,15 @@ describe("settings refetch", () => {
         const gate = new Promise<void>((resolve) => {
             releaseAnonymous = resolve;
         });
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async (url: string, init: RequestInit = {}) => {
-                if (!url.includes(GITHUB_API_URL)) {
-                    return registryDocWithRepo("settings-repo");
-                }
-                if (!new Headers(init.headers).has("Authorization")) {
-                    await gate;
-                }
-                return githubStarsResponse(init);
-            }),
-        );
+        stubFetchWith(async (url, init = {}) => {
+            if (!url.includes(GITHUB_API_URL)) {
+                return registryDocWithRepo("settings-repo");
+            }
+            if (!new Headers(init.headers).has("Authorization")) {
+                await gate;
+            }
+            return githubStarsResponse(init);
+        });
         const { deps } = loadInScope(["gitStars"]);
         await flushPromises();
 

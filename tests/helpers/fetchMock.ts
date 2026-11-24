@@ -47,9 +47,9 @@ export function streamedResponse(status: number) {
     return { response: new Response(body, { status }), cancelSource };
 }
 
-/** Stubs global `fetch` with a mock answering every request with `answer()`. Returns the mock. */
-export function stubFetchWith(answer: () => unknown) {
-    const fetchMock = vi.fn(async () => answer());
+/** Stubs global `fetch` with a mock answering each request with `answer(url, init)`. Returns the mock. */
+export function stubFetchWith(answer: (url: string, init?: RequestInit) => unknown) {
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => answer(url, init));
     vi.stubGlobal("fetch", fetchMock);
     return fetchMock;
 }
@@ -93,10 +93,7 @@ export async function expectBodyCancelled(cancelSource: Mock) {
 
 /** Stubs global `fetch` with requests that never settle, to hold a load in flight. */
 export function stubFetchPending() {
-    vi.stubGlobal(
-        "fetch",
-        vi.fn(() => new Promise(() => {})),
-    );
+    stubFetchWith(() => new Promise(() => {}));
 }
 
 /** Fetch mock answering the first `handlers` key contained in the URL; 404 otherwise. */

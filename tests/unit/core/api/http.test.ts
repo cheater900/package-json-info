@@ -25,10 +25,7 @@ import { subjectOf } from "../../../helpers/requests";
 
 describe("findFirstFound", () => {
     it("skips 404 candidates, returns first found", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async (url: string) => jsonResponse({}, url.endsWith("/b"))),
-        );
+        stubFetchWith((url) => jsonResponse({}, url.endsWith("/b")));
 
         const found = await findFirstFound(["a", "b", "c"], (c) => `https://x/${c}`);
 
@@ -42,8 +39,7 @@ describe("findFirstFound", () => {
     });
 
     it("throws on non-404 failure without trying next candidate", async () => {
-        const fetchMock = vi.fn(async () => statusResponse(HTTP_STATUS.serverError));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => statusResponse(HTTP_STATUS.serverError));
 
         await expect(findFirstFound(["a", "b"], (c) => `https://x/${c}`)).rejects.toThrow("500");
         expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -110,10 +106,7 @@ describe("fetchText", () => {
     });
 
     it("drops leading BOM, as Response text does", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => new Response("\uFEFF{}")),
-        );
+        stubFetchWith(() => new Response("\uFEFF{}"));
 
         expect(await fetchText("https://a.test/x")).toBe("{}");
     });
@@ -139,8 +132,7 @@ describe("proxiedUrl", () => {
 
 describe("fetchWithTimeout", () => {
     it("routes request through proxy", async () => {
-        const fetchMock = vi.fn(async () => jsonResponse({}));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => jsonResponse({}));
         coreSettings.proxyUrl = "https://p.test/";
 
         await fetchWithTimeout("https://a.test/x");
@@ -152,8 +144,7 @@ describe("fetchWithTimeout", () => {
     });
 
     it("bypasses proxy for authorized request", async () => {
-        const fetchMock = vi.fn(async () => jsonResponse({}));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => jsonResponse({}));
         coreSettings.proxyUrl = "https://p.test/";
 
         await fetchWithTimeout("https://api.github.com/x", {
@@ -179,8 +170,7 @@ describe("fetchWithTimeout", () => {
     });
 
     it("sends referrer origin only", async () => {
-        const fetchMock = vi.fn(async () => jsonResponse({}));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => jsonResponse({}));
 
         await fetchWithTimeout("https://a.test/x");
 
@@ -191,8 +181,7 @@ describe("fetchWithTimeout", () => {
     });
 
     it("keeps caller method and body", async () => {
-        const fetchMock = vi.fn(async () => jsonResponse({}));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => jsonResponse({}));
 
         await fetchWithTimeout("https://a.test/x", { method: "POST", body: "{}" });
 
@@ -205,8 +194,7 @@ describe("fetchWithTimeout", () => {
     it.each(["https://a.test/x", "https://api.github.com.a.test/x", "http://api.github.com/x"])(
         "throws for authorized request to %s",
         async (url) => {
-            const fetchMock = vi.fn(async () => jsonResponse({}));
-            vi.stubGlobal("fetch", fetchMock);
+            const fetchMock = stubFetchWith(() => jsonResponse({}));
 
             await expect(
                 fetchWithTimeout(url, { headers: { authorization: "Bearer t" } }),
@@ -236,10 +224,7 @@ describe("observeRequests", () => {
     });
 
     it("passes method, url, subject to observer", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => jsonResponse({})),
-        );
+        stubFetchWith(() => jsonResponse({}));
 
         await fetchWithTimeout("https://a.test/x", { method: "POST" }, SUBJECT);
 
@@ -252,10 +237,7 @@ describe("observeRequests", () => {
     });
 
     it("defaults method to GET, subject to null", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => jsonResponse({})),
-        );
+        stubFetchWith(() => jsonResponse({}));
 
         await fetchWithTimeout("https://a.test/x");
 
@@ -263,10 +245,7 @@ describe("observeRequests", () => {
     });
 
     it("calls respond with returned response", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => jsonResponse({})),
-        );
+        stubFetchWith(() => jsonResponse({}));
 
         const response = await fetchWithTimeout("https://a.test/x");
 
@@ -328,12 +307,9 @@ describe("observeRequests", () => {
 
     it("calls fail with error on network failure", async () => {
         const error = new Error("network down");
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => {
-                throw error;
-            }),
-        );
+        stubFetchWith(() => {
+            throw error;
+        });
 
         await expect(fetchWithTimeout("https://a.test/x")).rejects.toThrow("network down");
         expect(handle.fail).toHaveBeenCalledWith(error);
@@ -341,10 +317,7 @@ describe("observeRequests", () => {
     });
 
     it("reports target url, not proxied one", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => jsonResponse({})),
-        );
+        stubFetchWith(() => jsonResponse({}));
         coreSettings.proxyUrl = "https://p.test/";
 
         await fetchWithTimeout("https://a.test/x");
@@ -353,10 +326,7 @@ describe("observeRequests", () => {
     });
 
     it("receives subject from fetchJson", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => jsonResponse({})),
-        );
+        stubFetchWith(() => jsonResponse({}));
 
         await fetchJson("https://a.test/x", {}, SUBJECT);
 
@@ -364,10 +334,7 @@ describe("observeRequests", () => {
     });
 
     it("receives subject from findFirstFound for every candidate", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async (url: string) => jsonResponse({}, url.endsWith("/b"))),
-        );
+        stubFetchWith((url) => jsonResponse({}, url.endsWith("/b")));
 
         await findFirstFound(["a", "b"], (c) => `https://x/${c}`, {}, SUBJECT);
 
@@ -382,10 +349,7 @@ describe("observeRequests", () => {
     });
 
     it("stops notifying after unsubscribe", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => jsonResponse({})),
-        );
+        stubFetchWith(() => jsonResponse({}));
         stopObserving();
 
         await fetchWithTimeout("https://a.test/x");
@@ -432,8 +396,7 @@ describe("observeRequests", () => {
         });
 
         it("adds no token to originally anonymous request", async () => {
-            const fetchMock = vi.fn(async () => jsonResponse({}));
-            vi.stubGlobal("fetch", fetchMock);
+            const fetchMock = stubFetchWith(() => jsonResponse({}));
             await fetchWithTimeout(URL_GITHUB);
             coreSettings.githubToken = "new";
             fetchMock.mockClear();
@@ -444,10 +407,7 @@ describe("observeRequests", () => {
         });
 
         it("reports replayed request with same subject", async () => {
-            vi.stubGlobal(
-                "fetch",
-                vi.fn(async () => jsonResponse({})),
-            );
+            stubFetchWith(() => jsonResponse({}));
             await fetchWithTimeout("https://a.test/x", {}, SUBJECT);
 
             await requests[0].replay();

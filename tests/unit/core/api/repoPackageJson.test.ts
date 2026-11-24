@@ -9,30 +9,33 @@ import {
 } from "../../../helpers/fetchMock";
 
 describe("fetchPackageJsonFromRepo", () => {
-    it("fetches from GitHub raw content URL on main branch", async () => {
-        const fetchMock = vi.fn(async (url: string) => {
-            expect(url).toBe("https://raw.githubusercontent.com/owner/repo/main/package.json");
-            return jsonResponse({ name: "repo" });
-        });
-        vi.stubGlobal("fetch", fetchMock);
+    it.each([
+        [
+            "https://github.com/owner/repo",
+            "https://raw.githubusercontent.com/owner/repo/main/package.json",
+        ],
+        ["https://gitlab.com/owner/repo", "https://gitlab.com/owner/repo/-/raw/main/package.json"],
+        [
+            "https://codeberg.org/owner/repo",
+            "https://codeberg.org/owner/repo/raw/branch/main/package.json",
+        ],
+    ])("fetches %s package.json from %s", async (repoUrl, rawUrl) => {
+        const fetchMock = stubFetchWith(() => jsonResponse({ name: "repo" }));
 
-        const content = await fetchPackageJsonFromRepo("https://github.com/owner/repo");
+        const content = await fetchPackageJsonFromRepo(repoUrl);
 
         expect(JSON.parse(content!.text)).toEqual({ name: "repo" });
-        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(fetchMock.mock.calls.map(([url]) => url)).toEqual([rawUrl]);
     });
 
     it("falls back to master branch without package.json on main", async () => {
         const requestedUrls: string[] = [];
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async (url: string) => {
-                requestedUrls.push(url);
-                return url.includes("/master/")
-                    ? jsonResponse({ name: "repo" })
-                    : jsonResponse(null, false);
-            }),
-        );
+        stubFetchWith((url) => {
+            requestedUrls.push(url);
+            return url.includes("/master/")
+                ? jsonResponse({ name: "repo" })
+                : jsonResponse(null, false);
+        });
 
         const content = await fetchPackageJsonFromRepo("https://github.com/owner/repo");
 
@@ -53,35 +56,8 @@ describe("fetchPackageJsonFromRepo", () => {
         expect(content).toBeNull();
     });
 
-    it("builds GitLab's raw file URL", async () => {
-        const fetchMock = vi.fn(async (url: string) => {
-            expect(url).toBe("https://gitlab.com/owner/repo/-/raw/main/package.json");
-            return jsonResponse({ name: "repo" });
-        });
-        vi.stubGlobal("fetch", fetchMock);
-
-        await fetchPackageJsonFromRepo("https://gitlab.com/owner/repo");
-
-        expect(fetchMock).toHaveBeenCalledTimes(1);
-    });
-
-    it("builds Codeberg's raw file URL", async () => {
-        const fetchMock = vi.fn(async (url: string) => {
-            expect(url).toBe("https://codeberg.org/owner/repo/raw/branch/main/package.json");
-            return jsonResponse({ name: "repo" });
-        });
-        vi.stubGlobal("fetch", fetchMock);
-
-        await fetchPackageJsonFromRepo("https://codeberg.org/owner/repo");
-
-        expect(fetchMock).toHaveBeenCalledTimes(1);
-    });
-
     it("accepts URL with trailing path", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async () => jsonResponse({ name: "repo" })),
-        );
+        stubFetchWith(() => jsonResponse({ name: "repo" }));
 
         const content = await fetchPackageJsonFromRepo("https://github.com/owner/repo/tree/main");
 
@@ -94,8 +70,7 @@ describe("fetchPackageJsonFromRepo", () => {
         "https://github.com/owner/repo?tab=readme",
         "https://github.com/owner/repo#readme",
     ])("resolves %s to raw package.json", async (url) => {
-        const fetchMock = vi.fn(async (_url: string) => jsonResponse({ name: "repo" }));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => jsonResponse({ name: "repo" }));
 
         await fetchPackageJsonFromRepo(url);
 
@@ -105,8 +80,7 @@ describe("fetchPackageJsonFromRepo", () => {
     });
 
     it("keeps .git inside repo name", async () => {
-        const fetchMock = vi.fn(async (_url: string) => jsonResponse({ name: "repo" }));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => jsonResponse({ name: "repo" }));
 
         await fetchPackageJsonFromRepo("https://github.com/owner/my.git.repo");
 
@@ -156,8 +130,7 @@ describe("fetchPackageJsonFromRepo GitHub blob and tree URLs", () => {
     const RAW = "https://raw.githubusercontent.com/o/r";
 
     function stubFile() {
-        const fetchMock = vi.fn(async (_url: string) => jsonResponse({ name: "file" }));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => jsonResponse({ name: "file" }));
         return fetchMock;
     }
 
@@ -196,8 +169,7 @@ describe("fetchPackageJsonFromRepo GitHub blob and tree URLs", () => {
     });
 
     it("returns null for missing file without probing branches", async () => {
-        const fetchMock = vi.fn(async () => statusResponse(HTTP_STATUS.notFound));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => statusResponse(HTTP_STATUS.notFound));
 
         const content = await fetchPackageJsonFromRepo("https://github.com/o/r/tree/gone");
 
@@ -255,8 +227,7 @@ describe("fetchPackageJsonFromRepo GitHub blob and tree URLs", () => {
 
 describe("fetchPackageJsonFromRepo failures", () => {
     it("throws on rate limit instead of trying next branch", async () => {
-        const fetchMock = vi.fn(async () => statusResponse(HTTP_STATUS.tooManyRequests));
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFetchWith(() => statusResponse(HTTP_STATUS.tooManyRequests));
 
         await expect(fetchPackageJsonFromRepo("https://github.com/o/r")).rejects.toThrow("429");
         expect(fetchMock).toHaveBeenCalledTimes(1);

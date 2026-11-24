@@ -423,13 +423,10 @@ describe("App", () => {
     });
 
     it("names export + package.json accordion plain package.json for package without name", async () => {
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(async (url: string) =>
-                url === "https://example.test/package.json"
-                    ? textResponse('{"dependencies":{"left-pad":"1.0.0"}}')
-                    : jsonResponse(minimalRegistryDoc),
-            ),
+        stubFetchWith((url) =>
+            url === "https://example.test/package.json"
+                ? textResponse('{"dependencies":{"left-pad":"1.0.0"}}')
+                : jsonResponse(minimalRegistryDoc),
         );
         const wrapper = await mountApp();
 
@@ -446,15 +443,12 @@ describe("App", () => {
         /** Registry answers every package but zod until `recover` runs. */
         function stubZodRegistryDown() {
             let isZodDown = true;
-            vi.stubGlobal(
-                "fetch",
-                vi.fn(async (url: string) => {
-                    if (isZodDown && url === `${NPM_REGISTRY_URL}/zod`) {
-                        throw new TypeError("Failed to fetch");
-                    }
-                    return jsonResponse(minimalRegistryDoc);
-                }),
-            );
+            stubFetchWith((url) => {
+                if (isZodDown && url === `${NPM_REGISTRY_URL}/zod`) {
+                    throw new TypeError("Failed to fetch");
+                }
+                return jsonResponse(minimalRegistryDoc);
+            });
             return function recover() {
                 isZodDown = false;
             };
@@ -601,24 +595,21 @@ describe("App", () => {
         const RAW_REPO_URL = "https://raw.githubusercontent.com/o/r/main";
 
         function stubMonorepo(treeResponse: unknown) {
-            vi.stubGlobal(
-                "fetch",
-                vi.fn(async (url: string) => {
-                    if (url === `${RAW_REPO_URL}/package.json`) {
-                        return textResponse(monorepoRootJson);
-                    }
-                    if (url === `${RAW_REPO_URL}/packages/a/package.json`) {
-                        return textResponse('{"name":"pkg-a"}');
-                    }
-                    if (url.includes("/git/trees/")) {
-                        return treeResponse;
-                    }
-                    if (url.startsWith(RAW_REPO_URL)) {
-                        return jsonResponse(null, false);
-                    }
-                    return jsonResponse(minimalRegistryDoc);
-                }),
-            );
+            stubFetchWith((url) => {
+                if (url === `${RAW_REPO_URL}/package.json`) {
+                    return textResponse(monorepoRootJson);
+                }
+                if (url === `${RAW_REPO_URL}/packages/a/package.json`) {
+                    return textResponse('{"name":"pkg-a"}');
+                }
+                if (url.includes("/git/trees/")) {
+                    return treeResponse;
+                }
+                if (url.startsWith(RAW_REPO_URL)) {
+                    return jsonResponse(null, false);
+                }
+                return jsonResponse(minimalRegistryDoc);
+            });
         }
 
         async function loadMonorepo(wrapper: Awaited<ReturnType<typeof mountApp>>) {
