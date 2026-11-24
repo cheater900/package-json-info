@@ -1,6 +1,6 @@
 import { test } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { mockExternalApis, loadJson, expandAllSections, VIEWPORT_PHONE_SMALL } from "../helpers";
+import { mockExternalApis, loadJson, openApp, VIEWPORT_PHONE_SMALL } from "../helpers";
 import { STORAGE_KEY_SETTINGS } from "../../../src/app/constants";
 
 /**
@@ -24,8 +24,7 @@ test("default view - fresh load", async ({ page }) => {
 });
 
 test("deps expanded - small package.json, both tables open", async ({ page }) => {
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await loadJson(page, {
         name: "demo",
         dependencies: { "left-pad": "^1.0.0", react: "^18.0.0" },
@@ -100,8 +99,7 @@ test("light theme - default view", async ({ page }) => {
 
 test("phone viewport - 360 px, table scrolled sideways, Name column sticky", async ({ page }) => {
     await page.setViewportSize(VIEWPORT_PHONE_SMALL);
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await page.getByRole("cell", { name: "vue", exact: true }).waitFor();
     await page
         .locator("table.deps-table")

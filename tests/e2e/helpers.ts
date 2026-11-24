@@ -89,6 +89,12 @@ export async function expandAllSections(page: Page) {
     }
 }
 
+/** Opens `path` with every section expanded (see expandAllSections). */
+export async function openApp(page: Page, path = "/") {
+    await page.goto(path);
+    await expandAllSections(page);
+}
+
 /**
  * True once the offline lookup store holds `recordKey` (`kind:key`). Opens
  * the database the way the app does, so a first open still creates the store.

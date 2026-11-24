@@ -5,6 +5,7 @@ import {
     mockExternalApis,
     loadJson,
     expandAllSections,
+    openApp,
     fetchFromUrlInput,
     hasStoredLookup,
     shownPackageName,
@@ -29,8 +30,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("dependency table scrolls horizontally", async ({ page }) => {
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     const depsTable = page.locator("table.deps-table").first();
     await expect(depsTable).toBeVisible();
 
@@ -56,8 +56,7 @@ test("phone viewport keeps page width, scrolls table only, Name column sticks, s
     page,
 }) => {
     await page.setViewportSize(VIEWPORT_PHONE_SMALL);
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await expect(page.getByRole("cell", { name: "vue", exact: true })).toBeVisible();
 
     const pageWidth = await page.evaluate(() => ({
@@ -98,8 +97,7 @@ test("phone viewport keeps page width, scrolls table only, Name column sticks, s
 
 test("phone viewport fits Filters panel width", async ({ page }) => {
     await page.setViewportSize(VIEWPORT_PHONE_SMALL);
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     // Scrolled to the tables, the search row sticks to the top.
     await page
         .locator("table.deps-table")
@@ -122,8 +120,7 @@ test("fetches package in both dependencies and devDependencies once", async ({ p
         await route.fulfill({ json: minimalRegistryDoc });
     });
 
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await loadJson(page, {
         name: "demo",
         dependencies: { "shared-pkg": "1.0.0" },
@@ -151,8 +148,7 @@ test("hides Vulnerabilities, Bundle size, Maintainers by default, skips third-pa
         await route.fulfill({ json: { gzip: 1 } });
     });
 
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     const depsTable = page.locator("table.deps-table").first();
     await expect(depsTable.getByRole("cell", { name: "vue", exact: true })).toBeVisible();
 
@@ -217,8 +213,7 @@ test("expand button below table opens table modal, keeps section open", async ({
 });
 
 test("loads app, renders default package.json dependency table", async ({ page }) => {
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await expect(page.getByRole("heading", { name: "Package.json info" })).toBeVisible();
     await expect(page.getByRole("cell", { name: "vue", exact: true })).toBeVisible();
 });
@@ -230,8 +225,7 @@ test("URL input fetches repo host URL via raw-file API", async ({ page }) => {
         });
     });
 
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await fetchFromUrlInput(page, "https://github.com/some-owner/some-repo");
 
     await expect(page.getByRole("cell", { name: "repo-dep", exact: true })).toBeVisible();
@@ -247,8 +241,7 @@ test("URL input loads GitHub blob URL's file at its ref", async ({ page }) => {
         },
     );
 
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await fetchFromUrlInput(
         page,
         "https://github.com/some-owner/some-repo/blob/feat/x/packages/a/package.json",
@@ -284,8 +277,7 @@ test("GitHub monorepo URL lists pnpm workspaces, picked workspace loads, Back re
         await route.fulfill({ json: githubTreeBody(["packages/core", "packages/ui"]) });
     });
 
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await fetchFromUrlInput(page, MONOREPO_URL);
 
     const workspaceSelect = page.getByLabel("Workspace");
@@ -318,8 +310,7 @@ test("missing workspace package.json shows error, keeps root loaded, select back
     await page.route(MONOREPO_TREE_URL, async (route) => {
         await route.fulfill({ json: githubTreeBody(["packages/gone"]) });
     });
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await fetchFromUrlInput(page, MONOREPO_URL);
     const workspaceSelect = page.getByLabel("Workspace");
     await expect(workspaceSelect.locator("option")).toHaveText(["(root)", "packages/gone"]);
@@ -342,8 +333,7 @@ test("rate-limited workspace listing shows notice, root package.json still loads
     await page.route(MONOREPO_TREE_URL, async (route) => {
         await route.fulfill({ status: 403 });
     });
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
 
     await fetchFromUrlInput(page, MONOREPO_URL);
 
@@ -361,8 +351,7 @@ test("URL input fetches non-repo-host URL directly", async ({ page }) => {
         });
     });
 
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await fetchFromUrlInput(page, "https://example.com/some/package.json");
 
     await expect(page.getByRole("cell", { name: "remote-dep", exact: true })).toBeVisible();
@@ -390,8 +379,7 @@ test("URL input syncs with ?inputUrl= query param", async ({ page }) => {
 
 test("paste-from-clipboard button reads clipboard, replaces table", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
 
     await page.evaluate(
         (text) => navigator.clipboard.writeText(text),
@@ -426,8 +414,7 @@ test("load button loads package's package.json as input", async ({ page }) => {
         await route.fulfill({ json: minimalRegistryDoc });
     });
 
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await loadJson(page, {
         name: "demo",
         dependencies: { "left-pad": "^1.0.0" },
@@ -445,8 +432,7 @@ test("load button loads package's package.json as input", async ({ page }) => {
 });
 
 test("view button opens package summary card", async ({ page }) => {
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await loadJson(page, {
         name: "demo",
         dependencies: { "left-pad": "^1.0.0" },
@@ -502,8 +488,7 @@ test("share link replays steps, Back and drill-down rewrite link", async ({ page
         [SHARE_STEP_QUERY_PARAM, urlStep],
         [SHARE_STEP_QUERY_PARAM, dependencyStep],
     ]);
-    await page.goto(`/?${params}`);
-    await expandAllSections(page);
+    await openApp(page, `/?${params}`);
 
     // Built-in package.json, then one entry per step.
     const depsTable = page.locator("table.deps-table").first();
@@ -523,8 +508,7 @@ test("share link replays steps, Back and drill-down rewrite link", async ({ page
 });
 
 test("back/forward buttons navigate loaded package.json states", async ({ page }) => {
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
 
     // Only one history entry so far, so the history controls don't render at all.
     await expect(page.getByRole("button", { name: "Back", exact: true })).toHaveCount(0);
@@ -566,8 +550,7 @@ test("history back/forward reuses cached data, no refetch", async ({ page }) => 
         await route.fulfill({ json: minimalRegistryDoc });
     });
 
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     const depsTable = page.locator("table.deps-table").first();
     await expect(depsTable.getByRole("cell", { name: "vue", exact: true })).toBeVisible();
     expect(vueRequests).toBe(1);
@@ -594,8 +577,7 @@ test("history back/forward reuses cached data, no refetch", async ({ page }) => 
 });
 
 test("loading content after back discards forward history", async ({ page }) => {
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
 
     await loadJson(page, {
         name: "a",
@@ -647,8 +629,7 @@ test("header click sorts table, second click reverses", async ({ page }) => {
         await route.fulfill({ json: { downloads: weeklyDownloadsByPackage[name] ?? 0 } });
     });
 
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await loadJson(page, {
         name: "demo",
         dependencies: { "ccc-pkg": "^1.0.0", "aaa-pkg": "^1.0.0", "bbb-pkg": "^1.0.0" },
@@ -672,8 +653,7 @@ test("header click sorts table, second click reverses", async ({ page }) => {
 });
 
 test("one search box filters Deps and Dev Deps tables", async ({ page }) => {
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await loadJson(page, {
         name: "demo",
         dependencies: { react: "^18.0.0", "react-dom": "^18.0.0", vue: "^3.0.0" },
@@ -721,8 +701,7 @@ test("Filters preset hides non-matching rows in both tables, Clear all restores"
             },
         });
     });
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await loadJson(page, {
         name: "demo",
         dependencies: { "dep-mit": "1.0.0", "dep-bare": "1.0.0" },
@@ -778,8 +757,7 @@ test("renders license, outdated, deprecated, vulnerability, bundle size, maintai
         await route.fulfill({ json: { gzip: 2048 } });
     });
 
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await loadJson(page, {
         name: "demo",
         dependencies: { "enriched-pkg": "1.0.0" },
@@ -828,8 +806,7 @@ test("registry outage after reload shows stored row with stale badge and health 
     const depsTable = page.locator("table.deps-table").first();
     const row = depsTable.locator("tbody tr").filter({ hasText: "offline-pkg" });
 
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await loadJson(page, offlinePackageJson);
     await expect(row.getByRole("cell", { name: "100 good", exact: true })).toBeVisible();
     await expect(row.locator(".deps-table__stale-badge")).toHaveCount(0);
@@ -857,8 +834,7 @@ test("failed downloads lookup shows '?', retry failed fetches shows number", asy
     const depsTable = page.locator("table.deps-table").first();
     const row = depsTable.locator("tbody tr").filter({ hasText: "flaky-pkg" });
 
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await loadJson(page, { name: "demo", dependencies: { "flaky-pkg": "1.0.0" } });
 
     const failedCell = row.locator(".dependency-cell--failed");
@@ -892,8 +868,7 @@ test("hidden column skips request, re-shown column fetches missing data", async 
         await route.fulfill({ json: minimalRegistryDoc });
     });
 
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
 
     // Hide the Vulnerabilities column before loading the package under test.
     await page.getByLabel("Vulnerabilities", { exact: true }).uncheck();
@@ -919,8 +894,7 @@ test("hidden column skips request, re-shown column fetches missing data", async 
 });
 
 test("column visibility panel hides/shows columns, never below floor", async ({ page }) => {
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     const depsTable = page.locator("table.deps-table").first();
 
     await expect(depsTable.getByRole("columnheader", { name: "License" })).toBeVisible();
@@ -953,8 +927,7 @@ test("column visibility panel hides/shows columns, never below floor", async ({ 
 });
 
 test("column visibility preferences persist across reload", async ({ page }) => {
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     const depsTable = page.locator("table.deps-table").first();
 
     await expect(depsTable.getByRole("columnheader", { name: "License" })).toBeVisible();
@@ -988,8 +961,7 @@ test("header reflects column order seeded in localStorage", async ({ page }) => 
         { order },
     );
 
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     const depsTable = page.locator("table.deps-table").first();
 
     const dataHeaders = depsTable.locator("thead th:not(.deps-table__actions-header)");
@@ -1004,8 +976,7 @@ test("header reflects column order seeded in localStorage", async ({ page }) => 
 });
 
 test("header drag by handle reorders table, order persists across reload", async ({ page }) => {
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     const depsTable = page.locator("table.deps-table").first();
     const headerCells = depsTable.locator("thead th:not(.deps-table__actions-header)");
 
@@ -1054,8 +1025,7 @@ test("header drag by handle reorders table, order persists across reload", async
 test("shrink columns shows initials with full-name tooltip, persists across reload", async ({
     page,
 }) => {
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     const depsTable = page.locator("table.deps-table").first();
 
     await expect(depsTable.getByRole("columnheader", { name: "Version Date" })).toBeVisible();
@@ -1100,8 +1070,7 @@ async function loadPackageWithTarball(page: Page, tarball: Buffer) {
     await page.route(TREE_PACKAGE_TARBALL_URL, async (route) => {
         await route.fulfill({ contentType: "application/octet-stream", body: tarball });
     });
-    await page.goto("/");
-    await expandAllSections(page);
+    await openApp(page);
     await page.getByLabel("Source Code Tree", { exact: true }).check();
     await loadJson(page, { name: "demo", dependencies: { "tree-pkg": "1.0.0" } });
     await expect(shownPackageName(page)).toHaveText("demo");
