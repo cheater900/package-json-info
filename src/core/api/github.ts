@@ -68,12 +68,11 @@ export async function fetchGithubRateLimit(token: string): Promise<GithubRateLim
     const response = await fetchWithTimeout(GITHUB_RATE_LIMIT_URL, {
         headers: githubHeaders(token),
     });
-    if (response.status === HTTP_UNAUTHORIZED) {
-        discardBody(response);
-        return null;
-    }
     if (!response.ok) {
         discardBody(response);
+        if (response.status === HTTP_UNAUTHORIZED) {
+            return null;
+        }
         throw new HttpError(response.status);
     }
     const { rate } = (await response.json()) as GithubRateLimitResponse;
