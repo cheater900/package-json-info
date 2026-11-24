@@ -40,7 +40,9 @@ const ARGS_CONFIG = {
 } as const;
 
 const EXPORTER_IDS = EXPORTERS.map((exporter) => exporter.id).join(", ");
-const REPORT_KINDS = ["md", "pdf"];
+export const REPORT_KIND_MARKDOWN = "md";
+export const REPORT_KIND_PDF = "pdf";
+const REPORT_KINDS = [REPORT_KIND_MARKDOWN, REPORT_KIND_PDF];
 
 export const USAGE = `Usage: package-json-info <source> [--no-dev] [--format <id> | --report <md|pdf>]
                          [--output <file>] [--proxy-url <url>] [--timeout <ms>]
@@ -118,7 +120,7 @@ function parseOutputOptions(
     if (report !== undefined && !REPORT_KINDS.includes(report)) {
         return `Unknown report "${report}". Valid reports: ${REPORT_KINDS.join(", ")}.`;
     }
-    const writesFile = exporter !== undefined || report === "pdf";
+    const writesFile = exporter !== undefined || report === REPORT_KIND_PDF;
     if (output !== undefined && !writesFile) {
         return "--output needs --format or --report pdf.";
     }

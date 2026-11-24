@@ -3,7 +3,7 @@ import { constants, createReadStream, statSync } from "node:fs";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { bindCore } from "./coreBinding";
-import { USAGE, parseOptions } from "./options";
+import { REPORT_KIND_MARKDOWN, USAGE, parseOptions } from "./options";
 import type { CliOptions } from "./options";
 import { fetchPackagesInfo } from "../core/api/npmPackage";
 import { fetchDependencySource, fetchUrlSource } from "../core/api/packageJsonSource";
@@ -11,6 +11,7 @@ import type { LoadedSource } from "../core/api/packageJsonSource";
 import { buildExportDocument, exportFileBaseName } from "../core/export/buildExportDocument";
 import type { ExportTableInput } from "../core/export/buildExportDocument";
 import { markdownExporter } from "../core/export/exporters/markdown";
+import { PACKAGE_JSON_FILE } from "../core/constants";
 import { t } from "../core/i18n";
 import { REPORT_COLUMN_KEYS, buildReport, reportFileBaseName } from "../core/report/buildReport";
 import { renderReportMarkdown } from "../core/report/renderMarkdown";
@@ -86,7 +87,7 @@ function readTextFile(path: string): Promise<string> {
 function readSource(source: string): Promise<string> {
     const stats = statSync(source, { throwIfNoEntry: false });
     if (stats?.isDirectory()) {
-        return readTextFile(join(source, "package.json"));
+        return readTextFile(join(source, PACKAGE_JSON_FILE));
     }
     if (stats) {
         return readTextFile(source);
@@ -160,7 +161,7 @@ async function execute(options: CliOptions): Promise<CliOutput> {
             { title, tables, searchQuery: "", healthFilters: {} },
             new Date(),
         );
-        if (options.report === "md") {
+        if (options.report === REPORT_KIND_MARKDOWN) {
             return { stdout: renderReportMarkdown(report), stderr: "" };
         }
         const path = await writeOutput(
