@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach, onTestFinished } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
-import { clearPackageInfoCache, fetchPackageInfo } from "../../../src/core/api/npmPackage";
+import { fetchPackageInfo } from "../../../src/core/api/npmPackage";
 import NetworkLogDialog from "../../../src/app/components/NetworkLogDialog.vue";
 import { NPM_REGISTRY_URL, NUMBER_LOCALE } from "../../../src/core/constants";
 import { networkLogEntries, startNetworkLog } from "../../../src/app/utils/networkLog";
@@ -35,7 +35,6 @@ function rowCells(wrapper: ReturnType<typeof mountDialog>, index: number) {
 
 afterEach(() => {
     networkLogEntries.splice(0);
-    clearPackageInfoCache();
 });
 
 describe("NetworkLogDialog", () => {

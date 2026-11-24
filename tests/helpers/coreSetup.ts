@@ -1,4 +1,9 @@
 import { beforeEach } from "vitest";
+import { clearPackageInfoCache } from "../../src/core/api/npmPackage";
 import { resetCoreRuntime } from "./core";
 
-beforeEach(resetCoreRuntime);
+// No test serves lookups an earlier test cached in memory.
+beforeEach(() => {
+    resetCoreRuntime();
+    clearPackageInfoCache();
+});

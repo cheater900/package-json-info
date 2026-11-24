@@ -33,10 +33,6 @@ function visibleColumnsExcept(...excluded: string[]): Set<string> {
     return new Set(columnKeysExcept(...excluded));
 }
 
-beforeEach(() => {
-    clearPackageInfoCache();
-});
-
 describe("fetchPackageInfo", () => {
     it("resolves npm registry, downloads, GitHub data for GitHub repository", async () => {
         stubFetchByUrl({

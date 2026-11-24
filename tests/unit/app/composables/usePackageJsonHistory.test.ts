@@ -1,9 +1,8 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { effectScope, ref, nextTick } from "vue";
 import type { Ref } from "vue";
 import { flushPromises } from "@vue/test-utils";
 import { usePackageJsonHistory } from "../../../../src/app/composables/usePackageJsonHistory";
-import { clearPackageInfoCache } from "../../../../src/core/api/npmPackage";
 import { githubToken, settings } from "../../../../src/app/settings";
 import {
     HTTP_STATUS,
@@ -38,10 +37,6 @@ let scope = effectScope();
 function useHistory(visibleColumns: Ref<ReadonlySet<string>>) {
     return scope.run(() => usePackageJsonHistory(visibleColumns))!;
 }
-
-beforeEach(() => {
-    clearPackageInfoCache();
-});
 
 afterEach(() => {
     scope.stop();

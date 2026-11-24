@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { ref, nextTick, effectScope } from "vue";
 import { usePackageJsonSources } from "../../../../src/app/composables/usePackageJsonSources";
 import { URL_SYNC_DEBOUNCE_MS } from "../../../../src/app/constants";
-import { clearPackageInfoCache } from "../../../../src/core/api/npmPackage";
 import {
     HTTP_STATUS,
     jsonResponse,
@@ -36,7 +35,6 @@ function setup() {
 
 beforeEach(() => {
     window.history.replaceState(null, "", "/");
-    clearPackageInfoCache();
 });
 
 afterEach(() => {

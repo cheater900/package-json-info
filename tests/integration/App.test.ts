@@ -10,7 +10,6 @@ import NetworkLogDialog from "../../src/app/components/NetworkLogDialog.vue";
 import PackageSummaryCard from "../../src/app/components/PackageSummaryCard.vue";
 import ReportDialog from "../../src/app/components/ReportDialog.vue";
 import SourceTreeBrowser from "../../src/app/components/SourceTreeBrowser.vue";
-import { clearPackageInfoCache } from "../../src/core/api/npmPackage";
 import {
     countFetchCalls,
     jsonResponse,
@@ -47,7 +46,6 @@ function failedLogEntry(packageName: string, replay = vi.fn(async () => new Resp
 
 beforeEach(() => {
     stubFetchWith(() => jsonResponse(minimalRegistryDoc));
-    clearPackageInfoCache();
     // Column toggles persist; the next mount must start from default columns.
     localStorage.clear();
     document.body.innerHTML = "";
