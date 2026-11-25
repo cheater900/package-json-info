@@ -464,6 +464,11 @@ Condensed from git history. Newest month first.
 - GitHub **rate limit** fetch handles failed response in one branch.
 - CLI report kinds and `package.json` file name are named constants
   (`REPORT_KIND_MARKDOWN`, `REPORT_KIND_PDF` in `src/cli/options.ts`).
+- **`markdownCell`** + **`markdownTableLines`** -> `utils/markdown.ts`,
+  **`pdfText`** + **`pdfTableContent`** -> `utils/pdf.ts`, so report
+  renderers no longer import from export format modules. Both PDF writers
+  share table head, body and header fill. `MARKDOWN_MIME_TYPE` ->
+  `constants.ts`.
 
 ### Tests
 

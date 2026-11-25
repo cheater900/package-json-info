@@ -1,6 +1,6 @@
 import { ref, defineComponent } from "vue";
 import type { PropType } from "vue";
-import { MARKDOWN_MIME_TYPE } from "../../core/export/exporters/markdown";
+import { MARKDOWN_MIME_TYPE } from "../../core/constants";
 import { t } from "../../core/i18n";
 import { renderReportMarkdown } from "../../core/report/renderMarkdown";
 import { renderReportPdf } from "../../core/report/renderPdf";

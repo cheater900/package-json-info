@@ -1,6 +1,6 @@
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
-import { PDF_HEAD_FILL, pdfText } from "../export/exporters/pdf";
+import { pdfTableContent, pdfText } from "../utils/pdf";
 import type { Report, ReportBlock } from "./types";
 
 /** Page layout in millimeters (jsPDF default unit). */
@@ -60,12 +60,10 @@ export function renderReportPdf(report: Report): Blob {
                 break;
             case "table":
                 autoTable(pdf, {
-                    head: [block.headers.map(pdfText)],
-                    body: block.rows.map((row) => row.map(pdfText)),
+                    ...pdfTableContent(block.headers, block.rows),
                     startY: y,
                     margin: PDF_MARGIN,
                     styles: { fontSize: PDF_TABLE_FONT_SIZE },
-                    headStyles: { fillColor: PDF_HEAD_FILL },
                     // Last call runs on the table's last page, cursor under its last row.
                     didDrawPage: ({ cursor }) => {
                         y = cursor?.y ?? y;

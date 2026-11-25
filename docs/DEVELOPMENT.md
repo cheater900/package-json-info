@@ -7,7 +7,7 @@
 | `src/core/`                         | Framework-free logic shared by web app and CLI. No Vue, no DOM, no `src/app` imports.                    |
 | `src/core/runtime.ts`               | `configureCore()` seam: settings, request subject wrapper, offline lookup store.                         |
 | `src/core/api/`                     | Network code: npm registry, repo hosts, OSV, Bundlephobia, source trees, package.json sources.           |
-| `src/core/utils/`                   | Data helpers: formatting, columns, health score and filters, semver, license, tar, URLs.                 |
+| `src/core/utils/`                   | Data helpers: formatting, columns, health score and filters, semver, license, tar, URLs, Markdown, PDF.  |
 | `src/core/export/`                  | Table export: row-to-text builder, format registry.                                                      |
 | `src/core/export/exporters/`        | One file per export format: CSV, XLSX, Markdown, HTML, PDF.                                              |
 | `src/core/report/`                  | Dependency report: builder over filter sections, Markdown and PDF renderers.                             |
