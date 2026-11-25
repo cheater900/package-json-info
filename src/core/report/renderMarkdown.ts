@@ -1,4 +1,4 @@
-import { markdownCell, markdownRow } from "../export/exporters/markdown";
+import { markdownCell, markdownTableLines } from "../export/exporters/markdown";
 import type { Report, ReportBlock } from "./types";
 
 /**
@@ -25,11 +25,7 @@ function blockMarkdown(block: ReportBlock): string {
         case "list":
             return block.items.map((item) => `- ${markdownLine(item)}`).join("\n");
         case "table":
-            return [
-                markdownRow(block.headers),
-                markdownRow(block.headers.map(() => "---")),
-                ...block.rows.map(markdownRow),
-            ].join("\n");
+            return markdownTableLines(block.headers, block.rows).join("\n");
     }
 }
 
