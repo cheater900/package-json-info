@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { ZodType } from "zod";
 import type {
     DependencyRow,
     FailedLookups,
@@ -130,6 +131,13 @@ type OptionalLookup<T> = Lookup<T> & {
     error?: string;
 };
 
+/** One lookup kind: its in-memory cache and the shape its stored value must have. */
+type LookupDefinition<T> = {
+    kind: LookupKind;
+    cache: Map<string, Promise<Lookup<T>>>;
+    storedSchema: ZodType<T>;
+};
+
 const COLUMNS_ALL_TOGGLEABLE = new Set(TOGGLEABLE_COLUMNS.map((c) => c.key));
 
 /** Columns derived from the npm registry document, directly or via its repo slug. */
@@ -157,6 +165,10 @@ const COLUMNS_FROM_REGISTRY = [
 /** Columns backed by the PR/issue-count search against the repo host. */
 const COLUMNS_FROM_ISSUE_SEARCH = ["openPRs", "closedPRs", "openIssues", "closedIssues"];
 
+function lookupDefinition<T>(kind: LookupKind, storedSchema: ZodType<T>): LookupDefinition<T> {
+    return { kind, cache: new Map(), storedSchema };
+}
+
 // Caches hold promises keyed by each lookup's natural key (package name,
 // name@version, or repo slug), so concurrent callers share one in-flight
 // request and packages sharing a name or monorepo share results. No
@@ -165,27 +177,33 @@ const COLUMNS_FROM_ISSUE_SEARCH = ["openPRs", "closedPRs", "openIssues", "closed
 // (see memoizeAsync), so a rate limit or outage is retried on the next
 // fetch instead of being cached as "no data". A failed lookup answered from
 // the offline store is evicted too (see memoizeLookup).
-const registryDataCache = new Map<string, Promise<Lookup<NpmRegistryData | null>>>();
-const weeklyDownloadsCache = new Map<string, Promise<Lookup<number | null>>>();
-const vulnerabilityCountCache = new Map<string, Promise<Lookup<number | null>>>();
-const bundleSizeCache = new Map<string, Promise<Lookup<number | null>>>();
-const repoStarsCache = new Map<string, Promise<Lookup<number | null>>>();
-const repoCommitsCache = new Map<string, Promise<Lookup<RepoCommitActivity>>>();
-const repoIssueCountsCache = new Map<string, Promise<Lookup<RepoIssueCounts>>>();
-const githubReleaseTagCache = new Map<string, Promise<Lookup<string | null>>>();
+const LOOKUP_REGISTRY = lookupDefinition("registry", StoredRegistrySchema);
+const LOOKUP_WEEKLY_DOWNLOADS = lookupDefinition("weeklyDownloads", StoredCountSchema);
+const LOOKUP_VULNERABILITY_COUNT = lookupDefinition("vulnerabilityCount", StoredCountSchema);
+const LOOKUP_BUNDLE_SIZE = lookupDefinition("bundleSize", StoredCountSchema);
+const LOOKUP_REPO_STARS = lookupDefinition("repoStars", StoredCountSchema);
+const LOOKUP_REPO_COMMITS = lookupDefinition("repoCommits", StoredCommitActivitySchema);
+const LOOKUP_REPO_ISSUE_COUNTS = lookupDefinition("repoIssueCounts", StoredIssueCountsSchema);
+const LOOKUP_GITHUB_RELEASE_TAG = lookupDefinition("githubReleaseTag", StoredReleaseTagSchema);
+const LOOKUPS = [
+    LOOKUP_REGISTRY,
+    LOOKUP_WEEKLY_DOWNLOADS,
+    LOOKUP_VULNERABILITY_COUNT,
+    LOOKUP_BUNDLE_SIZE,
+    LOOKUP_REPO_STARS,
+    LOOKUP_REPO_COMMITS,
+    LOOKUP_REPO_ISSUE_COUNTS,
+    LOOKUP_GITHUB_RELEASE_TAG,
+];
+
 /** Request subject per lookupKey; callers sharing a request share its subject. */
 const subjectsByLookup = new Map<string, RequestSubject>();
 
 /** Clears every in-memory metadata cache, e.g. after the proxy changes. */
 export function clearPackageInfoCache(): void {
-    registryDataCache.clear();
-    weeklyDownloadsCache.clear();
-    vulnerabilityCountCache.clear();
-    bundleSizeCache.clear();
-    repoStarsCache.clear();
-    repoCommitsCache.clear();
-    repoIssueCountsCache.clear();
-    githubReleaseTagCache.clear();
+    for (const lookup of LOOKUPS) {
+        lookup.cache.clear();
+    }
     subjectsByLookup.clear();
 }
 
@@ -216,6 +234,23 @@ function subjectFor(
         subject.columns.add(column);
     }
     return subject;
+}
+
+/**
+ * Memoized `lookup` of `key`, its request tagged with `requester` and
+ * `columns` (see subjectFor).
+ */
+function trackedLookup<T>(
+    lookup: LookupDefinition<T>,
+    key: string,
+    requester: Requester,
+    columns: readonly string[],
+    fetchLive: (subject: RequestSubject) => Promise<T>,
+): Promise<Lookup<T>> {
+    const subject = subjectFor(lookup.kind, key, requester, columns);
+    return memoizeLookup(lookup.cache, lookup.kind, key, lookup.storedSchema, () =>
+        fetchLive(subject),
+    );
 }
 
 /**
@@ -473,8 +508,7 @@ function fetchRegistryData(
     requester: Requester,
     columns: readonly string[],
 ): Promise<Lookup<NpmRegistryData | null>> {
-    const subject = subjectFor("registry", name, requester, columns);
-    return memoizeLookup(registryDataCache, "registry", name, StoredRegistrySchema, async () => {
+    return trackedLookup(LOOKUP_REGISTRY, name, requester, columns, async (subject) => {
         const data = await fetchJson(
             `${NPM_REGISTRY_URL}/${encodeURIComponent(name)}`,
             {},
@@ -485,8 +519,7 @@ function fetchRegistryData(
 }
 
 function fetchWeeklyDownloads(name: string, requester: Requester): Promise<Lookup<number | null>> {
-    const subject = subjectFor("weeklyDownloads", name, requester, ["weeklyDownloads"]);
-    return memoizeLookup(weeklyDownloadsCache, "weeklyDownloads", name, StoredCountSchema, () =>
+    return trackedLookup(LOOKUP_WEEKLY_DOWNLOADS, name, requester, ["weeklyDownloads"], (subject) =>
         fetchJson<NpmDownloadsData>(
             `${NPM_WEEKLY_DOWNLOADS_URL}/${encodeURIComponent(name)}`,
             {},
@@ -504,13 +537,12 @@ function fetchVulnerabilityCount(
     name: string,
     requester: Requester,
 ): Promise<Lookup<number | null>> {
-    const subject = subjectFor("vulnerabilityCount", name, requester, ["vulnerabilityCount"]);
-    return memoizeLookup(
-        vulnerabilityCountCache,
-        "vulnerabilityCount",
+    return trackedLookup(
+        LOOKUP_VULNERABILITY_COUNT,
         name,
-        StoredCountSchema,
-        async () => {
+        requester,
+        ["vulnerabilityCount"],
+        async (subject) => {
             const seenPageTokens = new Set<string>();
             let count = 0;
             let pageToken: string | undefined;
@@ -552,13 +584,17 @@ function fetchBundleGzipSize(
 ): Promise<Lookup<number | null>> {
     const pinnedVersion = pinnedVersionOf(range);
     const packageSpec = pinnedVersion ? `${name}@${pinnedVersion}` : name;
-    const subject = subjectFor("bundleSize", packageSpec, requester, ["bundleSizeGzip"]);
-    return memoizeLookup(bundleSizeCache, "bundleSize", packageSpec, StoredCountSchema, () =>
-        fetchJson<BundlephobiaData>(
-            `${BUNDLEPHOBIA_SIZE_URL}?package=${encodeURIComponent(packageSpec)}`,
-            {},
-            subject,
-        ).then((data) => data?.gzip ?? null),
+    return trackedLookup(
+        LOOKUP_BUNDLE_SIZE,
+        packageSpec,
+        requester,
+        ["bundleSizeGzip"],
+        (subject) =>
+            fetchJson<BundlephobiaData>(
+                `${BUNDLEPHOBIA_SIZE_URL}?package=${encodeURIComponent(packageSpec)}`,
+                {},
+                subject,
+            ).then((data) => data?.gzip ?? null),
     );
 }
 
@@ -567,9 +603,7 @@ function fetchCachedRepoStars(
     headers: HttpHeaders,
     requester: Requester,
 ): Promise<Lookup<number | null>> {
-    const key = repoSlugKey(slug);
-    const subject = subjectFor("repoStars", key, requester, ["gitStars"]);
-    return memoizeLookup(repoStarsCache, "repoStars", key, StoredCountSchema, () =>
+    return trackedLookup(LOOKUP_REPO_STARS, repoSlugKey(slug), requester, ["gitStars"], (subject) =>
         fetchRepoStars(slug, headers, subject),
     );
 }
@@ -579,10 +613,12 @@ function fetchCachedRepoCommits(
     headers: HttpHeaders,
     requester: Requester,
 ): Promise<Lookup<RepoCommitActivity>> {
-    const key = repoSlugKey(slug);
-    const subject = subjectFor("repoCommits", key, requester, ["lastCommitDate"]);
-    return memoizeLookup(repoCommitsCache, "repoCommits", key, StoredCommitActivitySchema, () =>
-        fetchRepoCommitActivity(slug, headers, subject),
+    return trackedLookup(
+        LOOKUP_REPO_COMMITS,
+        repoSlugKey(slug),
+        requester,
+        ["lastCommitDate"],
+        (subject) => fetchRepoCommitActivity(slug, headers, subject),
     );
 }
 
@@ -591,14 +627,12 @@ function fetchCachedIssueCounts(
     headers: HttpHeaders,
     requester: Requester,
 ): Promise<Lookup<RepoIssueCounts>> {
-    const key = repoSlugKey(slug);
-    const subject = subjectFor("repoIssueCounts", key, requester, COLUMNS_FROM_ISSUE_SEARCH);
-    return memoizeLookup(
-        repoIssueCountsCache,
-        "repoIssueCounts",
-        key,
-        StoredIssueCountsSchema,
-        () => fetchRepoIssueCounts(slug, headers, subject),
+    return trackedLookup(
+        LOOKUP_REPO_ISSUE_COUNTS,
+        repoSlugKey(slug),
+        requester,
+        COLUMNS_FROM_ISSUE_SEARCH,
+        (subject) => fetchRepoIssueCounts(slug, headers, subject),
     );
 }
 
@@ -624,13 +658,12 @@ async function resolveSourceTree(
         return fresh(null);
     }
     const key = `${repoSlugKey(slug)}@${pinnedVersion}`;
-    const subject = subjectFor("githubReleaseTag", key, requester, ["sourceCodeTree"]);
-    const { value: tag, staleSince } = await memoizeLookup(
-        githubReleaseTagCache,
-        "githubReleaseTag",
+    const { value: tag, staleSince } = await trackedLookup(
+        LOOKUP_GITHUB_RELEASE_TAG,
         key,
-        StoredReleaseTagSchema,
-        () => findGithubReleaseTag(slug.owner, slug.repo, pinnedVersion, headers, subject),
+        requester,
+        ["sourceCodeTree"],
+        (subject) => findGithubReleaseTag(slug.owner, slug.repo, pinnedVersion, headers, subject),
     );
     if (!tag) {
         return { value: null, staleSince };

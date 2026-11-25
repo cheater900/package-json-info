@@ -103,9 +103,9 @@ Gaps and decisions audits left open. Not planned yet; item moves to
   field name `sourceTree`. Rename needs migration: key persists in saved
   column visibility and order, and doubles as i18n key.
 - **`npmPackage.ts` does several jobs**: registry document, downloads,
-  OSV, Bundlephobia, repo lookups and their caches. One
-  `clearPackageInfoCache` ties caches together; split needs shared cache
-  registry first. Offline store fallback lives in
+  OSV, Bundlephobia, repo lookups and their caches. `LOOKUPS` lists
+  every cache `clearPackageInfoCache` clears; split needs that list in
+  shared module first. Offline store fallback lives in
   `utils/memoizeLookup.ts`.
 - **`fetchRepoStars` guards unknown host** although `parseRepoSlug`
   yields only `SUPPORTED_REPO_HOSTS`. Kept: covers host added to that list

@@ -476,6 +476,9 @@ Condensed from git history. Newest month first.
 - **`dependencyInputsOf(pkg, list)`** in `utils/packageJson.ts` maps
   table id to its package.json field. History composable and CLI drop own
   `deps` -> `dependencies` mapping; `toPackageInputs` no longer exported.
+- **npm lookups** each defined once (`lookupDefinition`: kind, cache,
+  stored schema) and run through `trackedLookup`, so kind name no longer
+  repeats per call and `clearPackageInfoCache` loops over `LOOKUPS`.
 
 ### Tests
 
