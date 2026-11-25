@@ -25,7 +25,6 @@ import {
     NPM_WEEKLY_DOWNLOADS_URL,
     OSV_QUERY_URL,
 } from "../constants";
-import { exportFileBaseName } from "../export/buildExportDocument";
 import { hasMessage, t } from "../i18n";
 import type { DependencyListId, DependencyRow, PackageError, PackageInfo } from "../types";
 import { filterRowsByName, fmtIsoDate, formatCell } from "../utils/dependencyRowFormatting";
@@ -40,6 +39,7 @@ import type {
     HealthFilters,
     PresetMatcher,
 } from "../utils/healthFilters";
+import { slugFileBaseName } from "../utils/fileName";
 import { formatPercent } from "../utils/percent";
 import type { Report, ReportBlock } from "./types";
 
@@ -376,5 +376,5 @@ export function buildReport(input: ReportInput, now: Date): Report {
 
 /** Report file name without extension, e.g. "@vue/test-utils" -> "vue-test-utils-report". */
 export function reportFileBaseName(title: string): string {
-    return exportFileBaseName(title, REPORT_FILE_NAME_SUFFIX);
+    return slugFileBaseName(title, REPORT_FILE_NAME_SUFFIX);
 }

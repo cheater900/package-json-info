@@ -469,6 +469,8 @@ Condensed from git history. Newest month first.
   renderers no longer import from export format modules. Both PDF writers
   share table head, body and header fill. `MARKDOWN_MIME_TYPE` ->
   `constants.ts`.
+- **`slugFileBaseName`** -> `utils/fileName.ts`; export and report file
+  names both call it, so `buildReport` no longer imports export builder.
 
 ### Tests
 

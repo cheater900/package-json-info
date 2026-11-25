@@ -96,27 +96,7 @@ describe("buildExportDocument", () => {
 });
 
 describe("exportFileBaseName", () => {
-    it("slugs scoped name", () => {
+    it("slugs scoped name + dependencies suffix", () => {
         expect(exportFileBaseName("@Vue/Test Utils")).toBe("vue-test-utils-dependencies");
-    });
-
-    it("falls back to suffix for empty slug", () => {
-        expect(exportFileBaseName("@@@")).toBe("dependencies");
-    });
-
-    it("keeps 200-char slug whole, cuts 201st char", () => {
-        expect(exportFileBaseName("a".repeat(200))).toBe(`${"a".repeat(200)}-dependencies`);
-        expect(exportFileBaseName("a".repeat(201))).toBe(`${"a".repeat(200)}-dependencies`);
-    });
-
-    it("cuts long name to 200-char slug without trailing dash", () => {
-        const name = `${"a".repeat(199)} ${"b".repeat(300)}`;
-
-        expect(exportFileBaseName(name)).toBe(`${"a".repeat(199)}-dependencies`);
-    });
-
-    it("collapses dash runs in linear time", () => {
-        const dashes = "-".repeat(200_000);
-        expect(exportFileBaseName(`${dashes}a${dashes}b${dashes}`)).toBe("a-b-dependencies");
     });
 });
