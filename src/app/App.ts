@@ -116,14 +116,8 @@ export default defineComponent({
         const searchRowRef = ref<HTMLElement | null>(null);
         const filtersPanelRef = ref<InstanceType<typeof FiltersPanel> | null>(null);
 
-        // Scrolled past the panel, the sticky search row stays on screen while the
-        // panel opens above view: scroll it back up to just under the row.
-        async function toggleFilters() {
-            isFiltersOpen.value = !isFiltersOpen.value;
-            if (!isFiltersOpen.value) {
-                return;
-            }
-            await nextTick();
+        /** Scrolled past the panel, the sticky search row covers it: scroll its top to under the row. */
+        function scrollFiltersPanelBelowSearchRow() {
             const panelTop = (filtersPanelRef.value!.$el as HTMLElement).getBoundingClientRect()
                 .top;
             const rowBottom = searchRowRef.value!.getBoundingClientRect().bottom;
@@ -131,6 +125,15 @@ export default defineComponent({
                 return;
             }
             window.scrollBy({ top: panelTop - rowBottom });
+        }
+
+        async function toggleFilters() {
+            isFiltersOpen.value = !isFiltersOpen.value;
+            if (!isFiltersOpen.value) {
+                return;
+            }
+            await nextTick();
+            scrollFiltersPanelBelowSearchRow();
         }
         const filtersPanelId = useId();
         // A filter on a hidden column shows that column, which fetches its missing data.
