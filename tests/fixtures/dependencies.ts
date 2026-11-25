@@ -3,6 +3,11 @@ import type { SourceTreeRef } from "../../src/core/types";
 /** Smallest npm registry document: one published version, no metadata. */
 export const minimalRegistryDoc = { "dist-tags": { latest: "1.0.0" }, time: {} };
 
+/** minimalRegistryDoc with `fields` added or replaced. */
+export function registryDocWith(fields: Record<string, unknown>) {
+    return { ...minimalRegistryDoc, ...fields };
+}
+
 /** Registry route of left-pad with versions 1.2.0 + 1.3.0 (latest), for `stubFetchByUrl`. */
 export const leftPadRegistryRoute = {
     "registry.npmjs.org/left-pad": {

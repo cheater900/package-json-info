@@ -21,7 +21,7 @@ import {
 } from "../../../helpers/fetchMock";
 import { fakeLookupStore } from "../../../helpers/lookupStore";
 import type { FakeLookupStore } from "../../../helpers/lookupStore";
-import { minimalRegistryDoc } from "../../../fixtures/dependencies";
+import { minimalRegistryDoc, registryDocWith } from "../../../fixtures/dependencies";
 import { recordRequests, subjectOf, subjectsOf } from "../../../helpers/requests";
 import { githubTokenFixture as TOKEN } from "../../../fixtures/github";
 
@@ -124,10 +124,7 @@ describe("fetchPackageInfo", () => {
 
     it("leaves GitHub-derived fields null without repository", async () => {
         stubFetchByUrl({
-            "registry.npmjs.org/no-repo": {
-                "dist-tags": { latest: "1.0.0" },
-                time: {},
-            },
+            "registry.npmjs.org/no-repo": minimalRegistryDoc,
             "api.npmjs.org/downloads": { downloads: 5 },
         });
 
@@ -149,14 +146,12 @@ describe("fetchPackageInfo", () => {
 
     it("resolves stars from GitLab, leaves PR/issue counts null", async () => {
         stubFetchByUrl({
-            "registry.npmjs.org/gl-pkg": {
-                "dist-tags": { latest: "1.0.0" },
-                time: {},
+            "registry.npmjs.org/gl-pkg": registryDocWith({
                 repository: {
                     type: "git",
                     url: "git+https://gitlab.com/some-group/gl-pkg.git",
                 },
-            },
+            }),
             "api.npmjs.org/downloads": { downloads: 7 },
             "gitlab.com/api/v4/projects/some-group%2Fgl-pkg": { star_count: 55 },
         });
@@ -175,11 +170,9 @@ describe("fetchPackageInfo", () => {
 
     it("skips commit request for non-GitHub repository", async () => {
         const fetchMock = stubFetchByUrl({
-            "registry.npmjs.org/gl-pkg": {
-                "dist-tags": { latest: "1.0.0" },
-                time: {},
+            "registry.npmjs.org/gl-pkg": registryDocWith({
                 repository: "git+https://gitlab.com/some-group/gl-pkg.git",
-            },
+            }),
         });
 
         const info = await fetchPackageInfo("gl-pkg", "1.0.0", {
@@ -193,11 +186,9 @@ describe("fetchPackageInfo", () => {
 
     it("skips commit request with lastCommitDate hidden", async () => {
         const fetchMock = stubFetchByUrl({
-            "registry.npmjs.org/hidden-pkg": {
-                "dist-tags": { latest: "1.0.0" },
-                time: {},
+            "registry.npmjs.org/hidden-pkg": registryDocWith({
                 repository: "git+https://github.com/o/r.git",
-            },
+            }),
             "api.github.com/repos/o/r": { stargazers_count: 1 },
         });
 
@@ -212,11 +203,9 @@ describe("fetchPackageInfo", () => {
 
     it("returns 0 commits + null date for empty window", async () => {
         stubFetchByUrl({
-            "registry.npmjs.org/quiet-pkg": {
-                "dist-tags": { latest: "1.0.0" },
-                time: {},
+            "registry.npmjs.org/quiet-pkg": registryDocWith({
                 repository: "git+https://github.com/o/r.git",
-            },
+            }),
             "/commits": [],
         });
 
@@ -230,11 +219,9 @@ describe("fetchPackageInfo", () => {
 
     it("counts commits lacking committer, dates from first commit with one", async () => {
         stubFetchByUrl({
-            "registry.npmjs.org/odd-pkg": {
-                "dist-tags": { latest: "1.0.0" },
-                time: {},
+            "registry.npmjs.org/odd-pkg": registryDocWith({
                 repository: "git+https://github.com/o/r.git",
-            },
+            }),
             "/commits": [
                 { commit: { committer: null } },
                 { commit: { committer: { name: "x" } } },
@@ -252,11 +239,9 @@ describe("fetchPackageInfo", () => {
 
     it("resolves stars from Codeberg for Codeberg repository", async () => {
         stubFetchByUrl({
-            "registry.npmjs.org/cb-pkg": {
-                "dist-tags": { latest: "1.0.0" },
-                time: {},
+            "registry.npmjs.org/cb-pkg": registryDocWith({
                 repository: { type: "git", url: "https://codeberg.org/some-org/cb-pkg" },
-            },
+            }),
             "api.npmjs.org/downloads": { downloads: 3 },
             "codeberg.org/api/v1/repos/some-org/cb-pkg": { stars_count: 12 },
         });
@@ -269,14 +254,12 @@ describe("fetchPackageInfo", () => {
 
     it("extracts license, deprecation notice, maintainers from registry response", async () => {
         stubFetchByUrl({
-            "registry.npmjs.org/rich-meta": {
-                "dist-tags": { latest: "1.0.0" },
-                time: {},
+            "registry.npmjs.org/rich-meta": registryDocWith({
                 maintainers: [{ name: "alice" }, { name: "bob" }],
                 versions: {
                     "1.0.0": { license: "MIT", deprecated: "use rich-meta-v2 instead" },
                 },
-            },
+            }),
             "api.npmjs.org/downloads": { downloads: 0 },
         });
 
@@ -289,12 +272,10 @@ describe("fetchPackageInfo", () => {
 
     it("falls back to package-level license without version license", async () => {
         stubFetchByUrl({
-            "registry.npmjs.org/pkg-level-license": {
-                "dist-tags": { latest: "1.0.0" },
-                time: {},
+            "registry.npmjs.org/pkg-level-license": registryDocWith({
                 license: "Apache-2.0",
                 versions: { "1.0.0": {} },
-            },
+            }),
             "api.npmjs.org/downloads": { downloads: 0 },
         });
 
@@ -439,11 +420,9 @@ describe("fetchPackageInfo", () => {
 
     it("falls back to npm homepage without GitHub repository", async () => {
         stubFetchByUrl({
-            "registry.npmjs.org/homepage-only": {
-                "dist-tags": { latest: "1.0.0" },
-                time: {},
+            "registry.npmjs.org/homepage-only": registryDocWith({
                 homepage: "https://example.com/homepage-only",
-            },
+            }),
             "api.npmjs.org/downloads": { downloads: 0 },
         });
 
@@ -489,9 +468,7 @@ describe("fetchPackageInfo", () => {
 describe("fetchPackageInfo sourceTree", () => {
     it("prefers npm tarball over known GitHub repository", async () => {
         stubFetchByUrl({
-            "registry.npmjs.org/has-tarball": {
-                "dist-tags": { latest: "1.0.0" },
-                time: {},
+            "registry.npmjs.org/has-tarball": registryDocWith({
                 repository: {
                     type: "git",
                     url: "git+https://github.com/some-org/some-repo.git",
@@ -504,7 +481,7 @@ describe("fetchPackageInfo sourceTree", () => {
                         },
                     },
                 },
-            },
+            }),
             "api.npmjs.org/downloads": { downloads: 0 },
         });
 
@@ -534,15 +511,15 @@ describe("fetchPackageInfo sourceTree", () => {
     it("falls back to matching GitHub release tag without npm tarball", async () => {
         stubFetchWith((url) => {
             if (url.includes("registry.npmjs.org/no-tarball")) {
-                return jsonResponse({
-                    "dist-tags": { latest: "1.0.0" },
-                    time: {},
-                    repository: {
-                        type: "git",
-                        url: "git+https://github.com/some-org/some-repo.git",
-                    },
-                    versions: { "1.0.0": {} },
-                });
+                return jsonResponse(
+                    registryDocWith({
+                        repository: {
+                            type: "git",
+                            url: "git+https://github.com/some-org/some-repo.git",
+                        },
+                        versions: { "1.0.0": {} },
+                    }),
+                );
             }
             if (url.includes("api.npmjs.org/downloads")) {
                 return jsonResponse({ downloads: 0 });
@@ -593,15 +570,13 @@ describe("fetchPackageInfo sourceTree", () => {
 
     it("resolves null without npm tarball or matching GitHub tag", async () => {
         stubFetchByUrl({
-            "registry.npmjs.org/no-source": {
-                "dist-tags": { latest: "1.0.0" },
-                time: {},
+            "registry.npmjs.org/no-source": registryDocWith({
                 repository: {
                     type: "git",
                     url: "git+https://github.com/some-org/some-repo.git",
                 },
                 versions: { "1.0.0": {} },
-            },
+            }),
             "api.npmjs.org/downloads": { downloads: 0 },
         });
 
@@ -623,12 +598,10 @@ describe("fetchPackageInfo sourceTree", () => {
 
     it("skips GitHub tag lookup with Source Code Tree column hidden", async () => {
         const fetchMock = stubFetchByUrl({
-            "registry.npmjs.org/hidden-column": {
-                "dist-tags": { latest: "1.0.0" },
-                time: {},
+            "registry.npmjs.org/hidden-column": registryDocWith({
                 repository: { type: "git", url: "git+https://github.com/some-org/some-repo.git" },
                 versions: { "1.0.0": {} },
-            },
+            }),
             "api.npmjs.org/downloads": { downloads: 0 },
         });
 
@@ -646,15 +619,15 @@ describe("fetchPackageInfo sourceTree", () => {
                 url.includes("registry.npmjs.org/shared-a") ||
                 url.includes("registry.npmjs.org/shared-b")
             ) {
-                return jsonResponse({
-                    "dist-tags": { latest: "1.0.0" },
-                    time: {},
-                    repository: {
-                        type: "git",
-                        url: "git+https://github.com/shared-org/shared-repo.git",
-                    },
-                    versions: { "1.0.0": {} },
-                });
+                return jsonResponse(
+                    registryDocWith({
+                        repository: {
+                            type: "git",
+                            url: "git+https://github.com/shared-org/shared-repo.git",
+                        },
+                        versions: { "1.0.0": {} },
+                    }),
+                );
             }
             if (url.includes("api.npmjs.org/downloads")) {
                 return jsonResponse({ downloads: 0 });
@@ -744,10 +717,10 @@ describe("fetchPackageInfo caching", () => {
         };
         const fetchMock = stubFetchWith((url) => {
             if (url.includes("registry.npmjs.org/pkg-a")) {
-                return jsonResponse({ ...minimalRegistryDoc, ...sharedRepo });
+                return jsonResponse(registryDocWith(sharedRepo));
             }
             if (url.includes("registry.npmjs.org/pkg-b")) {
-                return jsonResponse({ ...minimalRegistryDoc, ...sharedRepo });
+                return jsonResponse(registryDocWith(sharedRepo));
             }
             if (url.includes("api.npmjs.org/downloads")) {
                 return jsonResponse({ downloads: 1 });
@@ -813,10 +786,6 @@ describe("fetchPackageInfo request subjects", () => {
     afterEach(() => {
         recorder.stop();
     });
-
-    function registryDocWith(fields: Record<string, unknown>) {
-        return { ...minimalRegistryDoc, ...fields };
-    }
 
     it("sends requests with subject returned by runtime trackSubject", async () => {
         const tracked: object[] = [];
@@ -1043,15 +1012,15 @@ describe("fetchPackageInfo column gating", () => {
     it("skips repo metadata request with repo columns hidden, License visible", async () => {
         const fetchMock = stubFetchWith((url) => {
             if (url.includes("registry.npmjs.org/license-only")) {
-                return jsonResponse({
-                    "dist-tags": { latest: "1.0.0" },
-                    time: {},
-                    repository: {
-                        type: "git",
-                        url: "git+https://github.com/some-org/some-repo.git",
-                    },
-                    versions: { "1.0.0": { license: "MIT" } },
-                });
+                return jsonResponse(
+                    registryDocWith({
+                        repository: {
+                            type: "git",
+                            url: "git+https://github.com/some-org/some-repo.git",
+                        },
+                        versions: { "1.0.0": { license: "MIT" } },
+                    }),
+                );
             }
             if (url.includes("api.npmjs.org/downloads")) {
                 return jsonResponse({ downloads: 1 });
@@ -1079,10 +1048,7 @@ describe("fetchPackageInfo column gating", () => {
 
     it("skips npm registry request with all registry columns hidden", async () => {
         const fetchMock = stubFetchByUrl({
-            "registry.npmjs.org/registry-not-needed": {
-                "dist-tags": { latest: "1.0.0" },
-                time: {},
-            },
+            "registry.npmjs.org/registry-not-needed": minimalRegistryDoc,
             "api.npmjs.org/downloads": { downloads: 1 },
         });
 
@@ -1262,11 +1228,9 @@ describe("fetchPackageJsonForVersion", () => {
 
     it("reuses fetchPackageInfo registry cache, no extra request", async () => {
         const fetchMock = stubFetchByUrl({
-            "registry.npmjs.org/shared-drill-pkg": {
-                "dist-tags": { latest: "1.0.0" },
-                time: {},
+            "registry.npmjs.org/shared-drill-pkg": registryDocWith({
                 versions: { "1.0.0": { name: "shared-drill-pkg", version: "1.0.0" } },
-            },
+            }),
             "api.npmjs.org/downloads": { downloads: 1 },
         });
 
@@ -1364,12 +1328,10 @@ describe("fetchPackagesInfo", () => {
 });
 
 describe("fetchPackageInfo failures", () => {
-    const registryDoc = {
-        "dist-tags": { latest: "1.0.0" },
-        time: {},
+    const registryDoc = registryDocWith({
         repository: "git+https://github.com/o/r.git",
         versions: { "1.0.0": {} },
-    };
+    });
 
     function failingFetch(
         failPattern: string,
