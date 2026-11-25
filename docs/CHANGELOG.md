@@ -529,6 +529,9 @@ Condensed from git history. Newest month first.
   `minimalRegistryDoc` in npmPackage tests. E2e specs share **`openApp`**
   helper (`goto` + expand all sections). Raw URL tests of GitHub, GitLab
   and Codeberg run as one table.
+- **`REQUEST_URL`** in `tests/helpers/requests.ts` replaces 45 repeated
+  request URL literals in http + network log tests. File name slug cases
+  move to `fileName.test.ts`.
 
 ### Build and tooling
 

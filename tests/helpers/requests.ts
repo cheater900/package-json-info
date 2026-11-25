@@ -1,6 +1,9 @@
 import { observeRequests } from "../../src/core/api/http";
 import type { ObservedRequest, RequestSubject } from "../../src/core/api/http";
 
+/** Plain request target of fetch and observer tests. */
+export const REQUEST_URL = "https://a.test/x";
+
 /** Records every request sent through fetchWithTimeout until `stop` runs. */
 export function recordRequests() {
     const requests: ObservedRequest[] = [];

@@ -12,7 +12,7 @@ import {
 import { settle } from "../../../../src/core/utils/settle";
 import { HTTP_STATUS, stubFetchPending, stubFetchWith } from "../../../helpers/fetchMock";
 import { resetSettings } from "../../../helpers/settings";
-import { subjectOf } from "../../../helpers/requests";
+import { REQUEST_URL, subjectOf } from "../../../helpers/requests";
 
 const NETWORK_LOG_MAX_ENTRIES_STUB = vi.hoisted(() => 3);
 
@@ -63,12 +63,12 @@ describe("networkLog", () => {
             ),
         );
 
-        const request = fetchWithTimeout("https://a.test/x", { method: "POST" }, SUBJECT);
+        const request = fetchWithTimeout(REQUEST_URL, { method: "POST" }, SUBJECT);
 
         expect(networkLogEntries).toHaveLength(1);
         expect(networkLogEntries[0]).toMatchObject({
             method: "POST",
-            url: "https://a.test/x",
+            url: REQUEST_URL,
             state: "pending",
             status: null,
             subject: SUBJECT,
@@ -88,7 +88,7 @@ describe("networkLog", () => {
         stubFetchStatus(HTTP_STATUS.ok);
         const subject = subjectOf(["left-pad"], ["gitStars"], "app-a");
 
-        await fetchWithTimeout("https://a.test/x", {}, subject);
+        await fetchWithTimeout(REQUEST_URL, {}, subject);
         subject.package = "app-b";
 
         expect(networkLogEntries[0].package).toBe("app-a");
@@ -97,7 +97,7 @@ describe("networkLog", () => {
     it("logs null package without subject", async () => {
         stubFetchStatus(HTTP_STATUS.ok);
 
-        await fetchWithTimeout("https://a.test/x");
+        await fetchWithTimeout(REQUEST_URL);
 
         expect(networkLogEntries[0].package).toBeNull();
     });
@@ -105,7 +105,7 @@ describe("networkLog", () => {
     it("leaves size unknown when body stays unread", async () => {
         stubFetchStatus(HTTP_STATUS.serverError);
 
-        await fetchWithTimeout("https://a.test/x");
+        await fetchWithTimeout(REQUEST_URL);
 
         expect(networkLogEntries[0].sizeBytes).toBeNull();
     });
@@ -113,7 +113,7 @@ describe("networkLog", () => {
     it("logs 404 as failure with status", async () => {
         stubFetchStatus(HTTP_STATUS.notFound);
 
-        await fetchWithTimeout("https://a.test/x");
+        await fetchWithTimeout(REQUEST_URL);
 
         expect(networkLogEntries[0]).toMatchObject({
             state: "failure",
@@ -127,7 +127,7 @@ describe("networkLog", () => {
             throw new Error("network down");
         });
 
-        await settle(() => fetchWithTimeout("https://a.test/x"));
+        await settle(() => fetchWithTimeout(REQUEST_URL));
 
         expect(networkLogEntries[0]).toMatchObject({
             state: "failure",
@@ -144,7 +144,7 @@ describe("networkLog", () => {
         });
         stubFetchWith(() => new Response(source, { status: HTTP_STATUS.ok }));
 
-        const response = await fetchWithTimeout("https://a.test/x");
+        const response = await fetchWithTimeout(REQUEST_URL);
         await settle(() => response.text());
 
         expect(networkLogEntries[0]).toMatchObject({
@@ -233,7 +233,7 @@ describe("networkLog", () => {
 
     it("logs replayed request as new entry", async () => {
         stubFetchStatus(HTTP_STATUS.notFound);
-        await fetchWithTimeout("https://a.test/x", {}, SUBJECT);
+        await fetchWithTimeout(REQUEST_URL, {}, SUBJECT);
         stubFetchStatus(HTTP_STATUS.ok);
 
         replayRequest(networkLogEntries[0]);
@@ -241,7 +241,7 @@ describe("networkLog", () => {
         await vi.waitFor(() => {
             expect(networkLogEntries).toHaveLength(2);
             expect(networkLogEntries[1]).toMatchObject({
-                url: "https://a.test/x",
+                url: REQUEST_URL,
                 state: "success",
                 subject: SUBJECT,
                 sizeBytes: 5,
@@ -252,7 +252,7 @@ describe("networkLog", () => {
 
     it("logs failed replay as new failure entry", async () => {
         stubFetchStatus(HTTP_STATUS.serverError);
-        await fetchWithTimeout("https://a.test/x");
+        await fetchWithTimeout(REQUEST_URL);
         stubFetchWith(() => {
             throw new Error("network down");
         });
@@ -268,7 +268,7 @@ describe("networkLog", () => {
         stubFetchStatus(HTTP_STATUS.ok);
         stopNetworkLog();
 
-        await fetchWithTimeout("https://a.test/x");
+        await fetchWithTimeout(REQUEST_URL);
 
         expect(networkLogEntries).toHaveLength(0);
     });

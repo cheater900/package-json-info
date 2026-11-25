@@ -21,7 +21,7 @@ import {
     stubFetchStreamed,
     stubFetchWith,
 } from "../../../helpers/fetchMock";
-import { subjectOf } from "../../../helpers/requests";
+import { REQUEST_URL, subjectOf } from "../../../helpers/requests";
 
 describe("findFirstFound", () => {
     it("skips 404 candidates, returns first found", async () => {
@@ -50,13 +50,13 @@ describe("fetchJson", () => {
     it("returns null on 404", async () => {
         stubFetchWith(() => jsonResponse(null, false));
 
-        expect(await fetchJson("https://a.test/x")).toBeNull();
+        expect(await fetchJson(REQUEST_URL)).toBeNull();
     });
 
     it("throws HttpError with status on other failure", async () => {
         stubFetchWith(() => statusResponse(HTTP_STATUS.tooManyRequests));
 
-        const result = await settle(() => fetchJson("https://a.test/x"));
+        const result = await settle(() => fetchJson(REQUEST_URL));
 
         expect(result.ok).toBe(false);
         expect(!result.ok && result.error).toBeInstanceOf(HttpError);
@@ -69,9 +69,9 @@ describe("fetchJson", () => {
 
 describe("unread body", () => {
     it.each([
-        ["fetchJson 404", HTTP_STATUS.notFound, () => fetchJson("https://a.test/x")],
-        ["fetchJson 500", HTTP_STATUS.serverError, () => fetchJson("https://a.test/x")],
-        ["fetchText 500", HTTP_STATUS.serverError, () => fetchText("https://a.test/x")],
+        ["fetchJson 404", HTTP_STATUS.notFound, () => fetchJson(REQUEST_URL)],
+        ["fetchJson 500", HTTP_STATUS.serverError, () => fetchJson(REQUEST_URL)],
+        ["fetchText 500", HTTP_STATUS.serverError, () => fetchText(REQUEST_URL)],
         [
             "findFirstFound 404",
             HTTP_STATUS.notFound,
@@ -95,32 +95,30 @@ describe("fetchText", () => {
     it("returns body of MAX_SOURCE_TEXT_BYTES", async () => {
         stubFetchSized(MAX_SOURCE_TEXT_BYTES);
 
-        expect((await fetchText("https://a.test/x")).length).toBe(MAX_SOURCE_TEXT_BYTES);
+        expect((await fetchText(REQUEST_URL)).length).toBe(MAX_SOURCE_TEXT_BYTES);
     });
 
     it("throws + cancels endless body past MAX_SOURCE_TEXT_BYTES", async () => {
         const cancelSource = stubFetchSized(Infinity);
 
-        await expect(fetchText("https://a.test/x")).rejects.toThrow("larger than 10 MB");
+        await expect(fetchText(REQUEST_URL)).rejects.toThrow("larger than 10 MB");
         expect(cancelSource).toHaveBeenCalled();
     });
 
     it("drops leading BOM, as Response text does", async () => {
         stubFetchWith(() => new Response("\uFEFF{}"));
 
-        expect(await fetchText("https://a.test/x")).toBe("{}");
+        expect(await fetchText(REQUEST_URL)).toBe("{}");
     });
 });
 
 describe("proxiedUrl", () => {
     it("returns url unchanged for empty proxy", () => {
-        expect(proxiedUrl("https://a.test/x", "")).toBe("https://a.test/x");
+        expect(proxiedUrl(REQUEST_URL, "")).toBe(REQUEST_URL);
     });
 
     it("prefixes url when proxy has no placeholder", () => {
-        expect(proxiedUrl("https://a.test/x", "https://p.test/")).toBe(
-            "https://p.test/https://a.test/x",
-        );
+        expect(proxiedUrl(REQUEST_URL, "https://p.test/")).toBe(`https://p.test/${REQUEST_URL}`);
     });
 
     it("puts encoded url at {url} placeholder", () => {
@@ -135,12 +133,9 @@ describe("fetchWithTimeout", () => {
         const fetchMock = stubFetchWith(() => jsonResponse({}));
         coreSettings.proxyUrl = "https://p.test/";
 
-        await fetchWithTimeout("https://a.test/x");
+        await fetchWithTimeout(REQUEST_URL);
 
-        expect(fetchMock).toHaveBeenCalledWith(
-            "https://p.test/https://a.test/x",
-            expect.anything(),
-        );
+        expect(fetchMock).toHaveBeenCalledWith(`https://p.test/${REQUEST_URL}`, expect.anything());
     });
 
     it("bypasses proxy for authorized request", async () => {
@@ -164,7 +159,7 @@ describe("fetchWithTimeout", () => {
         vi.stubGlobal("fetch", fetchMock);
         coreSettings.fetchTimeoutMs = 5;
 
-        await expect(fetchWithTimeout("https://a.test/x")).rejects.toThrow(
+        await expect(fetchWithTimeout(REQUEST_URL)).rejects.toThrow(
             expect.objectContaining({ name: "TimeoutError" }),
         );
     });
@@ -172,10 +167,10 @@ describe("fetchWithTimeout", () => {
     it("sends referrer origin only", async () => {
         const fetchMock = stubFetchWith(() => jsonResponse({}));
 
-        await fetchWithTimeout("https://a.test/x");
+        await fetchWithTimeout(REQUEST_URL);
 
         expect(fetchMock).toHaveBeenCalledWith(
-            "https://a.test/x",
+            REQUEST_URL,
             expect.objectContaining({ referrerPolicy: "strict-origin" }),
         );
     });
@@ -183,15 +178,15 @@ describe("fetchWithTimeout", () => {
     it("keeps caller method and body", async () => {
         const fetchMock = stubFetchWith(() => jsonResponse({}));
 
-        await fetchWithTimeout("https://a.test/x", { method: "POST", body: "{}" });
+        await fetchWithTimeout(REQUEST_URL, { method: "POST", body: "{}" });
 
         expect(fetchMock).toHaveBeenCalledWith(
-            "https://a.test/x",
+            REQUEST_URL,
             expect.objectContaining({ method: "POST", body: "{}" }),
         );
     });
 
-    it.each(["https://a.test/x", "https://api.github.com.a.test/x", "http://api.github.com/x"])(
+    it.each([REQUEST_URL, "https://api.github.com.a.test/x", "http://api.github.com/x"])(
         "throws for authorized request to %s",
         async (url) => {
             const fetchMock = stubFetchWith(() => jsonResponse({}));
@@ -226,12 +221,12 @@ describe("observeRequests", () => {
     it("passes method, url, subject to observer", async () => {
         stubFetchWith(() => jsonResponse({}));
 
-        await fetchWithTimeout("https://a.test/x", { method: "POST" }, SUBJECT);
+        await fetchWithTimeout(REQUEST_URL, { method: "POST" }, SUBJECT);
 
         expect(requests).toHaveLength(1);
         expect(requests[0]).toMatchObject({
             method: "POST",
-            url: "https://a.test/x",
+            url: REQUEST_URL,
             subject: SUBJECT,
         });
     });
@@ -239,7 +234,7 @@ describe("observeRequests", () => {
     it("defaults method to GET, subject to null", async () => {
         stubFetchWith(() => jsonResponse({}));
 
-        await fetchWithTimeout("https://a.test/x");
+        await fetchWithTimeout(REQUEST_URL);
 
         expect(requests[0]).toMatchObject({ method: "GET", subject: null });
     });
@@ -247,7 +242,7 @@ describe("observeRequests", () => {
     it("calls respond with returned response", async () => {
         stubFetchWith(() => jsonResponse({}));
 
-        const response = await fetchWithTimeout("https://a.test/x");
+        const response = await fetchWithTimeout(REQUEST_URL);
 
         expect(handle.respond).toHaveBeenCalledWith(response);
         expect(handle.fail).not.toHaveBeenCalled();
@@ -256,7 +251,7 @@ describe("observeRequests", () => {
     it("calls measure with body size once caller reads body", async () => {
         stubFetchWith(() => new Response("hello"));
 
-        const response = await fetchWithTimeout("https://a.test/x");
+        const response = await fetchWithTimeout(REQUEST_URL);
 
         expect(handle.measure).not.toHaveBeenCalled();
         expect(await response.text()).toBe("hello");
@@ -273,7 +268,7 @@ describe("observeRequests", () => {
         });
         stubFetchWith(() => new Response(source));
 
-        const response = await fetchWithTimeout("https://a.test/x");
+        const response = await fetchWithTimeout(REQUEST_URL);
         const reader = response.body!.getReader();
         await reader.read();
         await reader.cancel();
@@ -297,7 +292,7 @@ describe("observeRequests", () => {
         });
         stubFetchWith(() => new Response(source));
 
-        const response = await fetchWithTimeout("https://a.test/x");
+        const response = await fetchWithTimeout(REQUEST_URL);
 
         await expect(response.text()).rejects.toThrow("connection reset");
         expect(handle.respond).toHaveBeenCalled();
@@ -311,7 +306,7 @@ describe("observeRequests", () => {
             throw error;
         });
 
-        await expect(fetchWithTimeout("https://a.test/x")).rejects.toThrow("network down");
+        await expect(fetchWithTimeout(REQUEST_URL)).rejects.toThrow("network down");
         expect(handle.fail).toHaveBeenCalledWith(error);
         expect(handle.respond).not.toHaveBeenCalled();
     });
@@ -320,15 +315,15 @@ describe("observeRequests", () => {
         stubFetchWith(() => jsonResponse({}));
         coreSettings.proxyUrl = "https://p.test/";
 
-        await fetchWithTimeout("https://a.test/x");
+        await fetchWithTimeout(REQUEST_URL);
 
-        expect(requests[0].url).toBe("https://a.test/x");
+        expect(requests[0].url).toBe(REQUEST_URL);
     });
 
     it("receives subject from fetchJson", async () => {
         stubFetchWith(() => jsonResponse({}));
 
-        await fetchJson("https://a.test/x", {}, SUBJECT);
+        await fetchJson(REQUEST_URL, {}, SUBJECT);
 
         expect(requests[0].subject).toBe(SUBJECT);
     });
@@ -343,7 +338,7 @@ describe("observeRequests", () => {
 
     it("calls no observer when token host guard throws", async () => {
         await expect(
-            fetchWithTimeout("https://a.test/x", { headers: { Authorization: "Bearer t" } }),
+            fetchWithTimeout(REQUEST_URL, { headers: { Authorization: "Bearer t" } }),
         ).rejects.toThrow("GitHub token");
         expect(requests).toHaveLength(0);
     });
@@ -352,7 +347,7 @@ describe("observeRequests", () => {
         stubFetchWith(() => jsonResponse({}));
         stopObserving();
 
-        await fetchWithTimeout("https://a.test/x");
+        await fetchWithTimeout(REQUEST_URL);
 
         expect(requests).toHaveLength(0);
     });
@@ -408,12 +403,12 @@ describe("observeRequests", () => {
 
         it("reports replayed request with same subject", async () => {
             stubFetchWith(() => jsonResponse({}));
-            await fetchWithTimeout("https://a.test/x", {}, SUBJECT);
+            await fetchWithTimeout(REQUEST_URL, {}, SUBJECT);
 
             await requests[0].replay();
 
             expect(requests).toHaveLength(2);
-            expect(requests[1]).toMatchObject({ url: "https://a.test/x", subject: SUBJECT });
+            expect(requests[1]).toMatchObject({ url: REQUEST_URL, subject: SUBJECT });
         });
     });
 });
