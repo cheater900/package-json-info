@@ -471,6 +471,8 @@ Condensed from git history. Newest month first.
   `constants.ts`.
 - **`slugFileBaseName`** -> `utils/fileName.ts`; export and report file
   names both call it, so `buildReport` no longer imports export builder.
+- **`activeHealthFilters`** exported with chosen preset; report filter
+  labels use it instead of repeating active preset lookup.
 
 ### Tests
 

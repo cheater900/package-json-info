@@ -244,7 +244,11 @@ export type FilterSectionId = HealthFilterSection["id"];
 /** Chosen preset id per section; a missing section has no filter. */
 export type HealthFilters = { [S in HealthFilterSection as S["id"]]?: S["presets"][number]["id"] };
 
-type ActiveFilter = { section: HealthFilterSectionDefinition; matches: PresetMatcher };
+/** Active section with its chosen preset. */
+export type ActiveHealthFilter = {
+    section: HealthFilterSectionDefinition;
+    preset: HealthFilterSectionDefinition["presets"][number];
+};
 
 const SECTION_ID_BUNDLE_SIZE: FilterSectionId = "bundleSize";
 
@@ -256,17 +260,20 @@ export function isHealthFilterSectionApplicable(
     return !(listId === "devDeps" && sectionId === SECTION_ID_BUNDLE_SIZE);
 }
 
-/** Sections with a known preset id that apply to `listId`. */
-function activeFilters(filters: HealthFilters, listId?: DependencyListId): ActiveFilter[] {
+/** Sections with a known preset id that apply to `listId`; every section without `listId`. */
+export function activeHealthFilters(
+    filters: HealthFilters,
+    listId?: DependencyListId,
+): ActiveHealthFilter[] {
     const presetIds: Partial<Record<string, string>> = filters;
-    const active: ActiveFilter[] = [];
+    const active: ActiveHealthFilter[] = [];
     for (const section of HEALTH_FILTER_SECTIONS) {
         if (!isHealthFilterSectionApplicable(section.id, listId)) {
             continue;
         }
         const preset = section.presets.find((candidate) => candidate.id === presetIds[section.id]);
         if (preset) {
-            active.push({ section, matches: preset.matches });
+            active.push({ section, preset });
         }
     }
     return active;
@@ -279,14 +286,14 @@ export function rowMatchesHealthFilters(
     now: Date,
     listId: DependencyListId,
 ): boolean {
-    const active = activeFilters(filters, listId);
+    const active = activeHealthFilters(filters, listId);
     if (active.length === 0) {
         return true;
     }
     if ("error" in row) {
         return false;
     }
-    return active.every(({ matches }) => matches(row, now));
+    return active.every(({ preset }) => preset.matches(row, now));
 }
 
 /** Rows matching the filters; no active filter keeps every row (same reference). */
@@ -296,7 +303,7 @@ export function filterRowsByHealth<Row extends DependencyRow>(
     now: Date,
     listId: DependencyListId,
 ): Row[] {
-    if (activeFilters(filters, listId).length === 0) {
+    if (activeHealthFilters(filters, listId).length === 0) {
         return rows;
     }
     return rows.filter((row) => rowMatchesHealthFilters(row, filters, now, listId));
@@ -304,11 +311,11 @@ export function filterRowsByHealth<Row extends DependencyRow>(
 
 /** Column keys the active sections read. */
 export function columnsForHealthFilters(filters: HealthFilters): string[] {
-    return [...new Set(activeFilters(filters).flatMap(({ section }) => section.columnKeys))];
+    return [...new Set(activeHealthFilters(filters).flatMap(({ section }) => section.columnKeys))];
 }
 
 export function activeHealthFilterCount(filters: HealthFilters): number {
-    return activeFilters(filters).length;
+    return activeHealthFilters(filters).length;
 }
 
 /**
@@ -319,7 +326,7 @@ export function healthFiltersWithoutColumns(
     filters: HealthFilters,
     isExcluded: (columnKey: string) => boolean,
 ): HealthFilters {
-    const dropped = activeFilters(filters).filter(({ section }) =>
+    const dropped = activeHealthFilters(filters).filter(({ section }) =>
         section.columnKeys.some(isExcluded),
     );
     if (dropped.length === 0) {

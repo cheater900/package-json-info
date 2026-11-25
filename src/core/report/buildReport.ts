@@ -30,6 +30,7 @@ import type { DependencyListId, DependencyRow, PackageError, PackageInfo } from 
 import { filterRowsByName, fmtIsoDate, formatCell } from "../utils/dependencyRowFormatting";
 import {
     HEALTH_FILTER_SECTIONS,
+    activeHealthFilters,
     filterRowsByHealth,
     isHealthFilterSectionApplicable,
 } from "../utils/healthFilters";
@@ -186,10 +187,9 @@ function toReportTable(table: ReportTableInput, input: ReportInput, now: Date): 
 }
 
 function activeFilterLabels(filters: HealthFilters): string[] {
-    const presetIds: Partial<Record<string, string>> = filters;
-    return HEALTH_FILTER_SECTIONS.filter((section) => presetIds[section.id]).map(
-        (section) =>
-            `${t(`filters.sections.${section.id}`)}: ${t(`filters.presets.${section.id}.${presetIds[section.id]}`)}`,
+    return activeHealthFilters(filters).map(
+        ({ section, preset }) =>
+            `${t(`filters.sections.${section.id}`)}: ${t(`filters.presets.${section.id}.${preset.id}`)}`,
     );
 }
 
