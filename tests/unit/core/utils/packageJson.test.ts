@@ -1,9 +1,9 @@
 import { describe, it, expect } from "vitest";
 import {
     PackageJsonSchema,
+    dependencyInputsOf,
     formatPackageJsonError,
     parsePackageJsonText,
-    toPackageInputs,
 } from "../../../../src/core/utils/packageJson";
 
 function errorFor(value: unknown): string {
@@ -75,15 +75,21 @@ describe("parsePackageJsonText", () => {
     });
 });
 
-describe("toPackageInputs", () => {
-    it("maps entries to name + version", () => {
-        expect(toPackageInputs({ a: "^1.0.0", b: "2.0.0" })).toEqual([
+describe("dependencyInputsOf", () => {
+    const pkg = { dependencies: { a: "^1.0.0", b: "2.0.0" }, devDependencies: { c: "3.0.0" } };
+
+    it("maps deps entries to name + version", () => {
+        expect(dependencyInputsOf(pkg, "deps")).toEqual([
             { name: "a", version: "^1.0.0" },
             { name: "b", version: "2.0.0" },
         ]);
     });
 
-    it("returns empty list for missing map", () => {
-        expect(toPackageInputs(undefined)).toEqual([]);
+    it("reads devDeps from devDependencies", () => {
+        expect(dependencyInputsOf(pkg, "devDeps")).toEqual([{ name: "c", version: "3.0.0" }]);
+    });
+
+    it("returns empty list for missing field", () => {
+        expect(dependencyInputsOf({}, "devDeps")).toEqual([]);
     });
 });

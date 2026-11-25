@@ -1,12 +1,18 @@
 import { z } from "zod";
 import { t } from "../i18n";
-import type { PackageInput } from "../types";
+import type { DependencyListId, PackageInput } from "../types";
 import type { Settled } from "./settle";
 
 /** Package name -> declared version or range, as in `dependencies`. */
 const DependencyMapSchema = z.record(z.string(), z.string(), {
     error: t("validation.dependencyMap"),
 });
+
+/** package.json field each dependency table lists. */
+const DEPENDENCY_LIST_FIELDS = {
+    deps: "dependencies",
+    devDeps: "devDependencies",
+} as const satisfies Record<DependencyListId, string>;
 
 /**
  * The package.json fields this app reads. Any other field is kept as-is
@@ -50,8 +56,13 @@ export function parsePackageJsonText(text: string): Settled<PackageJson> {
 }
 
 /** Name + version range of each entry of a `dependencies`-style map. */
-export function toPackageInputs(dependencies: DependencyMap | undefined): PackageInput[] {
+function toPackageInputs(dependencies: DependencyMap | undefined): PackageInput[] {
     return Object.entries(dependencies ?? {}).map(([name, version]) => ({ name, version }));
+}
+
+/** Name + version range of each entry `pkg` declares in dependency list `list`. */
+export function dependencyInputsOf(pkg: PackageJson, list: DependencyListId): PackageInput[] {
+    return toPackageInputs(pkg[DEPENDENCY_LIST_FIELDS[list]]);
 }
 
 export type DependencyMap = z.infer<typeof DependencyMapSchema>;

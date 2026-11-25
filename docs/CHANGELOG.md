@@ -473,6 +473,9 @@ Condensed from git history. Newest month first.
   names both call it, so `buildReport` no longer imports export builder.
 - **`activeHealthFilters`** exported with chosen preset; report filter
   labels use it instead of repeating active preset lookup.
+- **`dependencyInputsOf(pkg, list)`** in `utils/packageJson.ts` maps
+  table id to its package.json field. History composable and CLI drop own
+  `deps` -> `dependencies` mapping; `toPackageInputs` no longer exported.
 
 ### Tests
 

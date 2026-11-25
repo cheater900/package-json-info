@@ -19,8 +19,8 @@ import { renderReportPdf } from "../core/report/renderPdf";
 import type { DependencyListId } from "../core/types";
 import { splitNameAndRange } from "../core/utils/npmSpec";
 import { readSourceStreamText } from "../core/utils/bytes";
-import { parsePackageJsonText, toPackageInputs } from "../core/utils/packageJson";
-import type { DependencyMap, PackageJson } from "../core/utils/packageJson";
+import { dependencyInputsOf, parsePackageJsonText } from "../core/utils/packageJson";
+import type { PackageJson } from "../core/utils/packageJson";
 import { settle } from "../core/utils/settle";
 import { DEFAULT_COLUMN_ORDER, DEFAULT_VISIBLE_COLUMNS } from "../core/utils/tableColumns";
 import { isHttpUrl } from "../core/utils/url";
@@ -32,13 +32,6 @@ export type CliIo = {
 };
 
 type CliTable = ExportTableInput & { id: DependencyListId };
-
-/** Id, section title + entries of one package.json dependency list. */
-type DependencyList = [
-    id: DependencyListId,
-    title: string,
-    dependencies: DependencyMap | undefined,
-];
 
 /** Text to print on stdout and stderr. */
 type CliOutput = { stdout: string; stderr: string };
@@ -108,18 +101,15 @@ async function fetchTables(
     options: CliOptions,
     visibleColumns: ReadonlySet<string>,
 ): Promise<CliTable[]> {
-    const lists: DependencyList[] = [["deps", t("sections.deps"), pkg.dependencies]];
-    if (options.includeDev) {
-        lists.push(["devDeps", t("sections.devDeps"), pkg.devDependencies]);
-    }
+    const listIds: DependencyListId[] = options.includeDev ? ["deps", "devDeps"] : ["deps"];
     const tables: CliTable[] = [];
-    for (const [id, title, dependencies] of lists) {
-        const rows = await fetchPackagesInfo(toPackageInputs(dependencies), {
+    for (const id of listIds) {
+        const rows = await fetchPackagesInfo(dependencyInputsOf(pkg, id), {
             rootPackage: pkg.name ?? null,
             visibleColumns,
         });
         // Null only once `isCancelled` stops a fetch; none is passed.
-        tables.push({ id, title, dependencies: rows! });
+        tables.push({ id, title: t(`sections.${id}`), dependencies: rows! });
     }
     return tables;
 }

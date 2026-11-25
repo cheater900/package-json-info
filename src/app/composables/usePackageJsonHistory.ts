@@ -12,7 +12,7 @@ import {
     isRowRetryable,
     replaceRows,
 } from "../utils/packageJsonHistory";
-import { parsePackageJsonText, toPackageInputs } from "../../core/utils/packageJson";
+import { dependencyInputsOf, parsePackageJsonText } from "../../core/utils/packageJson";
 import type { PackageJson } from "../../core/utils/packageJson";
 import type { EntrySource, HistoryEntry } from "../utils/packageJsonHistory";
 import type { WorkspaceContext } from "../../core/utils/workspaces";
@@ -166,8 +166,8 @@ export function usePackageJsonHistory(visibleColumns: Ref<ReadonlySet<string>>) 
                 !isCurrentEntry(entry) || latestFetchByEntry.get(toRaw(entry)) !== fetchToken;
             return isStopped;
         };
-        const rawDeps = toPackageInputs(entry.pkg.dependencies);
-        const rawDevDeps = toPackageInputs(entry.pkg.devDependencies);
+        const rawDeps = dependencyInputsOf(entry.pkg, "deps");
+        const rawDevDeps = dependencyInputsOf(entry.pkg, "devDeps");
         const visibleColumnsAtFetchTime = new Set(visibleColumns.value);
         if (keepRows && entry.deps !== null && entry.devDeps !== null) {
             pendingColumns.value = columnsMissingFrom(
@@ -262,8 +262,7 @@ export function usePackageJsonHistory(visibleColumns: Ref<ReadonlySet<string>>) 
         if (entryCoversColumns(entry, columns)) {
             return entry[list];
         }
-        const dependencies = list === "deps" ? entry.pkg.dependencies : entry.pkg.devDependencies;
-        const rows = await fetchPackagesInfo(toPackageInputs(dependencies), {
+        const rows = await fetchPackagesInfo(dependencyInputsOf(entry.pkg, list), {
             visibleColumns: new Set(columns),
             rootPackage: entry.pkg.name ?? null,
             isCancelled: () => !isCurrentEntry(entry),
