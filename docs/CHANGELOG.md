@@ -455,6 +455,15 @@ Condensed from git history. Newest month first.
   CLI usage text takes `ENV_*` names from `coreBinding.ts`.
 - **`loadTablesWithRows`** in `utils/packageJsonHistory.ts` shared by
   export dialog and report. `fmtNumber` no longer exported.
+- **`parseTime`** + **`subtractMonths`** -> `utils/date.ts`, shared by
+  health filters, health score and date cells.
+- **`markdownTableLines`** shared by Markdown exporter and report renderer.
+- **`refetchAllEntries`** clears lookup caches itself; token and proxy
+  watchers drop own clear call. `hrefWithInputUrlParam` sets `inputUrl`
+  through `URLSearchParams`; `withInputUrlParam` removed.
+- GitHub **rate limit** fetch handles failed response in one branch.
+- CLI report kinds and `package.json` file name are named constants
+  (`REPORT_KIND_MARKDOWN`, `REPORT_KIND_PDF` in `src/cli/options.ts`).
 
 ### Tests
 
@@ -491,6 +500,14 @@ Condensed from git history. Newest month first.
 - **Vitest config** restores spies and stubbed globals; e2e mock routes
   built from API constants.
 - **`stubFetchWith`** helper replaces 42 inline fetch stubs in 13 files.
+  Its answer gets `(url, init)`, so async fetch stubs need no own
+  `vi.fn` + `stubGlobal` pair.
+- **Test setup** files of `core` and `app` projects clear lookup caches
+  before each test; five per-file hooks dropped.
+- **`registryDocWith`** fixture builds registry docs from
+  `minimalRegistryDoc` in npmPackage tests. E2e specs share **`openApp`**
+  helper (`goto` + expand all sections). Raw URL tests of GitHub, GitLab
+  and Codeberg run as one table.
 
 ### Build and tooling
 

@@ -208,7 +208,9 @@ Vitest restores spies and stubbed globals after each test (`restoreMocks`,
 `unstubGlobals` in `vite.config.js`). Test files need no cleanup hooks for
 them. `core` project resets core runtime before each test; core tests set
 settings through `coreSettings` from `tests/helpers/core.ts`. `app` project
-binds core to app settings once per file. `cli` project also gives each
+binds core to app settings once per file. `core` and `app` projects clear
+in-memory lookup caches before each test, so test files need no
+`clearPackageInfoCache` hook. `cli` project also gives each
 test fresh `HOME` and `XDG_CACHE_HOME` (`tests/helpers/cliSetup.ts`), so
 runs never write real `~/.cache`. Core saves lookups without awaiting;
 tests wait for cache files with `vi.waitFor`.

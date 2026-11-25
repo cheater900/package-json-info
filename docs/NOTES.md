@@ -60,7 +60,6 @@ Gaps and decisions audits left open. Not planned yet; item moves to
   Report data coverage still counts rows using stored values.
 - **`--output -` writes file named `-`**, not stdout. Use
   `--output /dev/stdout`.
-
 - **Health column starts hidden for existing users.** Saved column
   preferences lack new key, so column is hidden and last in order. New
   users see it after Outdated.
@@ -123,7 +122,9 @@ Gaps and decisions audits left open. Not planned yet; item moves to
   cancel latch in `fetchEntryDependencies`. Breaking first costs at most
   one extra fetch after cache clear mid-lookup. Second guards state no
   navigation reaches, since revisit always replaces fetch token.
-
 - **Manual check with real fine-grained PAT** not done yet: save, Verify
   shows 5000, reload keeps it, Purge clears it. Also set proxy, check
   user-URL fetch goes through it while `api.github.com` calls do not.
+- **E2e `network badge shows failure`** (`tests/e2e/settings.spec.ts`)
+  failed twice in full runs with failure count 0, then passed alone and
+  in later full runs. Cold Vite dev server suspected, not proven.
