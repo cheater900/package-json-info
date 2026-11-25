@@ -49,8 +49,9 @@ export function usePackageJsonHistory(visibleColumns: Ref<ReadonlySet<string>>) 
     // Latest fetch started per entry. A slower, older fetch for the same entry
     // (e.g. columns toggled mid-fetch) finishes later and must not win.
     const latestFetchByEntry = new WeakMap<HistoryEntry, symbol>();
-    // True while a retry of failed rows is in flight.
     const isRetrying = ref(false);
+    // A full fetch in flight (revisit retrying failed rows) must outlive a column toggle.
+    const isFullFetchRunning = computed(() => isLoadingDeps.value || isLoadingDevDeps.value);
 
     function currentEntry(): HistoryEntry | undefined {
         return history.value[historyIndex.value];
@@ -94,22 +95,33 @@ export function usePackageJsonHistory(visibleColumns: Ref<ReadonlySet<string>>) 
         return true;
     }
 
+    function moveInHistory(step: number) {
+        historyIndex.value += step;
+        loadError.value = null;
+        applyCurrentHistoryEntry();
+    }
+
     function goBack() {
         if (!canGoBack.value) {
             return;
         }
-        historyIndex.value -= 1;
-        loadError.value = null;
-        applyCurrentHistoryEntry();
+        moveInHistory(-1);
     }
 
     function goForward() {
         if (!canGoForward.value) {
             return;
         }
-        historyIndex.value += 1;
-        loadError.value = null;
-        applyCurrentHistoryEntry();
+        moveInHistory(1);
+    }
+
+    /** Shows `depsRows` + `devDepsRows` as fully loaded: nothing loading, no pending column. */
+    function showLoadedRows(depsRows: DependencyRow[], devDepsRows: DependencyRow[]) {
+        deps.value = depsRows;
+        devDeps.value = devDepsRows;
+        isLoadingDeps.value = false;
+        isLoadingDevDeps.value = false;
+        pendingColumns.value = new Set();
     }
 
     /**
@@ -124,24 +136,18 @@ export function usePackageJsonHistory(visibleColumns: Ref<ReadonlySet<string>>) 
         }
         pkg.value = entry.pkg;
         workspace.value = entry.workspace;
-        // A full fetch in flight (revisit retrying failed rows) must outlive a column toggle.
-        const isFullFetchRunning = isLoadingDeps.value || isLoadingDevDeps.value;
         const isCached =
             isEntryCacheValid(entry, visibleColumns.value) ||
             (isColumnChange &&
-                !isFullFetchRunning &&
+                !isFullFetchRunning.value &&
                 entryCoversColumns(entry, visibleColumns.value));
         if (isCached) {
             // Columns toggled back mid-fetch: that fetch must not overwrite the cached rows.
             // A finished fetch keeps its token, so a retry in flight still applies.
-            if (isFullFetchRunning || pendingColumns.value.size > 0) {
+            if (isFullFetchRunning.value || pendingColumns.value.size > 0) {
                 latestFetchByEntry.delete(toRaw(entry));
             }
-            deps.value = entry.deps;
-            devDeps.value = entry.devDeps;
-            isLoadingDeps.value = false;
-            isLoadingDevDeps.value = false;
-            pendingColumns.value = new Set();
+            showLoadedRows(entry.deps, entry.devDeps);
             return;
         }
         fetchEntryDependencies(entry, isColumnChange);
@@ -198,11 +204,7 @@ export function usePackageJsonHistory(visibleColumns: Ref<ReadonlySet<string>>) 
         entry.deps = depsResult;
         entry.devDeps = devDepsResult;
         entry.visibleColumnsSnapshot = visibleColumnsAtFetchTime;
-        deps.value = depsResult;
-        devDeps.value = devDepsResult;
-        isLoadingDeps.value = false;
-        isLoadingDevDeps.value = false;
-        pendingColumns.value = new Set();
+        showLoadedRows(depsResult, devDepsResult);
     }
 
     /**
@@ -216,8 +218,7 @@ export function usePackageJsonHistory(visibleColumns: Ref<ReadonlySet<string>>) 
      */
     async function retryFailedRows(rows: readonly DependencyRow[]): Promise<void> {
         const entry = currentEntry();
-        const isFetching =
-            isLoadingDeps.value || isLoadingDevDeps.value || pendingColumns.value.size > 0;
+        const isFetching = isFullFetchRunning.value || pendingColumns.value.size > 0;
         if (!entry?.deps || !entry.devDeps || isFetching || isRetrying.value) {
             return;
         }

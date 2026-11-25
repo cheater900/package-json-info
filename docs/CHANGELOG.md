@@ -479,6 +479,9 @@ Condensed from git history. Newest month first.
 - **npm lookups** each defined once (`lookupDefinition`: kind, cache,
   stored schema) and run through `trackedLookup`, so kind name no longer
   repeats per call and `clearPackageInfoCache` loops over `LOOKUPS`.
+- **History composable**: `showLoadedRows`, `isFullFetchRunning` and
+  `moveInHistory` replace repeated row-apply, loading-check and
+  back/forward steps.
 
 ### Tests
 
