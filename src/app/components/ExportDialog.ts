@@ -8,7 +8,7 @@ import { useExportLock } from "../composables/useExportLock";
 import { downloadBlob } from "../utils/download";
 import { loadTablesWithRows } from "../utils/packageJsonHistory";
 import type { LoadRows, TableRef, TableWithRows } from "../utils/packageJsonHistory";
-import { TOGGLEABLE_COLUMNS, orderColumns } from "../../core/utils/tableColumns";
+import { TOGGLEABLE_COLUMNS, isDataColumn, orderColumns } from "../../core/utils/tableColumns";
 import type { DependencyListId } from "../../core/types";
 import IconDownload from "./IconDownload.vue";
 
@@ -57,11 +57,9 @@ export default defineComponent({
     },
     emits: ["close"],
     setup(props, { emit }) {
-        // Button columns carry no data. Name is always exported, so it is not listed.
+        // Name is always exported, so it is not listed.
         const columnOptions = computed(() =>
-            orderColumns(props.columnOrder, TOGGLEABLE_COLUMNS).filter(
-                (c) => c.render !== "button",
-            ),
+            orderColumns(props.columnOrder, TOGGLEABLE_COLUMNS).filter(isDataColumn),
         );
         const selectedTableIds = ref<DependencyListId[]>([...props.initialTableIds]);
         const selectedColumnKeys = ref<string[]>(

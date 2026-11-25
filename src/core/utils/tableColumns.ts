@@ -74,12 +74,9 @@ export function toggleableColumnsFor(keys: readonly string[]): ColumnDef[] {
 
 /**
  * Toggleable columns kept hidden until the user opts in: vulnerabilityCount
- * and bundleSizeGzip depend on genuinely third-party services (OSV,
- * Bundlephobia) rather than the npm registry or a repository host,
- * maintainers is hidden simply to keep the table's default view narrower -
- * its data still comes from the npm registry like most other columns - and
- * sourceCodeTree needs an extra GitHub API call per row whenever a package's
- * own tarball doesn't have a dist URL, so it stays opt-in too.
+ * and bundleSizeGzip depend on third-party services (OSV, Bundlephobia),
+ * maintainers keeps the default view narrower, and sourceCodeTree +
+ * lastCommitDate cost extra GitHub API calls per row.
  */
 const INITIALLY_HIDDEN_COLUMN_KEYS = new Set([
     "vulnerabilityCount",
@@ -101,6 +98,11 @@ export const DEFAULT_VISIBLE_COLUMNS: ReadonlySet<string> = new Set(
  * dependency data showing).
  */
 export const MIN_VISIBLE_COLUMNS = ALWAYS_VISIBLE_COLUMNS.size + 1;
+
+/** Columns holding data; button columns only open something. */
+export function isDataColumn(column: ColumnDef): boolean {
+    return column.render !== "button";
+}
 
 export function isColumnVisible(visibleColumns: ReadonlySet<string>, key: string): boolean {
     return ALWAYS_VISIBLE_COLUMNS.has(key) || visibleColumns.has(key);

@@ -3,7 +3,7 @@ import { t } from "../i18n";
 import type { DependencyRow, PackageInfo } from "../types";
 import { formatCell } from "../utils/dependencyRowFormatting";
 import { slugFileBaseName } from "../utils/fileName";
-import { NAME_COLUMN_KEY, toggleableColumnsFor } from "../utils/tableColumns";
+import { NAME_COLUMN_KEY, isDataColumn, toggleableColumnsFor } from "../utils/tableColumns";
 import type { ColumnDef } from "../utils/tableColumns";
 import type { ExportDocument, ExportSection } from "./types";
 
@@ -46,7 +46,7 @@ export function buildExportDocument(
     tables: ExportTableInput[],
     columnKeys: readonly string[],
 ): ExportDocument {
-    const columns = toggleableColumnsFor(columnKeys).filter((c) => c.render !== "button");
+    const columns = toggleableColumnsFor(columnKeys).filter(isDataColumn);
     const headers = [t(`columns.${NAME_COLUMN_KEY}`), ...columns.map((c) => c.label)];
     const sections: ExportSection[] = tables.map((table) => ({
         title: table.title,

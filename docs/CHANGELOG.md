@@ -482,6 +482,9 @@ Condensed from git history. Newest month first.
 - **History composable**: `showLoadedRows`, `isFullFetchRunning` and
   `moveInHistory` replace repeated row-apply, loading-check and
   back/forward steps.
+- **`isDataColumn`** in `utils/tableColumns.ts` shared by export builder
+  and export dialog instead of repeating button-column check. Initially
+  hidden column comment now names `lastCommitDate` too.
 
 ### Tests
 
