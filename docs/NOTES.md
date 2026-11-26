@@ -27,12 +27,6 @@ Gaps and decisions audits left open. Not planned yet; item moves to
 
 - **Two open tabs overwrite each other's settings.** Each tab writes whole
   settings object. See tab sync in [IDEA.md](IDEA.md).
-- **Only registry document gets schema-checked at runtime.** Wrong type
-  from downloads, stars, issue-count, bundle-size or OSV services shows as
-  odd cell text. Malformed GitHub tree answer shows raw engine error in
-  source-tree modal. `/rate_limit` answer without `rate` shows one in token
-  status. Workspace lookup treats same malformed tree answer as failed
-  lookup and shows its notice.
 - **Workspace pattern `packages/**` also lists `packages` itself** when
   `packages/package.json` exists: trailing `**` matches zero folders. npm
   and pnpm likely do same; not checked against their source.

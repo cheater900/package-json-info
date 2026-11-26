@@ -12,6 +12,7 @@ import {
     HTTP_NOT_FOUND,
     MS_PER_DAY,
 } from "../constants";
+import { lenient } from "../utils/lenient";
 import type { RepoSlug } from "../utils/repoUrl";
 import { githubRepoApiUrl } from "./github";
 import { discardBody, fetchJson, fetchWithTimeout, HttpError } from "./http";
@@ -26,21 +27,14 @@ const GithubCommitsSchema = z.array(
     }),
 );
 
-type GithubRepoData = {
-    stargazers_count?: number;
-};
+/** A 404 answer (null) parses as empty too, like any other wrong shape. */
+const GithubRepoSchema = z.object({ stargazers_count: lenient(z.number()) }).catch({});
 
-type GithubSearchData = {
-    total_count?: number;
-};
+const GithubSearchSchema = z.object({ total_count: lenient(z.number()) }).catch({});
 
-type GitlabProjectData = {
-    star_count?: number;
-};
+const GitlabProjectSchema = z.object({ star_count: lenient(z.number()) }).catch({});
 
-type CodebergRepoData = {
-    stars_count?: number;
-};
+const CodebergRepoSchema = z.object({ stars_count: lenient(z.number()) }).catch({});
 
 export type RepoIssueCounts = {
     openPRs: number | null;
@@ -74,29 +68,21 @@ export const EMPTY_COMMIT_ACTIVITY: RepoCommitActivity = {
 
 const STARS_FETCHERS_BY_HOST: Record<string, StarsFetcher> = {
     [GITHUB_HOST]: async (slug, headers, subject) => {
-        const data = await fetchJson<GithubRepoData>(
-            githubRepoApiUrl(slug.owner, slug.repo),
-            { headers },
-            subject,
-        );
-        return data?.stargazers_count ?? null;
+        const data = await fetchJson(githubRepoApiUrl(slug.owner, slug.repo), { headers }, subject);
+        return GithubRepoSchema.parse(data).stargazers_count ?? null;
     },
     [GITLAB_HOST]: async (slug, _headers, subject) => {
         const projectPath = encodeURIComponent(`${slug.owner}/${slug.repo}`);
-        const data = await fetchJson<GitlabProjectData>(
-            `${GITLAB_API_URL}/projects/${projectPath}`,
-            {},
-            subject,
-        );
-        return data?.star_count ?? null;
+        const data = await fetchJson(`${GITLAB_API_URL}/projects/${projectPath}`, {}, subject);
+        return GitlabProjectSchema.parse(data).star_count ?? null;
     },
     [CODEBERG_HOST]: async (slug, _headers, subject) => {
-        const data = await fetchJson<CodebergRepoData>(
+        const data = await fetchJson(
             `${CODEBERG_API_URL}/repos/${slug.owner}/${slug.repo}`,
             {},
             subject,
         );
-        return data?.stars_count ?? null;
+        return CodebergRepoSchema.parse(data).stars_count ?? null;
     },
 };
 
@@ -127,11 +113,11 @@ export async function fetchRepoIssueCounts(
         return EMPTY_ISSUE_COUNTS;
     }
     const countMatching = (filter: string) =>
-        fetchJson<GithubSearchData>(
+        fetchJson(
             `${GITHUB_API_URL}/search/issues?q=repo:${slug.owner}/${slug.repo}+${filter}&per_page=1`,
             { headers: githubHeaders },
             subject,
-        ).then((data) => data?.total_count ?? null);
+        ).then((data) => GithubSearchSchema.parse(data).total_count ?? null);
     const [openPRs, closedPRs, openIssues, closedIssues] = await Promise.all([
         countMatching("is:pr+is:open"),
         countMatching("is:pr+is:closed"),

@@ -1,7 +1,10 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import {
     EMPTY_COMMIT_ACTIVITY,
+    EMPTY_ISSUE_COUNTS,
     fetchRepoCommitActivity,
+    fetchRepoIssueCounts,
+    fetchRepoStars,
 } from "../../../../src/core/api/repoMetadata";
 import { HttpError } from "../../../../src/core/api/http";
 import {
@@ -18,6 +21,36 @@ const NOW = new Date("2025-06-15T12:00:00Z");
 
 afterEach(() => {
     vi.useRealTimers();
+});
+
+describe("fetchRepoStars", () => {
+    it.each([
+        ["github.com", { stargazers_count: 7 }],
+        ["gitlab.com", { star_count: 7 }],
+        ["codeberg.org", { stars_count: 7 }],
+    ])("reads %s star count", async (host, body) => {
+        stubFetchWith(() => jsonResponse(body));
+
+        expect(await fetchRepoStars({ host, owner: "o", repo: "r" }, {})).toBe(7);
+    });
+
+    it.each([
+        ["github.com", { stargazers_count: "7" }],
+        ["gitlab.com", { star_count: { count: 7 } }],
+        ["codeberg.org", ["7"]],
+    ])("returns null for wrong-typed %s answer", async (host, body) => {
+        stubFetchWith(() => jsonResponse(body));
+
+        expect(await fetchRepoStars({ host, owner: "o", repo: "r" }, {})).toBeNull();
+    });
+});
+
+describe("fetchRepoIssueCounts", () => {
+    it("returns null counts for wrong-typed total_count", async () => {
+        stubFetchWith(() => jsonResponse({ total_count: "12" }));
+
+        expect(await fetchRepoIssueCounts(GITHUB_SLUG, {})).toEqual(EMPTY_ISSUE_COUNTS);
+    });
 });
 
 describe("fetchRepoCommitActivity", () => {

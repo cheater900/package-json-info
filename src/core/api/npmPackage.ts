@@ -20,6 +20,7 @@ import {
 import { isVersionOutdated, pinnedVersionOf } from "../utils/semver";
 import { computeHealthScore } from "../utils/healthScore";
 import { isColumnVisible, TOGGLEABLE_COLUMNS } from "../utils/tableColumns";
+import { lenient } from "../utils/lenient";
 import { extractLicense, NpmLicenseSchema } from "../utils/license";
 import { fresh, lookupKey, memoizeLookup, oldestStaleSince } from "../utils/memoizeLookup";
 import type { Lookup, LookupKind } from "../utils/memoizeLookup";
@@ -40,14 +41,6 @@ import {
     fetchRepoStars,
 } from "./repoMetadata";
 import type { RepoCommitActivity, RepoIssueCounts } from "./repoMetadata";
-
-/**
- * Registry documents hold whatever each package published. A field of the
- * wrong type reads as missing, so one bad value can't fail the whole row.
- */
-function lenient<T extends z.ZodType>(schema: T) {
-    return schema.optional().catch(undefined);
-}
 
 const NpmVersionSchema = z
     .object({
@@ -70,6 +63,18 @@ const NpmRegistrySchema = z
         maintainers: lenient(z.array(z.object({ name: lenient(z.string()) }).catch({}))),
     })
     .catch({});
+
+/** A 404 answer (null) parses as empty too. */
+const NpmDownloadsSchema = z.object({ downloads: lenient(z.number()) }).catch({});
+
+const OsvQuerySchema = z
+    .object({
+        vulns: lenient(z.array(z.unknown())),
+        next_page_token: lenient(z.string()),
+    })
+    .catch({});
+
+const BundlephobiaSchema = z.object({ gzip: lenient(z.number()) }).catch({});
 
 /** Shape checks of values read back from the offline store (see memoizeLookup). */
 const StoredCountSchema = z.number().nullable();
@@ -111,19 +116,6 @@ export type FetchPackagesOptions = FetchPackageOptions & {
     concurrency?: number;
     /** Once true, no further package starts; the caller drops the result. */
     isCancelled?: () => boolean;
-};
-
-type NpmDownloadsData = {
-    downloads?: number;
-};
-
-type OsvQueryResponse = {
-    vulns?: Array<{ id: string }>;
-    next_page_token?: string;
-};
-
-type BundlephobiaData = {
-    gzip?: number;
 };
 
 /** An optional lookup's answer; `error` is set when it failed live with nothing stored. */
@@ -520,11 +512,9 @@ function fetchRegistryData(
 
 function fetchWeeklyDownloads(name: string, requester: Requester): Promise<Lookup<number | null>> {
     return trackedLookup(LOOKUP_WEEKLY_DOWNLOADS, name, requester, ["weeklyDownloads"], (subject) =>
-        fetchJson<NpmDownloadsData>(
-            `${NPM_WEEKLY_DOWNLOADS_URL}/${encodeURIComponent(name)}`,
-            {},
-            subject,
-        ).then((d) => d?.downloads ?? null),
+        fetchJson(`${NPM_WEEKLY_DOWNLOADS_URL}/${encodeURIComponent(name)}`, {}, subject).then(
+            (data) => NpmDownloadsSchema.parse(data).downloads ?? null,
+        ),
     );
 }
 
@@ -547,7 +537,7 @@ function fetchVulnerabilityCount(
             let count = 0;
             let pageToken: string | undefined;
             for (let page = 1; page <= OSV_MAX_PAGES; page++) {
-                const data = await fetchJson<OsvQueryResponse>(
+                const answer = await fetchJson(
                     OSV_QUERY_URL,
                     {
                         method: "POST",
@@ -559,9 +549,10 @@ function fetchVulnerabilityCount(
                     },
                     subject,
                 );
-                if (!data) {
+                if (answer == null) {
                     return null;
                 }
+                const data = OsvQuerySchema.parse(answer);
                 count += data.vulns?.length ?? 0;
                 pageToken = data.next_page_token;
                 // A token seen before (A -> B -> A) would loop forever; treat it as the last page.
@@ -590,11 +581,11 @@ function fetchBundleGzipSize(
         requester,
         ["bundleSizeGzip"],
         (subject) =>
-            fetchJson<BundlephobiaData>(
+            fetchJson(
                 `${BUNDLEPHOBIA_SIZE_URL}?package=${encodeURIComponent(packageSpec)}`,
                 {},
                 subject,
-            ).then((data) => data?.gzip ?? null),
+            ).then((data) => BundlephobiaSchema.parse(data).gzip ?? null),
     );
 }
 

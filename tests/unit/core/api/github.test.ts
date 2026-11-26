@@ -103,6 +103,17 @@ describe("fetchGithubRateLimit", () => {
     });
 
     it.each([
+        ["without rate", {}],
+        ["with string limit", { rate: { limit: "5000", remaining: 1 } }],
+    ])("throws unexpected-format error for answer %s", async (_label, body) => {
+        stubFetchWith(() => jsonResponse(body));
+
+        await expect(fetchGithubRateLimit("abc")).rejects.toThrow(
+            "The server sent an answer in an unexpected format.",
+        );
+    });
+
+    it.each([
         ["401", HTTP_STATUS.unauthorized],
         ["500", HTTP_STATUS.serverError],
     ])("cancels unread body on %s", async (_label, status) => {
@@ -139,6 +150,18 @@ describe("fetchGithubTree", () => {
         stubFetchWith(() => statusResponse(HTTP_STATUS.forbidden));
 
         await expect(fetchGithubTree("o", "r", "main")).rejects.toThrow("403");
+    });
+
+    it.each([
+        ["non-array tree", { tree: "a.js" }],
+        ["entry without path", { tree: [{ type: "blob" }] }],
+        ["entry of unknown type", { tree: [{ path: "a.js", type: "link" }] }],
+    ])("throws unexpected-format error for %s", async (_label, body) => {
+        stubFetchWith(() => jsonResponse(body));
+
+        await expect(fetchGithubTree("o", "r", "main")).rejects.toThrow(
+            "The server sent an answer in an unexpected format.",
+        );
     });
 
     it("cancels unread body on failure", async () => {

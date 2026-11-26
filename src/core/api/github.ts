@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
     GITHUB_ACCEPT_HEADER,
     GITHUB_API_URL,
@@ -17,20 +18,27 @@ import {
 } from "./http";
 import type { HttpHeaders, RequestSubject } from "./http";
 
-export type GithubRateLimit = {
-    limit: number;
-    remaining: number;
-};
+/** Git-trees entry types. A submodule is a pointer to another repo, with no content here. */
+export const GITHUB_ENTRY_FILE = "blob";
+export const GITHUB_ENTRY_FOLDER = "tree";
+export const GITHUB_ENTRY_SUBMODULE = "commit";
 
-type GithubRateLimitResponse = {
-    rate: GithubRateLimit;
-};
+const GithubRateLimitSchema = z.object({
+    rate: z.object({ limit: z.number(), remaining: z.number() }),
+});
 
-export type GithubTreeEntry = {
-    path: string;
-    type: typeof GITHUB_ENTRY_FILE | typeof GITHUB_ENTRY_FOLDER | typeof GITHUB_ENTRY_SUBMODULE;
-    size?: number;
-};
+const GithubTreeSchema = z.object({
+    tree: z
+        .array(
+            z.object({
+                path: z.string(),
+                type: z.enum([GITHUB_ENTRY_FILE, GITHUB_ENTRY_FOLDER, GITHUB_ENTRY_SUBMODULE]),
+                size: z.number().optional(),
+            }),
+        )
+        .optional(),
+    truncated: z.boolean().optional(),
+});
 
 export type GithubTree = {
     entries: GithubTreeEntry[];
@@ -38,15 +46,17 @@ export type GithubTree = {
     truncated: boolean;
 };
 
-type GithubTreeResponse = {
-    tree?: GithubTreeEntry[];
-    truncated?: boolean;
-};
-
-/** Git-trees entry types. A submodule is a pointer to another repo, with no content here. */
-export const GITHUB_ENTRY_FILE = "blob";
-export const GITHUB_ENTRY_FOLDER = "tree";
-export const GITHUB_ENTRY_SUBMODULE = "commit";
+/**
+ * Parses a GitHub answer with `schema`. A wrong shape throws a translated
+ * error instead of a raw TypeError or Zod dump further on.
+ */
+function parseGithubAnswer<T>(schema: z.ZodType<T>, answer: unknown): T {
+    const parsed = schema.safeParse(answer);
+    if (!parsed.success) {
+        throw new Error(t("errors.responseMalformed"));
+    }
+    return parsed.data;
+}
 
 export function githubHeaders(
     token: string | undefined = coreRuntime().settings().githubToken,
@@ -75,7 +85,7 @@ export async function fetchGithubRateLimit(token: string): Promise<GithubRateLim
         }
         throw new HttpError(response.status);
     }
-    const { rate } = (await response.json()) as GithubRateLimitResponse;
+    const { rate } = parseGithubAnswer(GithubRateLimitSchema, await response.json());
     return { limit: rate.limit, remaining: rate.remaining };
 }
 
@@ -135,6 +145,10 @@ export async function fetchGithubTree(
         discardBody(response);
         throw new Error(t("errors.repoTreeFetch", { status: response.status }));
     }
-    const data = (await response.json()) as GithubTreeResponse;
+    const data = parseGithubAnswer(GithubTreeSchema, await response.json());
     return { entries: data.tree ?? [], truncated: data.truncated === true };
 }
+
+export type GithubRateLimit = z.infer<typeof GithubRateLimitSchema>["rate"];
+
+export type GithubTreeEntry = NonNullable<z.infer<typeof GithubTreeSchema>["tree"]>[number];

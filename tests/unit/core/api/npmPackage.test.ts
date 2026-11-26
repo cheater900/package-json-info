@@ -385,6 +385,24 @@ describe("fetchPackageInfo", () => {
         expect(info.vulnerabilityCount).toBe(0);
     });
 
+    it("reads wrong-typed downloads, OSV + Bundlephobia fields as missing", async () => {
+        stubFetchByUrl({
+            "registry.npmjs.org/odd-pkg": minimalRegistryDoc,
+            "api.npmjs.org/downloads": { downloads: "1,000" },
+            "api.osv.dev/v1/query": { vulns: "GHSA-1" },
+            "bundlephobia.com/api/size": { gzip: "2 kB" },
+        });
+
+        const info = await fetchPackageInfo("odd-pkg", "1.0.0");
+
+        expect(info).toMatchObject({
+            weeklyDownloads: null,
+            vulnerabilityCount: 0,
+            bundleSizeGzip: null,
+            failedLookups: null,
+        });
+    });
+
     it("reports gzip bundle size from Bundlephobia", async () => {
         stubFetchByUrl({
             "registry.npmjs.org/sized-pkg": minimalRegistryDoc,
