@@ -1,4 +1,6 @@
 import { ref, defineComponent } from "vue";
+import type { PropType } from "vue";
+import type { FileTreeNode } from "../../core/utils/fileTree";
 import IconChevronRight from "./IconChevronRight.vue";
 import IconFile from "./IconFile.vue";
 import IconFolder from "./IconFolder.vue";
@@ -13,7 +15,7 @@ export default defineComponent({
     components: { IconChevronRight, IconFile, IconFolder, IconFolderOpen },
     props: {
         node: {
-            type: Object,
+            type: Object as PropType<FileTreeNode>,
             required: true,
         },
         selectedPath: {

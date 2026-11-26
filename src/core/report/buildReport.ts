@@ -26,6 +26,7 @@ import {
     OSV_QUERY_URL,
 } from "../constants";
 import { hasMessage, t } from "../i18n";
+import { isPackageError } from "../types";
 import type { DependencyListId, DependencyRow, PackageError, PackageInfo } from "../types";
 import { filterRowsByName, fmtIsoDate, formatCell } from "../utils/dependencyRowFormatting";
 import {
@@ -181,8 +182,8 @@ function toReportTable(table: ReportTableInput, input: ReportInput, now: Date): 
         id: table.id,
         title: table.title,
         rowCount: rows.length,
-        fetched: rows.filter((row): row is PackageInfo => !("error" in row)),
-        errors: rows.filter((row): row is PackageError => "error" in row),
+        fetched: rows.filter((row): row is PackageInfo => !isPackageError(row)),
+        errors: rows.filter(isPackageError),
     };
 }
 

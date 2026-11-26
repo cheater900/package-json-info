@@ -1,4 +1,5 @@
 import { BYTES_PER_KB, FILTER_RATIO_MIN_SAMPLE } from "../constants";
+import { isPackageError } from "../types";
 import type { DependencyListId, DependencyRow, PackageInfo } from "../types";
 import { parseTime, subtractMonths } from "./date";
 import { healthBand } from "./healthScore";
@@ -290,7 +291,7 @@ export function rowMatchesHealthFilters(
     if (active.length === 0) {
         return true;
     }
-    if ("error" in row) {
+    if (isPackageError(row)) {
         return false;
     }
     return active.every(({ preset }) => preset.matches(row, now));

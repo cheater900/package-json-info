@@ -6,6 +6,7 @@ import {
     clearPackageInfoCache,
 } from "../../../../src/core/api/npmPackage";
 import { OSV_MAX_PAGES } from "../../../../src/core/constants";
+import { isPackageError } from "../../../../src/core/types";
 import { configureCore } from "../../../../src/core/runtime";
 import { lookupKey } from "../../../../src/core/utils/memoizeLookup";
 import type { LookupKind } from "../../../../src/core/utils/memoizeLookup";
@@ -1713,7 +1714,7 @@ describe("fetchPackageInfo input edge cases", () => {
             { name: ".", version: "1.0.0" },
         ]);
 
-        expect(rows?.every((row) => "error" in row)).toBe(true);
+        expect(rows?.every(isPackageError)).toBe(true);
         expect(fetchMock).not.toHaveBeenCalled();
     });
 

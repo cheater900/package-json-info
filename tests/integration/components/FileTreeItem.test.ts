@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { mount } from "@vue/test-utils";
 import FileTreeItem from "../../../src/app/components/FileTreeItem.vue";
+import type { FileTreeNode } from "../../../src/core/utils/fileTree";
 
-const directory = {
+const directory: FileTreeNode = {
     name: "src",
     path: "src",
     type: "directory",
@@ -43,7 +44,7 @@ describe("FileTreeItem", () => {
     });
 
     it("emits select-file with path on file click", async () => {
-        const file = { name: "index.js", path: "index.js", type: "file", size: 1 };
+        const file: FileTreeNode = { name: "index.js", path: "index.js", type: "file", size: 1 };
         const wrapper = mount(FileTreeItem, { props: { node: file } });
 
         await wrapper.find("button.file-tree-item__file").trigger("click");

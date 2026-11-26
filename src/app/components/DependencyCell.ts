@@ -1,9 +1,12 @@
 import { computed, defineComponent } from "vue";
+import type { PropType } from "vue";
 import { t } from "../../core/i18n";
 import { fmtList, formatCell } from "../../core/utils/dependencyRowFormatting";
 import { healthBand } from "../../core/utils/healthScore";
 import { hasLicenseWarning } from "../../core/utils/license";
 import { FAILED_VALUE, MISSING_VALUE, REFERRER_POLICY } from "../../core/constants";
+import type { PackageInfo } from "../../core/types";
+import type { ColumnDef } from "../../core/utils/tableColumns";
 import IconExternalLink from "./IconExternalLink.vue";
 import IconFolderTree from "./IconFolderTree.vue";
 import IconWarning from "./IconWarning.vue";
@@ -19,11 +22,12 @@ export default defineComponent({
     components: { IconExternalLink, IconFolderTree, IconWarning, Tooltip },
     props: {
         column: {
-            type: Object,
+            type: Object as PropType<ColumnDef>,
             required: true,
         },
+        /** Error rows pass too: every field but name and version reads as missing. */
         dependency: {
-            type: Object,
+            type: Object as PropType<Partial<PackageInfo>>,
             required: true,
         },
         isPending: {
@@ -33,11 +37,11 @@ export default defineComponent({
     },
     emits: ["open-source-tree"],
     setup(props) {
-        const failedLookupError = computed<string | undefined>(
+        const failedLookupError = computed(
             () => props.dependency.failedLookups?.[props.column.key],
         );
         const healthTooltip = computed(() => {
-            const signalKeys: string[] = props.dependency.healthSignals ?? [];
+            const signalKeys = props.dependency.healthSignals ?? [];
             const signals = fmtList(signalKeys.map((key) => t(`health.signals.${key}`)));
             return t("health.tooltip", { signals });
         });

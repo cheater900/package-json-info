@@ -1,3 +1,4 @@
+import { isPackageError } from "../../core/types";
 import type { DependencyListId, DependencyRow, PackageInput } from "../../core/types";
 import type { PackageJson } from "../../core/utils/packageJson";
 import type { WorkspaceContext } from "../../core/utils/workspaces";
@@ -120,7 +121,7 @@ export function entryCoversColumns(
 
 /** Row that failed, holds a failed lookup, or was built from stored values after one. */
 export function isRowRetryable(row: DependencyRow): boolean {
-    return "error" in row || row.staleSince != null || row.failedLookups != null;
+    return isPackageError(row) || row.staleSince != null || row.failedLookups != null;
 }
 
 function rowKey(row: PackageInput) {

@@ -8,6 +8,7 @@ import {
     toggleableColumnsFor,
 } from "../../core/utils/tableColumns";
 import type { ColumnDef } from "../../core/utils/tableColumns";
+import { isPackageError } from "../../core/types";
 import type { DependencyListId, DependencyRow, SortDirection } from "../../core/types";
 import {
     filterRowsByName,
@@ -179,15 +180,12 @@ export default defineComponent({
             sortDependencies(filteredDependencies.value, visibleSortKey.value, sortDir.value),
         );
 
-        function staleNoteFor(row: DependencyRow) {
-            return "error" in row ? "" : fmtStaleNote(row.staleSince);
-        }
-
         return {
             t,
             COLUMN_ICONS,
             NAME_COLUMN_KEY,
-            staleNoteFor,
+            fmtStaleNote,
+            isPackageError,
             isRowRetryable,
             labelFor,
             titleFor,

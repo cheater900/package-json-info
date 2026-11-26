@@ -1,10 +1,10 @@
 <template>
     <div class="package-summary">
-        <p v-if="dependency.error" class="package-summary__error" role="alert">
+        <p v-if="isPackageError(dependency)" class="package-summary__error" role="alert">
             {{ t("table.rowError", { error: dependency.error }) }}
         </p>
-        <p v-if="dependency.staleSince" class="package-summary__stale">
-            {{ fmtStaleNote(dependency.staleSince) }}
+        <p v-if="fmtStaleNote(dependency)" class="package-summary__stale">
+            {{ fmtStaleNote(dependency) }}
         </p>
         <dl class="package-summary__list">
             <template v-for="col in summaryColumns" :key="col.key">

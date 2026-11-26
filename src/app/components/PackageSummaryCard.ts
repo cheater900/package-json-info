@@ -1,15 +1,18 @@
 import { defineComponent } from "vue";
+import type { PropType } from "vue";
 import { t } from "../../core/i18n";
 import { COLUMN_ICONS } from "./columnIcons";
 import { fmtStaleNote } from "../../core/utils/dependencyRowFormatting";
 import { TOGGLEABLE_COLUMNS } from "../../core/utils/tableColumns";
+import { isPackageError } from "../../core/types";
+import type { DependencyRow } from "../../core/types";
 import DependencyCell from "./DependencyCell.vue";
 
 export default defineComponent({
     components: { DependencyCell },
     props: {
         dependency: {
-            type: Object,
+            type: Object as PropType<DependencyRow>,
             required: true,
         },
     },
@@ -22,6 +25,7 @@ export default defineComponent({
             COLUMN_ICONS,
             t,
             fmtStaleNote,
+            isPackageError,
             summaryColumns: TOGGLEABLE_COLUMNS,
         };
     },

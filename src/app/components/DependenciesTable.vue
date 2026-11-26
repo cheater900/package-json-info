@@ -73,7 +73,7 @@
                 <td class="deps-table__name-cell">
                     <span class="deps-table__name-inner">
                         <span class="deps-table__name-text">{{ dependency.name }}</span>
-                        <tooltip v-if="staleNoteFor(dependency)" :text="staleNoteFor(dependency)">
+                        <tooltip v-if="fmtStaleNote(dependency)" :text="fmtStaleNote(dependency)">
                             <span class="deps-table__stale-badge">{{ t("table.stale") }}</span>
                         </tooltip>
                     </span>
@@ -116,7 +116,7 @@
                     </span>
                 </td>
                 <td
-                    v-if="'error' in dependency"
+                    v-if="isPackageError(dependency)"
                     class="deps-table__error-cell"
                     role="alert"
                     :colspan="orderedVisibleColumns.length"

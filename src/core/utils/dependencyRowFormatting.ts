@@ -4,7 +4,8 @@ import { healthBand } from "./healthScore";
 import { hasLicenseWarning } from "./license";
 import { MISSING_VALUE, NUMBER_LOCALE } from "../constants";
 import { t } from "../i18n";
-import type { PackageInfo, SortDirection } from "../types";
+import { isPackageError } from "../types";
+import type { DependencyRow, PackageInfo, SortDirection } from "../types";
 
 type CellValue = PackageInfo[keyof PackageInfo] | null | undefined;
 
@@ -36,9 +37,12 @@ export function fmtIsoDate(value: unknown): string {
     return new Date(time).toISOString().slice(0, ISO_DATE_LENGTH);
 }
 
-/** Note shown on a row built from stored values; empty when the row is live. */
-export function fmtStaleNote(staleSince: string | null | undefined): string {
-    return staleSince ? t("table.staleNote", { date: fmtDate(staleSince) }) : "";
+/** Note shown on a row built from stored values; empty when the row is live or failed. */
+export function fmtStaleNote(row: DependencyRow): string {
+    if (isPackageError(row) || !row.staleSince) {
+        return "";
+    }
+    return t("table.staleNote", { date: fmtDate(row.staleSince) });
 }
 
 export function fmtList(names: readonly string[] | null | undefined): string {

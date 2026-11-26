@@ -1,5 +1,6 @@
 import { FAILED_VALUE, MISSING_VALUE } from "../constants";
 import { t } from "../i18n";
+import { isPackageError } from "../types";
 import type { DependencyRow, PackageInfo } from "../types";
 import { formatCell } from "../utils/dependencyRowFormatting";
 import { slugFileBaseName } from "../utils/fileName";
@@ -26,7 +27,7 @@ function cellText(column: ColumnDef, row: PackageInfo): string {
 }
 
 function rowCells(columns: ColumnDef[], row: DependencyRow): string[] {
-    if (!("error" in row)) {
+    if (!isPackageError(row)) {
         return [row.name, ...columns.map((column) => cellText(column, row))];
     }
     const cells = columns.map(() => "");
