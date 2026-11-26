@@ -213,8 +213,8 @@ export function usePackageJsonHistory(visibleColumns: Ref<ReadonlySet<string>>) 
      * cache and both tables (a package can be in deps and devDeps). Failed
      * lookups were evicted from the memo caches, so the refetch goes live.
      * Applies only while the same entry is current and no full fetch started
-     * since; else the fresher rows win. Skipped while a table or column
-     * fetch runs: it refetches the rows anyway.
+     * since; else the fresher rows win and no further row starts. Skipped
+     * while a table or column fetch runs: it refetches the rows anyway.
      */
     async function retryFailedRows(rows: readonly DependencyRow[]): Promise<void> {
         const entry = currentEntry();
@@ -227,16 +227,17 @@ export function usePackageJsonHistory(visibleColumns: Ref<ReadonlySet<string>>) 
             return;
         }
         const fetchToken = latestFetchByEntry.get(toRaw(entry));
+        const isStillWanted = () =>
+            isCurrentEntry(entry) && latestFetchByEntry.get(toRaw(entry)) === fetchToken;
         isRetrying.value = true;
         // The entry's snapshot may hold hidden columns too; retried rows must keep them.
         const retried = await fetchPackagesInfo(inputs, {
             visibleColumns: new Set(entry.visibleColumnsSnapshot ?? visibleColumns.value),
             rootPackage: entry.pkg.name ?? null,
+            isCancelled: () => !isStillWanted(),
         });
         isRetrying.value = false;
-        const isStillWanted =
-            isCurrentEntry(entry) && latestFetchByEntry.get(toRaw(entry)) === fetchToken;
-        if (!retried || !isStillWanted) {
+        if (!retried || !isStillWanted()) {
             return;
         }
         entry.deps = replaceRows(entry.deps, retried);

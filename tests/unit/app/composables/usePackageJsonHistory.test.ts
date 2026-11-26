@@ -883,6 +883,24 @@ describe("retryFailedRows", () => {
         expect(history.value[0].deps![0]).toMatchObject({ weeklyDownloads: null });
     });
 
+    it("stops starting rows once entry switched mid-retry", async () => {
+        const answer = pendingFetch();
+        const { deps, loadPackageJsonText, retryFailedRows } = useHistory(
+            ref(new Set(["weeklyDownloads"])),
+        );
+        loadPackageJsonText(JSON.stringify({ dependencies: { first: "1.0.0", second: "1.0.0" } }));
+        await answer("registry.npmjs.org", minimalRegistryDoc);
+        await answer("last-week/", new TypeError("Failed to fetch"));
+        settings.fetchConcurrency = 1;
+
+        const retry = retryFailedRows(deps.value);
+        loadPackageJsonText(JSON.stringify({ dependencies: { other: "1.0.0" } }));
+        await answer("last-week/first", { downloads: 1 });
+        await retry;
+
+        expect(countFetchCalls(vi.mocked(fetch), "last-week/second")).toBe(1);
+    });
+
     it("drops result once newer full fetch replaced rows", async () => {
         const visibleColumns = ref<ReadonlySet<string>>(new Set(["weeklyDownloads"]));
         const { deps, retryFailedRows, answer } = await loadWithFailedDownloads(

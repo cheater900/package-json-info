@@ -284,6 +284,8 @@ Condensed from git history. Newest month first.
   navigation cannot restore stale rows.
 - Fetch start clears **previous entry's rows**, so empty list does not
   show stale dependencies.
+- **Retry of failed rows** stops starting rows once entry changes or
+  newer fetch replaces it, so navigation no longer leaves it fetching.
 
 #### Settings and token
 
