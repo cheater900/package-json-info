@@ -112,6 +112,11 @@ Gaps and decisions audits left open. Not planned yet; item moves to
   before it gets stars fetcher.
 - **Report replaces open modal**: modal opened while report loads (for
   example network log) gets replaced when report finishes.
+- **CLI messages skip i18n**: usage, argument errors and invalid proxy
+  message are English literals in `src/cli`, while core and app text
+  goes through `t()`.
+- **No `isPackageError` guard**: seven call sites narrow rows with
+  `"error" in row`, two in `buildReport` with inline type predicates.
 - **Markdown heading ending in ` #`** loses that `#`: GFM reads it as
   closing sequence. Report headings come from i18n text, so no current
   heading hits it.
