@@ -44,8 +44,6 @@ Gaps and decisions audits left open. Not planned yet; item moves to
 - **GitLab subgroup repos** (`group/sub/project`) parse as `group/sub`,
   so stars and source link point at wrong project. Fix needs slugs with
   more than two segments.
-- **FIFO at default CLI export name blocks write forever.** `O_NONBLOCK`
-  on open fixes it.
 - **GitHub source-tree file read** (`readFile` in `sourceTree.ts`) uses
   uncapped `text()` and trusts tree size. `readBytesUpTo` with
   `MAX_VIEWED_FILE_BYTES` would cap it.

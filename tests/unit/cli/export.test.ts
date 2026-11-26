@@ -1,4 +1,5 @@
 import { readFile, readdir, stat, symlink, writeFile } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { EXIT_BAD_ARGUMENTS, EXIT_LOAD_FAILURE, EXIT_OK } from "../../../src/cli/run";
@@ -67,6 +68,15 @@ describe("--format", () => {
 
         expect(result.code).toBe(EXIT_LOAD_FAILURE);
         expect(await readdir(tempDir)).not.toContain("victim.txt");
+    });
+
+    it("fails on FIFO at default file name", async () => {
+        execFileSync("mkfifo", [join(tempDir, "app-dependencies.csv")]);
+
+        const result = await runCli([sourcePath, "--format", "csv"]);
+
+        expect(result.code).toBe(EXIT_LOAD_FAILURE);
+        expect(result.stderr).toContain("ENXIO");
     });
 
     it("keeps hostile package name inside cwd", async () => {

@@ -118,10 +118,16 @@ async function fetchTables(
  * "w" that refuses a symlink as last path part. The default name derives from
  * the untrusted package name, so a hostile repo can plant a symlink under it
  * in the working directory (`app-dependencies.csv -> ~/.ssh/authorized_keys`).
- * Windows lacks O_NOFOLLOW; there 0 keeps plain "w".
+ * O_NONBLOCK makes a FIFO planted there fail with ENXIO instead of blocking
+ * forever for a reader; regular files ignore it. Windows lacks both flags;
+ * there 0 keeps plain "w".
  */
 const WRITE_NO_FOLLOW_FLAGS =
-    constants.O_WRONLY | constants.O_CREAT | constants.O_TRUNC | (constants.O_NOFOLLOW ?? 0);
+    constants.O_WRONLY |
+    constants.O_CREAT |
+    constants.O_TRUNC |
+    (constants.O_NOFOLLOW ?? 0) |
+    (constants.O_NONBLOCK ?? 0);
 
 /**
  * Writes `blob` to `output`, or to `defaultName` in the working directory;
