@@ -1,6 +1,7 @@
 import { ref, computed, watch, toRaw } from "vue";
 import type { Ref } from "vue";
-import { clearPackageInfoCache, fetchPackagesInfo } from "../../core/api/npmPackage";
+import { fetchPackagesInfo } from "../../core/api/npmPackage";
+import { clearPackageInfoCache } from "../../core/api/trackedLookup";
 import {
     createHistoryEntry,
     pushHistoryEntry,

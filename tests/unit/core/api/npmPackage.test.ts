@@ -1,10 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import {
-    fetchPackageInfo,
-    fetchPackagesInfo,
-    fetchPackageJsonForVersion,
-    clearPackageInfoCache,
-} from "../../../../src/core/api/npmPackage";
+import { fetchPackageInfo, fetchPackagesInfo } from "../../../../src/core/api/npmPackage";
+import { fetchPackageJsonForVersion } from "../../../../src/core/api/npmRegistry";
+import { clearPackageInfoCache } from "../../../../src/core/api/trackedLookup";
 import { OSV_MAX_PAGES } from "../../../../src/core/constants";
 import { isPackageError } from "../../../../src/core/types";
 import { configureCore } from "../../../../src/core/runtime";

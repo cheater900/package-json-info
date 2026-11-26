@@ -5,7 +5,7 @@ import { isHttpUrl } from "../utils/url";
 import type { PackageInput } from "../types";
 import type { WorkspaceContext } from "../utils/workspaces";
 import { fetchText } from "./http";
-import { fetchPackageJsonForVersion } from "./npmPackage";
+import { fetchPackageJsonForVersion } from "./npmRegistry";
 import { fetchPackageJsonFromRepo } from "./repoPackageJson";
 import { fetchWorkspaceContext, fetchWorkspacePackageJson } from "./workspaces";
 

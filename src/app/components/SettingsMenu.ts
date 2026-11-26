@@ -1,6 +1,6 @@
 import { defineComponent, reactive, ref, useId } from "vue";
 import { fetchGithubRateLimit } from "../../core/api/github";
-import { clearPackageInfoCache } from "../../core/api/npmPackage";
+import { clearPackageInfoCache } from "../../core/api/trackedLookup";
 import { usePopover } from "../composables/usePopover";
 import {
     GITHUB_TOKEN_PATTERN,
