@@ -8,6 +8,7 @@ import {
     fetchWorkspaceSource,
 } from "../../core/api/packageJsonSource";
 import type { LoadedSource } from "../../core/api/packageJsonSource";
+import { BYTES_PER_MB, MAX_SOURCE_TEXT_BYTES } from "../../core/constants";
 import { t } from "../../core/i18n";
 import { hrefWithInputUrlParam, readInputUrlParam } from "../utils/urlInputSync";
 import { isHttpUrl } from "../../core/utils/url";
@@ -105,6 +106,13 @@ export function usePackageJsonSources(
         }
         // Reset so choosing the same file again still fires `change`.
         input.value = "";
+        // Checked before loadFromSource, like a bad URL: reading a huge file would fill tab memory.
+        if (file.size > MAX_SOURCE_TEXT_BYTES) {
+            loadError.value = t("errors.sourceTooLarge", {
+                megabytes: MAX_SOURCE_TEXT_BYTES / BYTES_PER_MB,
+            });
+            return false;
+        }
         return loadFromSource(() => asSource(file.text()), {
             emptyMessage: t("errors.fileEmpty"),
             failureMessage: t("errors.fileRead"),

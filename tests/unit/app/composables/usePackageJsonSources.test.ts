@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { ref, nextTick, effectScope } from "vue";
 import { usePackageJsonSources } from "../../../../src/app/composables/usePackageJsonSources";
 import { URL_SYNC_DEBOUNCE_MS } from "../../../../src/app/constants";
+import { MAX_SOURCE_TEXT_BYTES } from "../../../../src/core/constants";
 import {
     HTTP_STATUS,
     jsonResponse,
@@ -479,6 +480,26 @@ describe("loadFromFile failures", () => {
 
         expect(loadError.value).toBe("The selected file is empty.");
         expect(loadPackageJsonText).not.toHaveBeenCalled();
+    });
+
+    it("rejects file over MAX_SOURCE_TEXT_BYTES without reading it", async () => {
+        const { loadFromFile, loadPackageJsonText, loadError } = setup();
+        const file = { size: MAX_SOURCE_TEXT_BYTES + 1, text: vi.fn() };
+
+        expect(await loadFromFile(changeEvent({ files: [file], value: "" }))).toBe(false);
+
+        expect(loadError.value).toBe("This package.json is larger than 10 MB, too large to load.");
+        expect(file.text).not.toHaveBeenCalled();
+        expect(loadPackageJsonText).not.toHaveBeenCalled();
+    });
+
+    it("loads file of MAX_SOURCE_TEXT_BYTES", async () => {
+        const { loadFromFile, loadPackageJsonText } = setup();
+        const file = { size: MAX_SOURCE_TEXT_BYTES, text: async () => PACKAGE_JSON };
+
+        await loadFromFile(changeEvent({ files: [file], value: "" }));
+
+        expect(loadPackageJsonText).toHaveBeenCalledWith(PACKAGE_JSON, null, null);
     });
 
     it("shows read error for unreadable file", async () => {
