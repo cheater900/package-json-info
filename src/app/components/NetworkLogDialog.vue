@@ -36,7 +36,7 @@
                         </td>
                         <td>{{ formatTime(entry.startedAt) }}</td>
                         <td>
-                            <text-wrapped :max-length="URL_MAX_LENGTH">
+                            <text-wrapped :max-length="NETWORK_LOG_URL_MAX_LENGTH">
                                 <span class="network-log__badge">{{ entry.method }}</span>
                                 {{ entry.url }}
                             </text-wrapped>

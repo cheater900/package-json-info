@@ -485,6 +485,8 @@ Condensed from git history. Newest month first.
 - **`isDataColumn`** in `utils/tableColumns.ts` shared by export builder
   and export dialog instead of repeating button-column check. Initially
   hidden column comment now names `lastCommitDate` too.
+- **`NETWORK_LOG_URL_MAX_LENGTH`** + **`DOWNLOAD_URL_REVOKE_DELAY_MS`** ->
+  `src/app/constants.ts` beside other UI timings and caps.
 
 ### Tests
 

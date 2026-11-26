@@ -38,7 +38,16 @@ export const MAX_SHARE_STEP_LENGTH = 2000;
 
 /** Most requests the network log keeps; older ones drop first. */
 export const NETWORK_LOG_MAX_ENTRIES = 1000;
+/** Characters of method and URL a network log row shows before its request cell clips. */
+export const NETWORK_LOG_URL_MAX_LENGTH = 80;
 /** Time the network badge stays after its batch settles without failures. */
 export const NETWORK_BADGE_HIDE_DELAY_MS = 3000;
 
 export const TOOLTIP_OFFSET_PX = 6;
+
+/**
+ * Browsers read a download's object URL after the click returns; Firefox
+ * drops a download revoked too soon, and a slow disk or save dialog delays
+ * the read. FileSaver.js waits 40 s for the same reason.
+ */
+export const DOWNLOAD_URL_REVOKE_DELAY_MS = 40_000;

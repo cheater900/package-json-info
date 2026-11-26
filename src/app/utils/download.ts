@@ -1,9 +1,4 @@
-/**
- * Browsers read the object URL after the click returns; Firefox drops a
- * download revoked too soon, and a slow disk or save dialog delays the read.
- * FileSaver.js waits 40 s for the same reason.
- */
-const REVOKE_DELAY_MS = 40_000;
+import { DOWNLOAD_URL_REVOKE_DELAY_MS } from "../constants";
 
 /** Saves `blob` as `fileName` through a temporary object URL and `<a download>`. */
 export function downloadBlob(blob: Blob, fileName: string) {
@@ -12,5 +7,5 @@ export function downloadBlob(blob: Blob, fileName: string) {
     link.href = url;
     link.download = fileName;
     link.click();
-    setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
+    setTimeout(() => URL.revokeObjectURL(url), DOWNLOAD_URL_REVOKE_DELAY_MS);
 }

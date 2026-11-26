@@ -1,6 +1,7 @@
 import { computed, defineComponent } from "vue";
 import { MISSING_VALUE, NUMBER_LOCALE } from "../../core/constants";
 import { t } from "../../core/i18n";
+import { NETWORK_LOG_URL_MAX_LENGTH } from "../constants";
 import { formatByteSize } from "../../core/utils/bytes";
 import { fmtList } from "../../core/utils/dependencyRowFormatting";
 import { networkLogEntries, networkLogSummary } from "../utils/networkLog";
@@ -20,9 +21,6 @@ const HEADERS = [
     "size",
     "actions",
 ];
-
-/** Characters of method and URL shown before the request cell clips. */
-const URL_MAX_LENGTH = 80;
 
 function formatTime(startedAt: number): string {
     return new Date(startedAt).toLocaleTimeString(NUMBER_LOCALE);
@@ -55,7 +53,7 @@ export default defineComponent({
             MISSING_VALUE,
             headers: HEADERS,
             STATE_ICONS,
-            URL_MAX_LENGTH,
+            NETWORK_LOG_URL_MAX_LENGTH,
             entries,
             summary,
             formatTime,
