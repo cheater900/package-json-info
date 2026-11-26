@@ -47,6 +47,10 @@ export default defineComponent({
         const tokenInputRef = ref<HTMLInputElement | null>(null);
         const tokenDraft = ref("");
         const tokenMessage = ref("");
+        // Save and purge each write key + ciphertext in several steps; overlapping
+        // runs (double submit, purge mid-save) could leave a key paired with
+        // another run's ciphertext, or a saved token after its purge.
+        const isTokenBusy = ref(false);
         const networkErrors = reactive({ proxyUrl: "", fetchTimeoutMs: "", fetchConcurrency: "" });
 
         /**
@@ -63,12 +67,17 @@ export default defineComponent({
             await Promise.all([purgeGithubToken(), clearLookups()]);
         }
 
-        async function saveToken() {
-            const token = tokenDraft.value.trim();
-            if (!GITHUB_TOKEN_PATTERN.test(token)) {
-                tokenMessage.value = t("settings.token.invalidFormat");
+        /** Runs `operation` unless another save or purge runs; it must never reject. */
+        async function runTokenOperation(operation: () => Promise<void>) {
+            if (isTokenBusy.value) {
                 return;
             }
+            isTokenBusy.value = true;
+            await operation();
+            isTokenBusy.value = false;
+        }
+
+        async function storeToken(token: string) {
             const result = await settle(() => saveGithubToken(token));
             if (!result.ok) {
                 await forgetToken();
@@ -78,6 +87,15 @@ export default defineComponent({
             githubToken.value = token;
             tokenDraft.value = "";
             tokenMessage.value = t("settings.token.saved");
+        }
+
+        function saveToken() {
+            const token = tokenDraft.value.trim();
+            if (!GITHUB_TOKEN_PATTERN.test(token)) {
+                tokenMessage.value = t("settings.token.invalidFormat");
+                return;
+            }
+            return runTokenOperation(() => storeToken(token));
         }
 
         async function verifyToken() {
@@ -103,10 +121,12 @@ export default defineComponent({
                 : t("settings.token.invalid");
         }
 
-        async function purgeToken() {
-            await forgetToken();
-            tokenMessage.value = t("settings.token.purged");
-            tokenInputRef.value?.focus();
+        function purgeToken() {
+            return runTokenOperation(async () => {
+                await forgetToken();
+                tokenMessage.value = t("settings.token.purged");
+                tokenInputRef.value?.focus();
+            });
         }
 
         function commitProxy(event: Event) {
@@ -146,6 +166,7 @@ export default defineComponent({
             tokenInputRef,
             tokenDraft,
             tokenMessage,
+            isTokenBusy,
             networkErrors,
             themes: SETTINGS_THEMES,
             fontScales: SETTINGS_FONT_SCALES,

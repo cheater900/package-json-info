@@ -310,6 +310,10 @@ Condensed from git history. Newest month first.
   or lost key purges it.
 - **Verify result** dropped when token changed meanwhile, so purged token
   never shows stale quota.
+- **Token save and purge** never overlap: Save and Purge stay disabled
+  while one runs, and a second submit is ignored. Double submit could pair
+  one run's key with other's ciphertext, losing token on reload; purge
+  mid-save could leave saved token behind.
 - **Config integers** above 2^31-1 rejected, so huge timeout cannot
   overflow timer and abort every fetch.
 - **Repo lookups** read GitHub headers after registry answer, so token

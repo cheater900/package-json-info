@@ -131,6 +131,22 @@ describe("SettingsMenu token", () => {
         expect(wrapper.text()).toContain("Token saved.");
     });
 
+    it("ignores second save + purge while save runs", async () => {
+        const generateKey = vi.spyOn(crypto.subtle, "generateKey");
+        const wrapper = mountMenu();
+        githubToken.value = "old_token";
+        await wrapper.find('input[type="password"]').setValue(TOKEN);
+
+        await wrapper.find("form").trigger("submit");
+        await wrapper.find("form").trigger("submit");
+        await buttonWithText(wrapper, "Purge").trigger("click");
+        await vi.waitFor(() => expect(wrapper.text()).toContain("Token saved."));
+
+        expect(generateKey).toHaveBeenCalledTimes(1);
+        expect(githubToken.value).toBe(TOKEN);
+        expect(buttonWithText(wrapper, "Purge").element.disabled).toBe(false);
+    });
+
     it("purges old token when save fails midway", async () => {
         const wrapper = mountMenu();
         await saveToken(wrapper, TOKEN);

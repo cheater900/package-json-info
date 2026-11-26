@@ -134,14 +134,20 @@
                             spellcheck="false"
                             :placeholder="t('settings.token.label')"
                         />
-                        <button type="submit">{{ t("settings.token.save") }}</button>
+                        <button type="submit" :disabled="isTokenBusy">
+                            {{ t("settings.token.save") }}
+                        </button>
                     </form>
                     <div class="settings-menu__row">
                         <button type="button" :disabled="!githubToken" @click="verifyToken">
                             <icon-check class="btn-icon" />
                             {{ t("settings.token.verify") }}
                         </button>
-                        <button type="button" :disabled="!githubToken" @click="purgeToken">
+                        <button
+                            type="button"
+                            :disabled="!githubToken || isTokenBusy"
+                            @click="purgeToken"
+                        >
                             <icon-trash class="btn-icon" />
                             {{ t("settings.token.purge") }}
                         </button>
