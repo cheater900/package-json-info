@@ -245,6 +245,9 @@ Condensed from git history. Newest month first.
   `TypeError`.
 - **File tree paths** deeper than `MAX_FILE_TREE_DEPTH` get translated
   error, so crafted tarball cannot overflow call stack.
+- **GitHub file viewer** caps raw file read at 2 MB while it streams, so
+  file with missing or wrong size in tree listing cannot exhaust tab
+  memory.
 
 #### Input and loading
 

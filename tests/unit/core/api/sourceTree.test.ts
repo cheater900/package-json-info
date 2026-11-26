@@ -235,6 +235,26 @@ describe("fetchSourceTree - github provider", () => {
         expect(await readFile("ok.txt")).toBe("content");
     });
 
+    it("readFile rejects raw answer over size cap despite small listed size", async () => {
+        stubGithubFetch(
+            { tree: [{ path: "lying.txt", type: "blob", size: 1 }] },
+            new Response("x".repeat(MAX_VIEWED_FILE_BYTES + 1)),
+        );
+        const { readFile } = await fetchSourceTree(GITHUB_TREE_REF);
+
+        await expect(readFile("lying.txt")).rejects.toThrow(
+            "This file is larger than 2 MB, too large to show.",
+        );
+    });
+
+    it("readFile shows raw answer at size cap", async () => {
+        const content = "x".repeat(MAX_VIEWED_FILE_BYTES);
+        stubGithubFetch({ tree: [{ path: "max.txt", type: "blob" }] }, new Response(content));
+        const { readFile } = await fetchSourceTree(GITHUB_TREE_REF);
+
+        expect(await readFile("max.txt")).toBe(content);
+    });
+
     it("omits submodule entries", async () => {
         stubFetchWith(() =>
             jsonResponse({

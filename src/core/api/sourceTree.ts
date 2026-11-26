@@ -7,6 +7,7 @@ import {
     GITHUB_ENTRY_SUBMODULE,
     githubRawFileUrl,
 } from "./github";
+import { readBytesUpTo } from "../utils/bytes";
 import { discardBody, fetchWithTimeout } from "./http";
 import type { RequestSubject } from "./http";
 import { BYTES_PER_MB, MAX_FILE_TREE_ENTRIES, MAX_VIEWED_FILE_BYTES } from "../constants";
@@ -24,12 +25,30 @@ export type SourceTree = {
 /** npm tarballs wrap every entry under a single top-level "package/" directory. */
 const NPM_TARBALL_ROOT = /^package\//;
 
+function fileTooLargeError(): Error {
+    return new Error(t("errors.fileTooLarge", { megabytes: MAX_VIEWED_FILE_BYTES / BYTES_PER_MB }));
+}
+
 function assertViewableSize(bytes: number): void {
     if (bytes > MAX_VIEWED_FILE_BYTES) {
-        throw new Error(
-            t("errors.fileTooLarge", { megabytes: MAX_VIEWED_FILE_BYTES / BYTES_PER_MB }),
-        );
+        throw fileTooLargeError();
     }
+}
+
+/**
+ * Text of a raw file response, capped at MAX_VIEWED_FILE_BYTES while it
+ * streams: the tree's listed size may be missing or differ from what the
+ * raw host sends.
+ */
+async function readViewableText(response: Response): Promise<string> {
+    if (!response.body) {
+        return response.text();
+    }
+    const bytes = await readBytesUpTo(response.body, MAX_VIEWED_FILE_BYTES);
+    if (!bytes) {
+        throw fileTooLargeError();
+    }
+    return new TextDecoder().decode(bytes);
 }
 
 /** `subject` tags the tree download and each lazy file fetch. */
@@ -111,7 +130,7 @@ async function fetchGithubSourceTree(
                 discardBody(fileResponse);
                 throw new Error(t("errors.fileContentFetch", { status: fileResponse.status }));
             }
-            return fileResponse.text();
+            return readViewableText(fileResponse);
         },
     };
 }
