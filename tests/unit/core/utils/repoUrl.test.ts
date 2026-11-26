@@ -71,6 +71,29 @@ describe("parseRepoSlug", () => {
     });
 
     it.each([
+        ["git+https://gitlab.com/group/sub/project.git", "group/sub", "project"],
+        ["git@gitlab.com:group/sub/deeper/project.git", "group/sub/deeper", "project"],
+        ["https://gitlab.com/group/sub/project/", "group/sub", "project"],
+        ["https://gitlab.com/group/sub/project/-/tree/main/pkg", "group/sub", "project"],
+        ["https://gitlab.com/group/project/-/blob/main/package.json", "group", "project"],
+        ["https://gitlab.com/group/project.git#main", "group", "project"],
+        ["https://gitlab.com/group/sub/project/blob/main/package.json", "group/sub", "project"],
+        ["https://gitlab.com/group/tree/project", "group/tree", "project"],
+    ])("parses GitLab subgroup path %s", (raw, owner, repo) => {
+        expect(parseRepoSlug(raw)).toEqual({ host: "gitlab.com", owner, repo });
+    });
+
+    it("keeps GitHub owner + repo as first two segments", () => {
+        expect(parseRepoSlug("https://github.com/owner/repo/tree/main/pkg")).toEqual({
+            host: "github.com",
+            owner: "owner",
+            repo: "repo",
+        });
+    });
+
+    it.each([
+        "https://gitlab.com/group/../project",
+        "https://gitlab.com/group/sub/..",
         "https://github.com/../..",
         "https://github.com/owner/..",
         "github:owner/repo&per_page=100",

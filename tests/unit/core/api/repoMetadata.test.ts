@@ -45,6 +45,18 @@ describe("fetchRepoStars", () => {
     });
 });
 
+describe("fetchRepoStars GitLab subgroup", () => {
+    it("requests project by whole encoded path", async () => {
+        const fetchMock = stubFetchWith(() => jsonResponse({ star_count: 3 }));
+
+        await fetchRepoStars({ host: "gitlab.com", owner: "group/sub", repo: "project" }, {});
+
+        expect(fetchMock.mock.calls[0][0]).toBe(
+            "https://gitlab.com/api/v4/projects/group%2Fsub%2Fproject",
+        );
+    });
+});
+
 describe("fetchRepoIssueCounts", () => {
     it("returns null counts for wrong-typed total_count", async () => {
         stubFetchWith(() => jsonResponse({ total_count: "12" }));

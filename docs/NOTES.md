@@ -30,9 +30,6 @@ Gaps and decisions audits left open. Not planned yet; item moves to
 - **Workspace pattern `packages/**` also lists `packages` itself** when
   `packages/package.json` exists: trailing `**` matches zero folders. npm
   and pnpm likely do same; not checked against their source.
-- **GitLab subgroup repos** (`group/sub/project`) parse as `group/sub`,
-  so stars and source link point at wrong project. Fix needs slugs with
-  more than two segments.
 - **Clipboard loads** skip 10 MB source cap. Pasted text already sits in
   memory; cap would save only JSON parse and history copy.
 

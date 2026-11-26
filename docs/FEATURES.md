@@ -12,7 +12,8 @@ App accepts `package.json` from these sources:
 - **File upload** - pick local `package.json` file.
 - **File URL** - fetch `package.json` from remote URL.
 - **Repo URL** - paste GitHub/GitLab/Codeberg repo URL, not only raw file
-  URL. App finds `package.json` on `main` or `master` branch.
+  URL. App finds `package.json` on `main` or `master` branch. GitLab
+  subgroup paths (`group/sub/project`) work too.
 - **GitHub file and folder URL** - `/blob/<ref>/<path>` URL loads that file
   at that ref. `/tree/<ref>/<path>` URL loads `package.json` in that folder.
   Workspaces list only for root `package.json` of ref without `/`.

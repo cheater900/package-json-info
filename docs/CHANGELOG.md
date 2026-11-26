@@ -233,6 +233,9 @@ Condensed from git history. Newest month first.
 - **OSV paging** capped, stops on any repeated page token.
 - **Repo slug** parsed from URL path only, so query or hash cannot swap
   repo.
+- **GitLab subgroup repos** (`group/sub/project`) parse whole project
+  path, so stars, source link and repo URL input reach right project.
+  Reserved GitLab segments (`-`, `blob`, `tree`, ...) end project path.
 - **GitHub blob and tree URLs** with encoded `/` (`%2F`) in a path
   segment rejected, so `%2F..` cannot load another repo's files under
   shown repo name.

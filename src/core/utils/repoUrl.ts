@@ -1,20 +1,62 @@
-import { GITHUB_HOST, SUPPORTED_REPO_HOSTS } from "../constants";
+import { GITHUB_HOST, GITLAB_HOST, SUPPORTED_REPO_HOSTS } from "../constants";
 
-/** A parsed `{ host, owner, repo }` reference to a source code repository. */
+/**
+ * A parsed `{ host, owner, repo }` reference to a source code repository.
+ * A GitLab owner may hold subgroups (`group/sub`).
+ */
 export type RepoSlug = {
     host: string;
     owner: string;
     repo: string;
 };
 
+/** One owner or repo name: only the characters the hosts allow in names. */
+const NAME_PATTERN = "[\\w.-]+";
+
+/**
+ * Path segments GitLab reserves, so no project bears them: one after a
+ * candidate repo ends the project path. `-` starts current routes
+ * (`/-/blob/...`); the rest are legacy routes (`/blob/...`) and the like.
+ */
+const GITLAB_RESERVED_SEGMENTS = [
+    "-",
+    "badges",
+    "blame",
+    "blob",
+    "builds",
+    "commits",
+    "create",
+    "create_dir",
+    "edit",
+    "files",
+    "find_file",
+    "new",
+    "preview",
+    "raw",
+    "refs",
+    "tree",
+    "update",
+    "wikis",
+];
+
+/**
+ * GitLab nests projects in subgroups (`group/sub/project`), so its owner
+ * may span several segments. The shortest owner whose repo ends the path,
+ * or precedes a reserved segment, wins.
+ */
+const GITLAB_SLUG_PATTERN = `(${NAME_PATTERN}(?:/${NAME_PATTERN})*?)/(${NAME_PATTERN}?)(?:\\.git)?(?=/(?:${GITLAB_RESERVED_SEGMENTS.join("|")})(?:/|$)|/?(?:[?#\\s]|$))`;
+
+/** GitHub and Codeberg: owner and repo are the first two segments; anything may follow. */
+const FLAT_SLUG_PATTERN = `(${NAME_PATTERN})/(${NAME_PATTERN}?)(?:\\.git)?(?=[/?#\\s]|$)`;
+
 const HOST_SLUG_PATTERNS = SUPPORTED_REPO_HOSTS.map((host) => ({
     host,
     // Host must start the string or follow "/", "@" or "." so "notgithub.com" never matches.
-    // Owner and repo are limited to the characters the hosts allow in names, so
-    // registry data can't inject query params or "../" into API URLs built from them.
+    // The name limits keep registry data from injecting query params or "../"
+    // into API URLs built from owner and repo.
     // A ".git" suffix is dropped even when a "#ref" or path follows it.
     pattern: new RegExp(
-        `(?:^|[/@.])${host.replace(/\./g, "\\.")}/([\\w.-]+)/([\\w.-]+?)(?:\\.git)?(?=[/?#\\s]|$)`,
+        `(?:^|[/@.])${host.replace(/\./g, "\\.")}/${host === GITLAB_HOST ? GITLAB_SLUG_PATTERN : FLAT_SLUG_PATTERN}`,
         "i",
     ),
 }));
@@ -47,7 +89,8 @@ export function parseRepoSlug(raw: string): RepoSlug | null {
     }
     for (const { host, pattern } of HOST_SLUG_PATTERNS) {
         const match = normalised.match(pattern);
-        if (match && !DOT_SEGMENT.test(match[1]) && !DOT_SEGMENT.test(match[2])) {
+        const segments = match ? [...match[1].split("/"), match[2]] : [];
+        if (match && !segments.some((segment) => DOT_SEGMENT.test(segment))) {
             return { host, owner: match[1], repo: match[2] };
         }
     }
