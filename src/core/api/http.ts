@@ -98,11 +98,12 @@ export function observeRequests(observer: RequestObserver): () => void {
 /**
  * Resends a request. The closure keeps no token: it holds `init` without
  * Authorization and adds the token current at replay time, so a purged
- * token is never sent again.
+ * token is never sent again. Nor the caller's signal: aborted by then, it
+ * would fail the replay at once.
  */
 function replayOf(
     url: string,
-    init: RequestInit,
+    { signal: _callerSignal, ...init }: RequestInit,
     subject: RequestSubject | null,
 ): () => Promise<Response> {
     const headers = new Headers(init.headers);
@@ -166,7 +167,7 @@ function measuredResponse(response: Response, handles: readonly RequestHandle[])
 
 /**
  * `fetch` aborted after `fetchTimeoutMs` setting, so a stalled server can't
- * hang the app. Goes through the proxy unless it carries an Authorization
+ * hang the app, or once `init.signal` aborts. Goes through the proxy unless it carries an Authorization
  * header: a token must only ever reach its own API host. Throws when such
  * a request targets any origin but the GitHub API. Observers see `url`,
  * not the proxied one, tagged with `subject`.
@@ -187,11 +188,12 @@ export async function fetchWithTimeout(
         replay: replayOf(url, init, subject),
     };
     const handles = [...requestObservers].map((observe) => observe(request));
+    const timeoutSignal = AbortSignal.timeout(coreRuntime().settings().fetchTimeoutMs);
     const result = await settle(() =>
         fetch(isAuthorized ? url : proxiedUrl(url), {
             ...init,
             referrerPolicy: REFERRER_POLICY,
-            signal: AbortSignal.timeout(coreRuntime().settings().fetchTimeoutMs),
+            signal: init.signal ? AbortSignal.any([init.signal, timeoutSignal]) : timeoutSignal,
         }),
     );
     if (!result.ok) {

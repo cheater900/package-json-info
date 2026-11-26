@@ -27,9 +27,6 @@ Gaps and decisions audits left open. Not planned yet; item moves to
 
 - **Two open tabs overwrite each other's settings.** Each tab writes whole
   settings object. See tab sync in [IDEA.md](IDEA.md).
-- **Tarball download keeps running after source-tree modal closes.** Fetch
-  timeout and unpacked size cap bound it. Cancelling needs
-  `AbortSignal.any`.
 - **Only registry document gets schema-checked at runtime.** Wrong type
   from downloads, stars, issue-count, bundle-size or OSV services shows as
   odd cell text. Malformed GitHub tree answer shows raw engine error in

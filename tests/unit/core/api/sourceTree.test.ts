@@ -83,6 +83,17 @@ describe("fetchSourceTree - npm provider", () => {
         await expectBodyCancelled(cancelSource);
     });
 
+    it("aborts tarball download once signal aborts", async () => {
+        const fetchMock = stubFetchWith(() => statusResponse(HTTP_STATUS.notFound));
+        const caller = new AbortController();
+        await fetchSourceTree(NPM_TREE_REF, null, caller.signal).catch(() => undefined);
+
+        caller.abort();
+
+        const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+        expect(init.signal!.aborted).toBe(true);
+    });
+
     it("throws corrupt-tarball error for 2xx response without body", async () => {
         stubFetchWith(() => new Response(null, { status: 204 }));
 

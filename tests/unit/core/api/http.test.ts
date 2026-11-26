@@ -164,6 +164,22 @@ describe("fetchWithTimeout", () => {
         );
     });
 
+    it("aborts request once caller signal aborts", async () => {
+        const fetchMock = vi.fn(
+            (_url: string, init: RequestInit) =>
+                new Promise((_resolve, reject) => {
+                    init.signal!.addEventListener("abort", () => reject(init.signal!.reason));
+                }),
+        );
+        vi.stubGlobal("fetch", fetchMock);
+        const caller = new AbortController();
+
+        const request = fetchWithTimeout(REQUEST_URL, { signal: caller.signal });
+        caller.abort();
+
+        await expect(request).rejects.toThrow(expect.objectContaining({ name: "AbortError" }));
+    });
+
     it("sends referrer origin only", async () => {
         const fetchMock = stubFetchWith(() => jsonResponse({}));
 
@@ -399,6 +415,19 @@ describe("observeRequests", () => {
             await requests[0].replay();
 
             expect(replayedHeaders(fetchMock).has("Authorization")).toBe(false);
+        });
+
+        it("drops caller signal, so replay after abort still sends", async () => {
+            const fetchMock = stubFetchWith(() => jsonResponse({}));
+            const caller = new AbortController();
+            await fetchWithTimeout(REQUEST_URL, { signal: caller.signal });
+            caller.abort();
+            fetchMock.mockClear();
+
+            await requests[0].replay();
+
+            const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+            expect(init.signal!.aborted).toBe(false);
         });
 
         it("reports replayed request with same subject", async () => {

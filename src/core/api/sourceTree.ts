@@ -51,21 +51,26 @@ async function readViewableText(response: Response): Promise<string> {
     return new TextDecoder().decode(bytes);
 }
 
-/** `subject` tags the tree download and each lazy file fetch. */
+/**
+ * `subject` tags the tree download and each lazy file fetch. `signal` stops
+ * the npm tarball download, the one big transfer, once nobody waits for it.
+ */
 export async function fetchSourceTree(
     ref: SourceTreeRef,
     subject: RequestSubject | null = null,
+    signal: AbortSignal | null = null,
 ): Promise<SourceTree> {
     return ref.provider === "npm"
-        ? fetchNpmSourceTree(ref.tarballUrl, subject)
+        ? fetchNpmSourceTree(ref.tarballUrl, subject, signal)
         : fetchGithubSourceTree(ref.owner, ref.repo, ref.tag, subject);
 }
 
 async function fetchNpmSourceTree(
     tarballUrl: string,
     subject: RequestSubject | null,
+    signal: AbortSignal | null,
 ): Promise<SourceTree> {
-    const response = await fetchWithTimeout(tarballUrl, {}, subject);
+    const response = await fetchWithTimeout(tarballUrl, { signal }, subject);
     if (!response.ok) {
         discardBody(response);
         throw new Error(t("errors.tarballDownload", { status: response.status }));

@@ -232,6 +232,7 @@ describe("SourceTreeBrowser", () => {
         expect(fetchSourceTree).toHaveBeenCalledWith(
             otherSourceTree,
             subjectOf(["other-pkg"], ["sourceCodeTree"]),
+            expect.any(AbortSignal),
         );
         expect(fetchSourceTree).toHaveBeenCalledTimes(2);
     });
@@ -267,6 +268,33 @@ describe("SourceTreeBrowser", () => {
         await flushPromises();
 
         expect(wrapper.find(".source-tree__content").text()).toBe("fast content");
+    });
+
+    it("aborts tree download on unmount", async () => {
+        vi.mocked(fetchSourceTree).mockReturnValue(new Promise(() => {}));
+        const wrapper = mount(SourceTreeBrowser, {
+            props: { dependencyName: "left-pad", sourceTree: npmSourceTree },
+        });
+        const signal = vi.mocked(fetchSourceTree).mock.calls[0][2]!;
+
+        wrapper.unmount();
+
+        expect(signal.aborted).toBe(true);
+    });
+
+    it("aborts tree download replaced by newer sourceTree", async () => {
+        vi.mocked(fetchSourceTree).mockReturnValue(new Promise(() => {}));
+        const wrapper = mount(SourceTreeBrowser, {
+            props: { dependencyName: "left-pad", sourceTree: npmSourceTree },
+        });
+        const firstSignal = vi.mocked(fetchSourceTree).mock.calls[0][2]!;
+
+        await wrapper.setProps({
+            sourceTree: { provider: "npm", tarballUrl: "https://t.test/b.tgz" },
+        });
+
+        expect(firstSignal.aborted).toBe(true);
+        expect(vi.mocked(fetchSourceTree).mock.calls[1][2]!.aborted).toBe(false);
     });
 
     it("ignores tree download replaced by newer sourceTree", async () => {

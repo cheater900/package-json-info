@@ -37,9 +37,12 @@ export default defineComponent({
             () => props.sourceTree,
             async (sourceTreeRef, _previous, onCleanup) => {
                 // A tree swapped out mid-download must not overwrite the new one.
+                // Swapping or closing also stops its tarball download.
                 let isStale = false;
+                const download = new AbortController();
                 onCleanup(() => {
                     isStale = true;
+                    download.abort();
                 });
                 tree.value = [];
                 truncated.value = false;
@@ -57,7 +60,9 @@ export default defineComponent({
                     dependencies: new Set(props.dependencyName ? [props.dependencyName] : []),
                     columns: new Set(["sourceCodeTree"]),
                 };
-                const result = await settle(() => fetchSourceTree(sourceTreeRef, subject));
+                const result = await settle(() =>
+                    fetchSourceTree(sourceTreeRef, subject, download.signal),
+                );
                 if (isStale) {
                     return;
                 }
