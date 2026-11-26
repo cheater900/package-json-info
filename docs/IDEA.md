@@ -27,8 +27,6 @@ Features worth trying. Not planned; some may never get built. Idea moves to
 
 ## Settings
 
-- **Live settings sync across tabs** through `storage` event, so two open
-  tabs stop overwriting each other.
 - **Default CORS proxy from `.env`** (`VITE_CORS_PROXY_URL`) for public
   deploy shipping own proxy.
 - **Columns in settings menu**: move Columns panel and shrink toggle into

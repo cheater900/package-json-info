@@ -311,6 +311,9 @@ Condensed from git history. Newest month first.
   or lost key purges it.
 - **Verify result** dropped when token changed meanwhile, so purged token
   never shows stale quota.
+- **Two open tabs** no longer undo each other's settings and column
+  preferences: each tab takes over values another tab saved (`storage`
+  event) before its own next whole-object save.
 - **Token save and purge** never overlap: Save and Purge stay disabled
   while one runs, and a second submit is ignored. Double submit could pair
   one run's key with other's ciphertext, losing token on reload; purge

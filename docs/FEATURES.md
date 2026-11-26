@@ -270,6 +270,8 @@ GitHub token is set.
   Token goes only to `api.github.com`, never through proxy. Encryption
   protects token on disk, not from scripts on page. Use fine-grained token
   with no permissions.
+- **Tab sync**: display and network settings, column visibility, column
+  order and label shrink saved in one tab apply in other open tabs.
 
 ## Network logs
 

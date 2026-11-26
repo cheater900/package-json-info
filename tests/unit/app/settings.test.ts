@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterEach } from "vitest";
 import { nextTick } from "vue";
 import { STORAGE_KEY_SETTINGS } from "../../../src/app/constants";
 import {
@@ -7,6 +7,7 @@ import {
     resolveColorScheme,
     settings,
 } from "../../../src/app/settings";
+import { resetSettings } from "../../helpers/settings";
 
 describe("loadSettings", () => {
     it("returns defaults when nothing stored", () => {
@@ -68,6 +69,49 @@ describe("settings", () => {
             ...SETTINGS_DEFAULTS,
             proxyUrl: "https://proxy.example/",
         });
+    });
+});
+
+describe("settings saved in other tab", () => {
+    afterEach(() => {
+        resetSettings();
+        localStorage.clear();
+    });
+
+    it("takes over stored settings on storage event", () => {
+        const otherTab = { ...SETTINGS_DEFAULTS, theme: "light", fetchConcurrency: 2 };
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(otherTab));
+
+        window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY_SETTINGS }));
+
+        expect({ ...settings }).toEqual(otherTab);
+    });
+
+    it("keeps other tab change on next own save", async () => {
+        localStorage.setItem(
+            STORAGE_KEY_SETTINGS,
+            JSON.stringify({ ...SETTINGS_DEFAULTS, theme: "light" }),
+        );
+        window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY_SETTINGS }));
+
+        settings.fetchConcurrency = 3;
+        await nextTick();
+
+        expect(JSON.parse(localStorage.getItem(STORAGE_KEY_SETTINGS)!)).toMatchObject({
+            theme: "light",
+            fetchConcurrency: 3,
+        });
+    });
+
+    it("ignores storage event of other key", () => {
+        localStorage.setItem(
+            STORAGE_KEY_SETTINGS,
+            JSON.stringify({ ...SETTINGS_DEFAULTS, theme: "light" }),
+        );
+
+        window.dispatchEvent(new StorageEvent("storage", { key: "other" }));
+
+        expect(settings.theme).toBe(SETTINGS_DEFAULTS.theme);
     });
 });
 

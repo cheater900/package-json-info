@@ -45,6 +45,17 @@ export const settings = reactive(loadSettings());
 
 watch(settings, (value) => writeStoredJson(STORAGE_KEY_SETTINGS, value), { deep: true });
 
+// Each tab saves the whole settings object, so a tab must take over what
+// another tab saved, or its next save would undo that change. Saving the
+// taken-over value again changes nothing, so it fires no event back.
+// A null key means another tab cleared all storage.
+window.addEventListener("storage", (event) => {
+    if (event.key !== STORAGE_KEY_SETTINGS && event.key !== null) {
+        return;
+    }
+    Object.assign(settings, loadSettings());
+});
+
 /**
  * Decrypted GitHub token, memory only; `githubTokenStorage` keeps it
  * encrypted at rest. Never persisted with `settings`, never logged.

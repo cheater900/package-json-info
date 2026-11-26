@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { nextTick } from "vue";
+import { effectScope, nextTick } from "vue";
 import { useColumnPreferences } from "../../../../src/app/composables/useColumnPreferences";
 import {
     TOGGLEABLE_COLUMNS,
@@ -13,6 +13,44 @@ import {
 
 beforeEach(() => {
     localStorage.clear();
+});
+
+describe("preferences saved in other tab", () => {
+    it.each([
+        ["visibleColumns", STORAGE_KEY_VISIBLE_COLUMNS],
+        ["columnOrder", STORAGE_KEY_COLUMN_ORDER],
+        ["shrinkColumnLabels", STORAGE_KEY_SHRINK_LABELS],
+        ["all on storage clear", null],
+    ])("takes over %s", (_label, key) => {
+        const preferences = useColumnPreferences();
+        const visible = [...DEFAULT_VISIBLE_COLUMNS, "vulnerabilityCount"];
+        const order = TOGGLEABLE_COLUMNS.map((c) => c.key).reverse();
+        localStorage.setItem(STORAGE_KEY_VISIBLE_COLUMNS, JSON.stringify(visible));
+        localStorage.setItem(STORAGE_KEY_COLUMN_ORDER, JSON.stringify(order));
+        localStorage.setItem(STORAGE_KEY_SHRINK_LABELS, "true");
+
+        window.dispatchEvent(new StorageEvent("storage", { key }));
+
+        const isTaken = (storageKey: string) => key === storageKey || key === null;
+        expect(preferences.visibleColumns.value.has("vulnerabilityCount")).toBe(
+            isTaken(STORAGE_KEY_VISIBLE_COLUMNS),
+        );
+        expect(preferences.columnOrder.value[0]).toBe(
+            isTaken(STORAGE_KEY_COLUMN_ORDER) ? order[0] : TOGGLEABLE_COLUMNS[0].key,
+        );
+        expect(preferences.shrinkColumnLabels.value).toBe(isTaken(STORAGE_KEY_SHRINK_LABELS));
+    });
+
+    it("stops listening once scope stops", () => {
+        const scope = effectScope();
+        const preferences = scope.run(() => useColumnPreferences())!;
+        scope.stop();
+        localStorage.setItem(STORAGE_KEY_SHRINK_LABELS, "true");
+
+        window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY_SHRINK_LABELS }));
+
+        expect(preferences.shrinkColumnLabels.value).toBe(false);
+    });
 });
 
 describe("initial state", () => {

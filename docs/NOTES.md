@@ -25,8 +25,6 @@ Gaps and decisions audits left open. Not planned yet; item moves to
 
 ## Reliability
 
-- **Two open tabs overwrite each other's settings.** Each tab writes whole
-  settings object. See tab sync in [IDEA.md](IDEA.md).
 - **Workspace pattern `packages/**` also lists `packages` itself** when
   `packages/package.json` exists: trailing `**` matches zero folders. npm
   and pnpm likely do same; not checked against their source.
