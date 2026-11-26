@@ -227,9 +227,9 @@ Condensed from git history. Newest month first.
 - **Downloads, OSV, Bundlephobia, star and issue-count answers**
   validated with zod too: field of wrong type reads as missing, not odd
   cell text. Shared `lenient` helper moves to `utils/lenient.ts`.
-- **Malformed GitHub tree or `/rate_limit` answer** shows "The server
-  sent an answer in an unexpected format." in source-tree modal and token
-  status, not raw engine error.
+- **Malformed GitHub tree, `/rate_limit` or commits answer** shows "The
+  server sent an answer in an unexpected format." in source-tree modal,
+  token status or failed lookup, not raw engine error or Zod dump.
 - **OSV paging** capped, stops on any repeated page token.
 - **Repo slug** parsed from URL path only, so query or hash cannot swap
   repo.

@@ -14,7 +14,7 @@ import {
 } from "../constants";
 import { lenient } from "../utils/lenient";
 import type { RepoSlug } from "../utils/repoUrl";
-import { githubRepoApiUrl } from "./github";
+import { githubRepoApiUrl, parseGithubAnswer } from "./github";
 import { discardBody, fetchJson, fetchWithTimeout, HttpError } from "./http";
 import type { HttpHeaders, RequestSubject } from "./http";
 
@@ -158,7 +158,7 @@ export async function fetchRepoCommitActivity(
         discardBody(response);
         return failedCommitActivity(response.status);
     }
-    const commits = GithubCommitsSchema.parse(await response.json());
+    const commits = parseGithubAnswer(GithubCommitsSchema, await response.json());
     // Newest first; a commit without committer date still counts.
     const dates = commits.flatMap(({ commit }) => commit.committer?.date ?? []);
     return {

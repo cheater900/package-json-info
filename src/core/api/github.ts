@@ -50,7 +50,7 @@ export type GithubTree = {
  * Parses a GitHub answer with `schema`. A wrong shape throws a translated
  * error instead of a raw TypeError or Zod dump further on.
  */
-function parseGithubAnswer<T>(schema: z.ZodType<T>, answer: unknown): T {
+export function parseGithubAnswer<T>(schema: z.ZodType<T>, answer: unknown): T {
     const parsed = schema.safeParse(answer);
     if (!parsed.success) {
         throw new Error(t("errors.responseMalformed"));

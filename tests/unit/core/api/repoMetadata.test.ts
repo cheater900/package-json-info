@@ -137,10 +137,12 @@ describe("fetchRepoCommitActivity", () => {
         expect(cancelSource).not.toHaveBeenCalled();
     });
 
-    it("throws on malformed body", async () => {
+    it("throws unexpected-format error on malformed body", async () => {
         stubFetchWith(() => jsonResponse({ message: "x" }));
 
-        await expect(fetchRepoCommitActivity(GITHUB_SLUG, {})).rejects.toThrow();
+        await expect(fetchRepoCommitActivity(GITHUB_SLUG, {})).rejects.toThrow(
+            "The server sent an answer in an unexpected format.",
+        );
     });
 
     it("counts commits + takes date of newest dated commit", async () => {
