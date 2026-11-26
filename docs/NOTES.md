@@ -44,8 +44,6 @@ Gaps and decisions audits left open. Not planned yet; item moves to
 - **GitLab subgroup repos** (`group/sub/project`) parse as `group/sub`,
   so stars and source link point at wrong project. Fix needs slugs with
   more than two segments.
-- **CLI stdout error other than broken pipe** (e.g. ENOSPC on
-  `> /dev/full`) crashes with stack trace. Exit code stays 1.
 - **FIFO at default CLI export name blocks write forever.** `O_NONBLOCK`
   on open fixes it.
 - **GitHub source-tree file read** (`readFile` in `sourceTree.ts`) uses

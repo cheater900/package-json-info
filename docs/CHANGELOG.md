@@ -305,6 +305,8 @@ Condensed from git history. Newest month first.
   under working dir.
 - **package.json file read** capped at 10 MB, so file symlinked to
   `/dev/zero` exits 1 instead of hanging.
+- **stdout write error** other than broken pipe (ENOSPC on
+  `> /dev/full`) prints its message and exits 1, no stack trace.
 
 #### Network
 
