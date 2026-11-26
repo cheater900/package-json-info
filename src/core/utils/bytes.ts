@@ -39,6 +39,11 @@ export async function readBytesUpTo(
     }
 }
 
+/** Error text for a package.json or pnpm-workspace.yaml past MAX_SOURCE_TEXT_BYTES. */
+export function sourceTooLargeMessage(): string {
+    return t("errors.sourceTooLarge", { megabytes: MAX_SOURCE_TEXT_BYTES / BYTES_PER_MB });
+}
+
 /**
  * UTF-8 text of a package.json or pnpm-workspace.yaml stream, without a
  * leading BOM. Throws once it passes MAX_SOURCE_TEXT_BYTES: the URL host or a
@@ -47,9 +52,7 @@ export async function readBytesUpTo(
 export async function readSourceStreamText(stream: ReadableStream<Uint8Array>): Promise<string> {
     const bytes = await readBytesUpTo(stream, MAX_SOURCE_TEXT_BYTES);
     if (!bytes) {
-        throw new Error(
-            t("errors.sourceTooLarge", { megabytes: MAX_SOURCE_TEXT_BYTES / BYTES_PER_MB }),
-        );
+        throw new Error(sourceTooLargeMessage());
     }
     return new TextDecoder().decode(bytes);
 }

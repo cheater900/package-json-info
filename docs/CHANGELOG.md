@@ -273,7 +273,8 @@ Condensed from git history. Newest month first.
   10 MB, too large to load." Oversized pnpm-workspace.yaml shows existing
   workspace check notice.
 - **File upload** over 10 MB shows same too-large error before read,
-  so huge file no longer fills tab memory.
+  so huge file no longer fills tab memory. **Clipboard text** over 10 MB
+  in UTF-8 gets same error before JSON parse and history copy.
 
 #### Export
 

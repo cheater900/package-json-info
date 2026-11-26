@@ -8,10 +8,11 @@ import {
     fetchWorkspaceSource,
 } from "../../core/api/packageJsonSource";
 import type { LoadedSource } from "../../core/api/packageJsonSource";
-import { BYTES_PER_MB, MAX_SOURCE_TEXT_BYTES } from "../../core/constants";
+import { MAX_SOURCE_TEXT_BYTES } from "../../core/constants";
 import { t } from "../../core/i18n";
 import { hrefWithInputUrlParam, readInputUrlParam } from "../utils/urlInputSync";
 import { isHttpUrl } from "../../core/utils/url";
+import { sourceTooLargeMessage } from "../../core/utils/bytes";
 import { settle } from "../../core/utils/settle";
 import type { PackageInput } from "../../core/types";
 import type { EntrySource } from "../utils/packageJsonHistory";
@@ -88,6 +89,11 @@ export function usePackageJsonSources(
             loadError.value = emptyMessage;
             return false;
         }
+        // Pasted text skips the read caps; refused here before JSON parse and history copy.
+        if (new Blob([result.value.text]).size > MAX_SOURCE_TEXT_BYTES) {
+            loadError.value = sourceTooLargeMessage();
+            return false;
+        }
         return loadPackageJsonText(result.value.text, result.value.workspace ?? null, source);
     }
 
@@ -108,9 +114,7 @@ export function usePackageJsonSources(
         input.value = "";
         // Checked before loadFromSource, like a bad URL: reading a huge file would fill tab memory.
         if (file.size > MAX_SOURCE_TEXT_BYTES) {
-            loadError.value = t("errors.sourceTooLarge", {
-                megabytes: MAX_SOURCE_TEXT_BYTES / BYTES_PER_MB,
-            });
+            loadError.value = sourceTooLargeMessage();
             return false;
         }
         return loadFromSource(() => asSource(file.text()), {

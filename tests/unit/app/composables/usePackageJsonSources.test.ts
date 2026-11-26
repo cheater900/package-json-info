@@ -444,6 +444,28 @@ describe("loadFromClipboard", () => {
         expect(loadError.value).toBe("The clipboard is empty.");
         expect(loadPackageJsonText).not.toHaveBeenCalled();
     });
+
+    it("rejects text over MAX_SOURCE_TEXT_BYTES in UTF-8", async () => {
+        // "é" is 2 UTF-8 bytes, so half as many characters pass the byte cap.
+        const text = "é".repeat(MAX_SOURCE_TEXT_BYTES / 2 + 1);
+        vi.stubGlobal("navigator", { clipboard: { readText: async () => text } });
+        const { loadFromClipboard, loadError, loadPackageJsonText } = setup();
+
+        expect(await loadFromClipboard()).toBe(false);
+
+        expect(loadError.value).toBe("This package.json is larger than 10 MB, too large to load.");
+        expect(loadPackageJsonText).not.toHaveBeenCalled();
+    });
+
+    it("loads text of MAX_SOURCE_TEXT_BYTES", async () => {
+        const text = PACKAGE_JSON.padEnd(MAX_SOURCE_TEXT_BYTES);
+        vi.stubGlobal("navigator", { clipboard: { readText: async () => text } });
+        const { loadFromClipboard, loadPackageJsonText } = setup();
+
+        await loadFromClipboard();
+
+        expect(loadPackageJsonText).toHaveBeenCalledWith(text, null, null);
+    });
 });
 
 describe("loadFromFile", () => {

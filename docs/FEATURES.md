@@ -28,7 +28,7 @@ App accepts `package.json` from these sources:
   up to 200 characters each. Repo past cap, or cut short by GitHub, shows
   notice.
 - package.json and pnpm-workspace.yaml load up to 10 MB, from URL, repo,
-  workspace, upload or CLI file. Larger file shows error.
+  workspace, upload, clipboard or CLI file. Larger file shows error.
 
 ## Output: the dependency summary table
 
