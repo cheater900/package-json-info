@@ -97,7 +97,7 @@ export function stubFetchPending() {
 }
 
 /** Fetch mock answering the first `handlers` key contained in the URL; 404 otherwise. */
-export function mockFetchByUrl(handlers: Record<string, unknown>) {
+function mockFetchByUrl(handlers: Record<string, unknown>) {
     return vi.fn(async (url: string) => {
         for (const [pattern, body] of Object.entries(handlers)) {
             if (url.includes(pattern)) {

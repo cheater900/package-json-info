@@ -16,6 +16,7 @@ import {
     monorepoRootJson,
     rootWorkspaceContext,
 } from "../../../fixtures/workspaces";
+import { PACKAGE_JSON_URL } from "../../../helpers/requests";
 
 const PACKAGE_JSON = '{"name":"x"}';
 const MONOREPO_URL = "https://github.com/o/r";
@@ -119,7 +120,7 @@ describe("loadFromUrlInput", () => {
 
     it.each([
         ["repo without package.json", "https://github.com/o/r", statusResponse(404)],
-        ["empty response body", "https://example.com/package.json", textResponse("")],
+        ["empty response body", PACKAGE_JSON_URL, textResponse("")],
     ])("shows not-found error for %s", async (_case, url, response) => {
         stubFetchWith(() => response);
         const { urlInput, loadFromUrlInput, loadError, loadPackageJsonText } = setup();
@@ -144,7 +145,7 @@ describe("loadFromUrlInput", () => {
         );
         const { urlInput, loadFromUrlInput, loadError, isLoadingInput } = setup();
         loadError.value = "old error";
-        urlInput.value = "https://example.com/package.json";
+        urlInput.value = PACKAGE_JSON_URL;
 
         const load = loadFromUrlInput();
 
@@ -158,7 +159,7 @@ describe("loadFromUrlInput", () => {
     it("surfaces request failure message", async () => {
         stubFetchWith(() => statusResponse(HTTP_STATUS.serverError));
         const { urlInput, loadFromUrlInput, loadError, isLoadingInput } = setup();
-        urlInput.value = "https://example.com/package.json";
+        urlInput.value = PACKAGE_JSON_URL;
 
         await loadFromUrlInput();
 
@@ -341,13 +342,13 @@ describe("load result", () => {
         stubFetchWith(() => textResponse(PACKAGE_JSON));
         const { loadUrl, urlInput, loadPackageJsonText } = setup();
 
-        const loaded = await loadUrl("https://example.com/package.json");
+        const loaded = await loadUrl(PACKAGE_JSON_URL);
 
         expect(loaded).toBe(true);
         expect(urlInput.value).toBe("");
         expect(loadPackageJsonText).toHaveBeenCalledWith(PACKAGE_JSON, null, {
             kind: "url",
-            url: "https://example.com/package.json",
+            url: PACKAGE_JSON_URL,
         });
     });
 
@@ -356,7 +357,7 @@ describe("load result", () => {
         const { loadUrl, loadPackageJsonText } = setup();
         loadPackageJsonText.mockReturnValue(false);
 
-        expect(await loadUrl("https://example.com/package.json")).toBe(false);
+        expect(await loadUrl(PACKAGE_JSON_URL)).toBe(false);
     });
 
     it("resolves false for invalid URL, failed fetch, missing file", async () => {
@@ -364,7 +365,7 @@ describe("load result", () => {
         const { loadUrl, loadDependency, loadWorkspace, loadFromFile } = setup();
 
         expect(await loadUrl("example.com/package.json")).toBe(false);
-        expect(await loadUrl("https://example.com/package.json")).toBe(false);
+        expect(await loadUrl(PACKAGE_JSON_URL)).toBe(false);
         expect(await loadDependency({ name: "ghost-pkg", version: "1.0.0" })).toBe(false);
         expect(await loadWorkspace(rootWorkspaceContext, "packages/gone")).toBe(false);
         expect(await loadFromFile(changeEvent({ files: [], value: "" }))).toBe(false);

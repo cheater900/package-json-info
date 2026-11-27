@@ -11,6 +11,7 @@ import {
     stubFetchWith,
     textResponse,
 } from "../../../helpers/fetchMock";
+import { PACKAGE_JSON_URL } from "../../../helpers/requests";
 
 const WORKSPACE_CONTEXT = {
     repo: { owner: "o", repo: "r", branch: "main" },
@@ -24,19 +25,16 @@ describe("fetchUrlSource", () => {
     it("fetches non-repo URL as-is", async () => {
         const fetchMock = stubFetchWith(() => textResponse('{"name":"x"}'));
 
-        const source = await fetchUrlSource("https://example.com/package.json");
+        const source = await fetchUrlSource(PACKAGE_JSON_URL);
 
         expect(source).toEqual({ text: '{"name":"x"}' });
-        expect(fetchMock).toHaveBeenCalledWith(
-            "https://example.com/package.json",
-            expect.anything(),
-        );
+        expect(fetchMock).toHaveBeenCalledWith(PACKAGE_JSON_URL, expect.anything());
     });
 
     it("throws HttpError for 404 of raw URL", async () => {
         stubFetchWith(() => jsonResponse(null, false));
 
-        await expect(fetchUrlSource("https://example.com/package.json")).rejects.toThrow(HttpError);
+        await expect(fetchUrlSource(PACKAGE_JSON_URL)).rejects.toThrow(HttpError);
     });
 
     it("resolves non-GitHub repo URL without workspace lookup", async () => {

@@ -11,6 +11,7 @@ import { coreRuntime } from "../../../src/core/runtime";
 import { leftPadRegistryRoute } from "../../fixtures/dependencies";
 import { createTempDir, runCli } from "../../helpers/cli";
 import { countFetchCalls, stubFetchByUrl } from "../../helpers/fetchMock";
+import { PACKAGE_JSON_URL } from "../../helpers/requests";
 
 let tempDir: string;
 
@@ -116,7 +117,7 @@ describe("source dispatch", () => {
             "example.com/package.json": { name: "remote-app" },
         });
 
-        const result = await runCli(["https://example.com/package.json"]);
+        const result = await runCli([PACKAGE_JSON_URL]);
 
         expect(result.stdout).toMatch(/^# remote-app\n/);
         expect(countFetchCalls(fetchMock, "example.com/package.json")).toBe(1);
@@ -155,7 +156,7 @@ describe("load failures", () => {
     it("exits 1 for URL 404", async () => {
         stubFetchByUrl({});
 
-        const result = await runCli(["https://example.com/package.json"]);
+        const result = await runCli([PACKAGE_JSON_URL]);
 
         expect(result.code).toBe(EXIT_LOAD_FAILURE);
         expect(result.stderr).not.toBe("");

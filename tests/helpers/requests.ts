@@ -4,6 +4,9 @@ import type { ObservedRequest, RequestSubject } from "../../src/core/api/http";
 /** Plain request target of fetch and observer tests. */
 export const REQUEST_URL = "https://a.test/x";
 
+/** Plain package.json URL, on no repo host, of source loading tests. */
+export const PACKAGE_JSON_URL = "https://example.com/package.json";
+
 /** Records every request sent through fetchWithTimeout until `stop` runs. */
 export function recordRequests() {
     const requests: ObservedRequest[] = [];

@@ -22,11 +22,71 @@ beforeEach(() => {
     localStorage.clear();
 });
 
-describe("loadVisibleColumns", () => {
-    it("returns DEFAULT_VISIBLE_COLUMNS for empty storage", () => {
-        expect(loadVisibleColumns()).toEqual(new Set(DEFAULT_VISIBLE_COLUMNS));
+const LOADERS = [
+    {
+        name: "loadVisibleColumns",
+        load: loadVisibleColumns,
+        key: STORAGE_KEY_VISIBLE_COLUMNS,
+        fallback: new Set(DEFAULT_VISIBLE_COLUMNS),
+        wrongTypeValue: { not: "an array" },
+    },
+    {
+        name: "loadColumnOrder",
+        load: loadColumnOrder,
+        key: STORAGE_KEY_COLUMN_ORDER,
+        fallback: [...DEFAULT_COLUMN_ORDER],
+        wrongTypeValue: { not: "an array" },
+    },
+    {
+        name: "loadShrinkColumnLabels",
+        load: loadShrinkColumnLabels,
+        key: STORAGE_KEY_SHRINK_LABELS,
+        fallback: false,
+        wrongTypeValue: "true",
+    },
+];
+
+const SAVERS = [
+    { name: "saveVisibleColumns", save: () => saveVisibleColumns(new Set(["license"])) },
+    { name: "saveColumnOrder", save: () => saveColumnOrder([TOGGLEABLE_COLUMNS[0].key]) },
+    { name: "saveShrinkColumnLabels", save: () => saveShrinkColumnLabels(true) },
+];
+
+describe.each(LOADERS)("$name fallback", ({ load, key, fallback, wrongTypeValue }) => {
+    it("returns default for empty storage", () => {
+        expect(load()).toEqual(fallback);
     });
 
+    it("returns default for invalid stored JSON", () => {
+        localStorage.setItem(key, "{not valid json");
+
+        expect(load()).toEqual(fallback);
+    });
+
+    it("returns default for stored value of wrong type", () => {
+        localStorage.setItem(key, JSON.stringify(wrongTypeValue));
+
+        expect(load()).toEqual(fallback);
+    });
+
+    it("returns default on localStorage.getItem throw", () => {
+        vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+            throw new Error("storage disabled");
+        });
+
+        expect(load()).toEqual(fallback);
+    });
+});
+
+it.each(SAVERS)("$name survives localStorage.setItem throw", ({ save }) => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+        throw new Error("quota exceeded");
+    });
+
+    expect(save).not.toThrow();
+});
+
+describe("loadVisibleColumns", () => {
     it("returns saved set", () => {
         localStorage.setItem(
             STORAGE_KEY_VISIBLE_COLUMNS,
@@ -34,18 +94,6 @@ describe("loadVisibleColumns", () => {
         );
 
         expect(loadVisibleColumns()).toEqual(new Set(["license", "sourceCode"]));
-    });
-
-    it("falls back to defaults for non-array stored value", () => {
-        localStorage.setItem(STORAGE_KEY_VISIBLE_COLUMNS, JSON.stringify({ not: "an array" }));
-
-        expect(loadVisibleColumns()).toEqual(new Set(DEFAULT_VISIBLE_COLUMNS));
-    });
-
-    it("falls back to defaults for invalid stored JSON", () => {
-        localStorage.setItem(STORAGE_KEY_VISIBLE_COLUMNS, "{not valid json");
-
-        expect(loadVisibleColumns()).toEqual(new Set(DEFAULT_VISIBLE_COLUMNS));
     });
 
     it("drops keys of removed toggleable columns", () => {
@@ -69,14 +117,6 @@ describe("loadVisibleColumns", () => {
 
         expect(loadVisibleColumns()).toEqual(new Set(oneKey));
     });
-
-    it("falls back to defaults on localStorage.getItem throw", () => {
-        vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-            throw new Error("storage disabled");
-        });
-
-        expect(loadVisibleColumns()).toEqual(new Set(DEFAULT_VISIBLE_COLUMNS));
-    });
 });
 
 describe("saveVisibleColumns", () => {
@@ -95,38 +135,14 @@ describe("saveVisibleColumns", () => {
 
         expect(loadVisibleColumns()).toEqual(new Set(twoKeys));
     });
-
-    it("survives localStorage.setItem throw", () => {
-        vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-            throw new Error("quota exceeded");
-        });
-
-        expect(() => saveVisibleColumns(new Set(["license"]))).not.toThrow();
-    });
 });
 
 describe("loadColumnOrder", () => {
-    it("returns DEFAULT_COLUMN_ORDER for empty storage", () => {
-        expect(loadColumnOrder()).toEqual([...DEFAULT_COLUMN_ORDER]);
-    });
-
     it("returns saved full permutation unchanged", () => {
         const order = TOGGLEABLE_COLUMNS.map((c) => c.key).reverse();
         localStorage.setItem(STORAGE_KEY_COLUMN_ORDER, JSON.stringify(order));
 
         expect(loadColumnOrder()).toEqual(order);
-    });
-
-    it("falls back to default order for non-array stored value", () => {
-        localStorage.setItem(STORAGE_KEY_COLUMN_ORDER, JSON.stringify({ not: "an array" }));
-
-        expect(loadColumnOrder()).toEqual([...DEFAULT_COLUMN_ORDER]);
-    });
-
-    it("falls back to default order for invalid stored JSON", () => {
-        localStorage.setItem(STORAGE_KEY_COLUMN_ORDER, "{not valid json");
-
-        expect(loadColumnOrder()).toEqual([...DEFAULT_COLUMN_ORDER]);
     });
 
     it("drops keys of removed toggleable columns", () => {
@@ -142,14 +158,6 @@ describe("loadColumnOrder", () => {
         localStorage.setItem(STORAGE_KEY_COLUMN_ORDER, JSON.stringify(order));
 
         expect(loadColumnOrder()).toEqual([...order, TOGGLEABLE_COLUMNS[0].key]);
-    });
-
-    it("falls back to default order on localStorage.getItem throw", () => {
-        vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-            throw new Error("storage disabled");
-        });
-
-        expect(loadColumnOrder()).toEqual([...DEFAULT_COLUMN_ORDER]);
     });
 });
 
@@ -167,21 +175,9 @@ describe("saveColumnOrder", () => {
 
         expect(loadColumnOrder()).toEqual(order);
     });
-
-    it("survives localStorage.setItem throw", () => {
-        vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-            throw new Error("quota exceeded");
-        });
-
-        expect(() => saveColumnOrder([TOGGLEABLE_COLUMNS[0].key])).not.toThrow();
-    });
 });
 
 describe("loadShrinkColumnLabels", () => {
-    it("returns false for empty storage", () => {
-        expect(loadShrinkColumnLabels()).toBe(false);
-    });
-
     it("returns true for saved true", () => {
         localStorage.setItem(STORAGE_KEY_SHRINK_LABELS, JSON.stringify(true));
 
@@ -190,26 +186,6 @@ describe("loadShrinkColumnLabels", () => {
 
     it("returns false for saved false", () => {
         localStorage.setItem(STORAGE_KEY_SHRINK_LABELS, JSON.stringify(false));
-
-        expect(loadShrinkColumnLabels()).toBe(false);
-    });
-
-    it("returns false for invalid stored JSON", () => {
-        localStorage.setItem(STORAGE_KEY_SHRINK_LABELS, "{not valid json");
-
-        expect(loadShrinkColumnLabels()).toBe(false);
-    });
-
-    it("returns false for non-boolean stored value", () => {
-        localStorage.setItem(STORAGE_KEY_SHRINK_LABELS, JSON.stringify("true"));
-
-        expect(loadShrinkColumnLabels()).toBe(false);
-    });
-
-    it("returns false on localStorage.getItem throw", () => {
-        vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-            throw new Error("storage disabled");
-        });
 
         expect(loadShrinkColumnLabels()).toBe(false);
     });
@@ -226,13 +202,5 @@ describe("saveShrinkColumnLabels", () => {
         saveShrinkColumnLabels(true);
 
         expect(loadShrinkColumnLabels()).toBe(true);
-    });
-
-    it("survives localStorage.setItem throw", () => {
-        vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-            throw new Error("quota exceeded");
-        });
-
-        expect(() => saveShrinkColumnLabels(true)).not.toThrow();
     });
 });

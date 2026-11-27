@@ -32,7 +32,7 @@ function paxRecord(key: string, value: string): string {
     return `${len} ${key}=${value}\n`;
 }
 
-export type TarInput =
+type TarInput =
     | { name: string; content: string; type?: "file" }
     | { type: "directory"; name: string }
     | { type: "pax"; records: Record<string, string> }
