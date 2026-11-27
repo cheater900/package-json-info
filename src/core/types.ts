@@ -64,3 +64,10 @@ export function isPackageError(row: DependencyRow): row is PackageError {
 
 /** Which package.json dependency list a table shows. */
 export type DependencyListId = "deps" | "devDeps";
+
+/** One dependency table: its list, heading and rows. */
+export type DependencyTable = {
+    id: DependencyListId;
+    title: string;
+    dependencies: DependencyRow[];
+};

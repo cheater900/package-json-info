@@ -27,7 +27,7 @@ import {
 } from "../constants";
 import { hasMessage, t } from "../i18n";
 import { isPackageError } from "../types";
-import type { DependencyListId, DependencyRow, PackageError, PackageInfo } from "../types";
+import type { DependencyListId, DependencyTable, PackageError, PackageInfo } from "../types";
 import { filterRowsByName, fmtIsoDate, formatCell } from "../utils/dependencyRowFormatting";
 import {
     HEALTH_FILTER_SECTIONS,
@@ -45,16 +45,10 @@ import { slugFileBaseName } from "../utils/fileName";
 import { formatPercent } from "../utils/percent";
 import type { Report, ReportBlock } from "./types";
 
-export type ReportTableInput = {
-    id: DependencyListId;
-    title: string;
-    dependencies: DependencyRow[];
-};
-
 export type ReportInput = {
     /** Package name of the loaded package.json. */
     title: string;
-    tables: ReportTableInput[];
+    tables: DependencyTable[];
     /** Name search applied to every table, as the tables apply it. */
     searchQuery: string;
     healthFilters: HealthFilters;
@@ -175,7 +169,7 @@ function countCell(count: number, total: number): string {
     return total === 0 ? String(count) : `${count} (${formatPercent(count / total)})`;
 }
 
-function toReportTable(table: ReportTableInput, input: ReportInput, now: Date): ReportTable {
+function toReportTable(table: DependencyTable, input: ReportInput, now: Date): ReportTable {
     const named = filterRowsByName(table.dependencies, input.searchQuery);
     const rows = filterRowsByHealth(named, input.healthFilters, now, table.id);
     return {

@@ -7,9 +7,9 @@ import { buildExportDocument, exportFileBaseName } from "../../core/export/build
 import { useExportLock } from "../composables/useExportLock";
 import { downloadBlob } from "../utils/download";
 import { loadTablesWithRows } from "../utils/packageJsonHistory";
-import type { LoadRows, TableRef, TableWithRows } from "../utils/packageJsonHistory";
+import type { LoadRows, TableRef } from "../utils/packageJsonHistory";
 import { TOGGLEABLE_COLUMNS, isDataColumn, orderColumns } from "../../core/utils/tableColumns";
-import type { DependencyListId } from "../../core/types";
+import type { DependencyListId, DependencyTable } from "../../core/types";
 import IconDownload from "./IconDownload.vue";
 
 /**
@@ -72,7 +72,7 @@ export default defineComponent({
         );
         const formatId = ref(EXPORTERS[0].id);
         // Selected tables with rows for the selected columns; null until loaded.
-        const loadedTables = shallowRef<TableWithRows[] | null>(null);
+        const loadedTables = shallowRef<DependencyTable[] | null>(null);
         const isLoading = ref(false);
         const hasFailed = ref(false);
         const { isExporting, lock, unlockAfterQueuedClicks } = useExportLock();

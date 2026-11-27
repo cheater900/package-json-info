@@ -13,10 +13,9 @@ import { markdownExporter } from "../core/export/exporters/markdown";
 import { PACKAGE_JSON_FILE } from "../core/constants";
 import { t } from "../core/i18n";
 import { REPORT_COLUMN_KEYS, buildReport, reportFileBaseName } from "../core/report/buildReport";
-import type { ReportTableInput } from "../core/report/buildReport";
 import { renderReportMarkdown } from "../core/report/renderMarkdown";
 import { renderReportPdf } from "../core/report/renderPdf";
-import type { DependencyListId } from "../core/types";
+import type { DependencyListId, DependencyTable } from "../core/types";
 import { splitNameAndRange } from "../core/utils/npmSpec";
 import { readSourceStreamText } from "../core/utils/bytes";
 import { dependencyInputsOf, parsePackageJsonText } from "../core/utils/packageJson";
@@ -98,9 +97,9 @@ async function fetchTables(
     pkg: PackageJson,
     options: CliOptions,
     visibleColumns: ReadonlySet<string>,
-): Promise<ReportTableInput[]> {
+): Promise<DependencyTable[]> {
     const listIds: DependencyListId[] = options.includeDev ? ["deps", "devDeps"] : ["deps"];
-    const tables: ReportTableInput[] = [];
+    const tables: DependencyTable[] = [];
     for (const id of listIds) {
         const rows = await fetchPackagesInfo(dependencyInputsOf(pkg, id), {
             rootPackage: pkg.name ?? null,

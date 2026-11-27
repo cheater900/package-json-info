@@ -1,5 +1,10 @@
 import { isPackageError } from "../../core/types";
-import type { DependencyListId, DependencyRow, PackageInput } from "../../core/types";
+import type {
+    DependencyListId,
+    DependencyRow,
+    DependencyTable,
+    PackageInput,
+} from "../../core/types";
 import type { PackageJson } from "../../core/utils/packageJson";
 import type { WorkspaceContext } from "../../core/utils/workspaces";
 
@@ -39,15 +44,8 @@ export type LoadRows = (
     columns: ReadonlySet<string>,
 ) => Promise<DependencyRow[] | null>;
 
-/** Dependency table as dialogs list it. */
-export type TableRef = {
-    id: DependencyListId;
-    title: string;
-};
-
-export type TableWithRows = TableRef & {
-    dependencies: DependencyRow[];
-};
+/** Dependency table as dialogs list it, before its rows load. */
+export type TableRef = Pick<DependencyTable, "id" | "title">;
 
 type HistoryPosition = {
     history: HistoryEntry[];
@@ -165,7 +163,7 @@ export async function loadTablesWithRows(
     tables: readonly TableRef[],
     columns: ReadonlySet<string>,
     loadRows: LoadRows,
-): Promise<TableWithRows[] | null> {
+): Promise<DependencyTable[] | null> {
     const rows = await Promise.all(tables.map((table) => loadRows(table.id, columns)));
     if (!rows.every((list) => list !== null)) {
         return null;

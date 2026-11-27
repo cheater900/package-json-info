@@ -1,17 +1,12 @@
 import { FAILED_VALUE, MISSING_VALUE } from "../constants";
 import { t } from "../i18n";
 import { isPackageError } from "../types";
-import type { DependencyRow, PackageInfo } from "../types";
+import type { DependencyRow, DependencyTable, PackageInfo } from "../types";
 import { formatCell } from "../utils/dependencyRowFormatting";
 import { slugFileBaseName } from "../utils/fileName";
 import { NAME_COLUMN_KEY, isDataColumn, toggleableColumnsFor } from "../utils/tableColumns";
 import type { ColumnDef } from "../utils/tableColumns";
 import type { ExportDocument, ExportSection } from "./types";
-
-type ExportTableInput = {
-    title: string;
-    dependencies: DependencyRow[];
-};
 
 /** Suffix of an export file name: `<package slug>-dependencies.<ext>`. */
 const FILE_NAME_SUFFIX = "dependencies";
@@ -44,7 +39,7 @@ function rowCells(columns: ColumnDef[], row: DependencyRow): string[] {
  */
 export function buildExportDocument(
     title: string,
-    tables: ExportTableInput[],
+    tables: Pick<DependencyTable, "title" | "dependencies">[],
     columnKeys: readonly string[],
 ): ExportDocument {
     const columns = toggleableColumnsFor(columnKeys).filter(isDataColumn);
