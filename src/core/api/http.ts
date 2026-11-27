@@ -210,25 +210,35 @@ export async function fetchWithTimeout(
 }
 
 /**
- * Fetches a URL and parses the response as JSON. Returns `null` on 404
- * (resource doesn't exist). Throws HttpError on other non-2xx statuses
- * (rate limits, server errors) so callers don't cache transient failures,
- * and throws on network failure, timeout, or malformed JSON.
+ * 2xx response of `url`; null on 404 (resource doesn't exist). Throws
+ * HttpError on other non-2xx statuses (rate limits, server errors) so
+ * callers don't cache transient failures, and throws on network failure
+ * or timeout.
  */
+export async function fetchIfFound(
+    url: string,
+    init: RequestInit = {},
+    subject: RequestSubject | null = null,
+): Promise<Response | null> {
+    const response = await fetchWithTimeout(url, init, subject);
+    if (response.ok) {
+        return response;
+    }
+    discardBody(response);
+    if (response.status !== HTTP_NOT_FOUND) {
+        throw new HttpError(response.status);
+    }
+    return null;
+}
+
+/** JSON body of `url`, like fetchIfFound; also throws on malformed JSON. */
 export async function fetchJson<T>(
     url: string,
     init: RequestInit = {},
     subject: RequestSubject | null = null,
 ): Promise<T | null> {
-    const response = await fetchWithTimeout(url, init, subject);
-    if (response.ok) {
-        return response.json() as Promise<T>;
-    }
-    discardBody(response);
-    if (response.status === HTTP_NOT_FOUND) {
-        return null;
-    }
-    throw new HttpError(response.status);
+    const response = await fetchIfFound(url, init, subject);
+    return response ? (response.json() as Promise<T>) : null;
 }
 
 /** Body of a package.json source response as text, capped like readSourceStreamText. */
@@ -255,8 +265,8 @@ export async function fetchText(
 /**
  * Requests `toUrl(candidate)` for each candidate in order and returns the
  * first one answering 2xx, with its response. A 404 moves on to the next
- * candidate; any other status throws HttpError so a rate limit or outage
- * isn't mistaken for "not found". Null when every candidate 404s.
+ * candidate; any other status throws (see fetchIfFound) so a rate limit or
+ * outage isn't mistaken for "not found". Null when every candidate 404s.
  */
 export async function findFirstFound<T>(
     candidates: readonly T[],
@@ -265,13 +275,9 @@ export async function findFirstFound<T>(
     subject: RequestSubject | null = null,
 ): Promise<FoundCandidate<T> | null> {
     for (const candidate of candidates) {
-        const response = await fetchWithTimeout(toUrl(candidate), init, subject);
-        if (response.ok) {
+        const response = await fetchIfFound(toUrl(candidate), init, subject);
+        if (response) {
             return { candidate, response };
-        }
-        discardBody(response);
-        if (response.status !== HTTP_NOT_FOUND) {
-            throw new HttpError(response.status);
         }
     }
     return null;

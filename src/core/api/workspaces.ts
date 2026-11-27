@@ -8,7 +8,7 @@ import {
 } from "../utils/workspaces";
 import type { RepoRef, WorkspaceContext } from "../utils/workspaces";
 import { fetchGithubTree, GITHUB_ENTRY_FILE, githubRawFileUrl } from "./github";
-import { fetchText, findFirstFound, readSourceText } from "./http";
+import { fetchIfFound, fetchText, readSourceText } from "./http";
 
 /** Invalid JSON reads as "no package.json"; the loader reports the syntax error itself. */
 function parseJsonOrNull(text: string): unknown {
@@ -25,10 +25,15 @@ async function fetchWorkspacePatterns(repo: RepoRef, packageJsonText: string): P
     if (declared.length > 0) {
         return declared;
     }
-    const found = await findFirstFound([PNPM_WORKSPACE_FILE], (file) =>
-        githubRawFileUrl(repo.owner, repo.repo, encodeURIComponent(repo.branch), file),
+    const response = await fetchIfFound(
+        githubRawFileUrl(
+            repo.owner,
+            repo.repo,
+            encodeURIComponent(repo.branch),
+            PNPM_WORKSPACE_FILE,
+        ),
     );
-    return found ? parsePnpmWorkspacePatterns(await readSourceText(found.response)) : [];
+    return response ? parsePnpmWorkspacePatterns(await readSourceText(response)) : [];
 }
 
 async function listWorkspaces(
