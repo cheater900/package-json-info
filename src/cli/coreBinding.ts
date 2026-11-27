@@ -1,3 +1,4 @@
+import { t } from "../core/i18n";
 import { configureCore, CORE_SETTINGS_DEFAULTS } from "../core/runtime";
 import type { CoreSettings } from "../core/runtime";
 import { readPositiveInt } from "../core/utils/configInt";
@@ -30,7 +31,7 @@ type SettingSource = [name: string, raw: string | undefined];
 export function bindCore(input: CoreSettingsInput, env: NodeJS.ProcessEnv): CoreSettings | string {
     const proxyUrl = input.proxyUrl ?? env[ENV_PROXY_URL] ?? CORE_SETTINGS_DEFAULTS.proxyUrl;
     if (!isProxyUrl(proxyUrl)) {
-        return "Invalid proxy URL: expected an http(s) URL without user:pass@.";
+        return t("cli.invalidProxyUrl");
     }
     const settings: CoreSettings = {
         proxyUrl,

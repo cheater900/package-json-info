@@ -1,4 +1,5 @@
 import { MAX_CONFIG_INT } from "../constants";
+import { t } from "../i18n";
 
 /** True for a positive integer small enough for a browser timer. */
 export function isConfigInt(value: number): boolean {
@@ -18,8 +19,6 @@ export function readPositiveInt(name: string, raw: string | undefined, fallback:
     if (isConfigInt(value)) {
         return value;
     }
-    console.warn(
-        `Ignoring ${name}="${raw}": expected a positive integer up to ${MAX_CONFIG_INT}. Using ${fallback}.`,
-    );
+    console.warn(t("config.invalidInt", { name, raw, max: MAX_CONFIG_INT, fallback }));
     return fallback;
 }

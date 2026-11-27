@@ -6,7 +6,8 @@ import { lookupKey, StoredLookupSchema } from "../core/utils/memoizeLookup";
 import type { LookupKind, LookupStore, StoredLookup } from "../core/utils/memoizeLookup";
 import { settle } from "../core/utils/settle";
 
-const CACHE_DIR_NAME = "package-json-info";
+export const CACHE_DIR_NAME = "package-json-info";
+export const ENV_CACHE_HOME = "XDG_CACHE_HOME";
 /** Owner only: token-backed lookups may hold metadata of private repos. */
 const CACHE_DIR_MODE = 0o700;
 const CACHE_FILE_MODE = 0o600;
@@ -17,7 +18,7 @@ const CACHE_FILE_MODE = 0o600;
  * scatter caches across working dirs.
  */
 export function defaultLookupCacheDir(env: NodeJS.ProcessEnv): string {
-    const xdgCacheHome = env.XDG_CACHE_HOME;
+    const xdgCacheHome = env[ENV_CACHE_HOME];
     const base =
         xdgCacheHome && isAbsolute(xdgCacheHome) ? xdgCacheHome : join(homedir(), ".cache");
     return join(base, CACHE_DIR_NAME);

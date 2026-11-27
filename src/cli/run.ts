@@ -40,7 +40,7 @@ export const EXIT_OK = 0;
 export const EXIT_LOAD_FAILURE = 1;
 export const EXIT_BAD_ARGUMENTS = 2;
 
-const USAGE_HINT = 'Run "package-json-info --help" for usage.\n';
+const USAGE_HINT = `${t("cli.usageHint")}\n`;
 
 /**
  * C0 + DEL + C1 control chars but tab and newline. Registry and package.json

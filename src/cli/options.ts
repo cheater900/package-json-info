@@ -6,8 +6,10 @@ import {
     ENV_PROXY_URL,
 } from "./coreBinding";
 import type { CoreSettingsInput } from "./coreBinding";
+import { CACHE_DIR_NAME, ENV_CACHE_HOME } from "./fileLookupStore";
 import { EXPORTERS } from "../core/export";
 import type { Exporter } from "../core/export/types";
+import { t } from "../core/i18n";
 
 /** Parsed command line. */
 export type CliOptions = CoreSettingsInput & {
@@ -41,37 +43,18 @@ const ARGS_CONFIG = {
 
 const EXPORTER_IDS = EXPORTERS.map((exporter) => exporter.id).join(", ");
 export const REPORT_KIND_MARKDOWN = "md";
-export const REPORT_KIND_PDF = "pdf";
+const REPORT_KIND_PDF = "pdf";
 const REPORT_KINDS = [REPORT_KIND_MARKDOWN, REPORT_KIND_PDF];
 
-export const USAGE = `Usage: package-json-info <source> [--no-dev] [--format <id> | --report <md|pdf>]
-                         [--output <file>] [--proxy-url <url>] [--timeout <ms>]
-                         [--concurrency <n>] [--no-cache] [-h|--help]
-
-Print dependency tables of a package.json as Markdown, or export them to a file.
-
-<source>  package.json file or its directory, http(s) URL (repo URLs resolve to their
-          package.json) or npm package spec (name or name@version)
-
-Options:
-  --no-dev             Skip devDependencies
-  --format <id>        Export to a file instead of printing (${EXPORTER_IDS})
-  --report <kind>      Print a Markdown report (md) or write a PDF report (pdf)
-  --output <file>      Target file of --format or --report pdf
-                       (default: <package>-dependencies.<ext> or <package>-report.pdf)
-  --proxy-url <url>    CORS proxy template; {url} marks the target URL
-  --timeout <ms>       Request timeout in milliseconds
-  --concurrency <n>    Parallel requests
-  --no-cache           Skip offline cache of last good lookups
-  -h, --help           Show this help
-
-Environment (a flag wins over its variable):
-  ${ENV_PROXY_URL}          Same as --proxy-url
-  ${ENV_FETCH_TIMEOUT_MS}   Same as --timeout
-  ${ENV_FETCH_CONCURRENCY}  Same as --concurrency
-  ${ENV_GITHUB_TOKEN}           GitHub token for higher API limits (env only)
-  XDG_CACHE_HOME         Cache base dir (default ~/.cache); cache in package-json-info/
-`;
+export const USAGE = t("cli.usage", {
+    formats: EXPORTER_IDS,
+    envProxyUrl: ENV_PROXY_URL,
+    envFetchTimeoutMs: ENV_FETCH_TIMEOUT_MS,
+    envFetchConcurrency: ENV_FETCH_CONCURRENCY,
+    envGithubToken: ENV_GITHUB_TOKEN,
+    envCacheHome: ENV_CACHE_HOME,
+    cacheDirName: CACHE_DIR_NAME,
+});
 
 /** Options, or the message why the arguments are invalid; null for --help. */
 export function parseOptions(argv: string[]): CliOptions | string | null {
@@ -86,7 +69,7 @@ export function parseOptions(argv: string[]): CliOptions | string | null {
         return null;
     }
     if (parsed.positionals.length !== 1) {
-        return "Expected exactly one <source>.";
+        return t("cli.sourceCount");
     }
     const { format, report, output, dev } = parsed.values;
     const outputOptions = parseOutputOptions(format, report, output);
@@ -111,18 +94,18 @@ function parseOutputOptions(
     output: string | undefined,
 ): OutputOptions | string {
     if (format !== undefined && report !== undefined) {
-        return "--format and --report cannot be combined.";
+        return t("cli.formatWithReport");
     }
     const exporter = EXPORTERS.find((candidate) => candidate.id === format);
     if (format !== undefined && exporter === undefined) {
-        return `Unknown format "${format}". Valid formats: ${EXPORTER_IDS}.`;
+        return t("cli.unknownFormat", { format, formats: EXPORTER_IDS });
     }
     if (report !== undefined && !REPORT_KINDS.includes(report)) {
-        return `Unknown report "${report}". Valid reports: ${REPORT_KINDS.join(", ")}.`;
+        return t("cli.unknownReport", { report, reports: REPORT_KINDS.join(", ") });
     }
     const writesFile = exporter !== undefined || report === REPORT_KIND_PDF;
     if (output !== undefined && !writesFile) {
-        return "--output needs --format or --report pdf.";
+        return t("cli.outputWithoutFile");
     }
     return { exporter, report, output };
 }
