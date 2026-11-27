@@ -14,6 +14,7 @@ import {
     loadShrinkColumnLabels,
     saveShrinkColumnLabels,
 } from "../utils/columnPreferencesStorage";
+import { isStoredKeyChange } from "../utils/storage";
 import {
     STORAGE_KEY_COLUMN_ORDER,
     STORAGE_KEY_SHRINK_LABELS,
@@ -35,15 +36,14 @@ export function useColumnPreferences() {
     watch(columnOrder, saveColumnOrder, { deep: true });
     watch(shrinkColumnLabels, saveShrinkColumnLabels);
 
-    /** A null key means another tab cleared all storage. */
     function takeOverOtherTabChange(event: StorageEvent) {
-        if (event.key === STORAGE_KEY_VISIBLE_COLUMNS || event.key === null) {
+        if (isStoredKeyChange(event, STORAGE_KEY_VISIBLE_COLUMNS)) {
             visibleColumns.value = loadVisibleColumns();
         }
-        if (event.key === STORAGE_KEY_COLUMN_ORDER || event.key === null) {
+        if (isStoredKeyChange(event, STORAGE_KEY_COLUMN_ORDER)) {
             columnOrder.value = loadColumnOrder();
         }
-        if (event.key === STORAGE_KEY_SHRINK_LABELS || event.key === null) {
+        if (isStoredKeyChange(event, STORAGE_KEY_SHRINK_LABELS)) {
             shrinkColumnLabels.value = loadShrinkColumnLabels();
         }
     }

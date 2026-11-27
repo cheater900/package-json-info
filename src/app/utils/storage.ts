@@ -24,6 +24,11 @@ export function writeStoredJson(key: string, value: unknown): void {
     }
 }
 
+/** Whether another tab's `event` changed `key`; a null key means it cleared all storage. */
+export function isStoredKeyChange(event: StorageEvent, key: string): boolean {
+    return event.key === key || event.key === null;
+}
+
 /** Deletes a localStorage value. Does nothing when storage is unavailable. Never throws. */
 export function removeStoredJson(key: string): void {
     try {

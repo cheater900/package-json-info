@@ -7,7 +7,7 @@ import {
     SETTINGS_THEMES,
     STORAGE_KEY_SETTINGS,
 } from "./constants";
-import { readStoredJson, writeStoredJson } from "./utils/storage";
+import { isStoredKeyChange, readStoredJson, writeStoredJson } from "./utils/storage";
 import { isConfigInt } from "../core/utils/configInt";
 import { isProxyUrl } from "../core/utils/url";
 
@@ -48,9 +48,8 @@ watch(settings, (value) => writeStoredJson(STORAGE_KEY_SETTINGS, value), { deep:
 // Each tab saves the whole settings object, so a tab must take over what
 // another tab saved, or its next save would undo that change. Saving the
 // taken-over value again changes nothing, so it fires no event back.
-// A null key means another tab cleared all storage.
 window.addEventListener("storage", (event) => {
-    if (event.key !== STORAGE_KEY_SETTINGS && event.key !== null) {
+    if (!isStoredKeyChange(event, STORAGE_KEY_SETTINGS)) {
         return;
     }
     Object.assign(settings, loadSettings());
