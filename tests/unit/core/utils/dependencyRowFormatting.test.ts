@@ -11,98 +11,72 @@ import {
     compareValues,
     sortDependencies,
     filterRowsByName,
+    fmtStaleNote,
 } from "../../../../src/core/utils/dependencyRowFormatting";
+import { MISSING_VALUE } from "../../../../src/core/constants";
+import { t } from "../../../../src/core/i18n";
+import { fullDependency } from "../../../fixtures/dependencies";
 
-describe("fmtDate", () => {
-    it("returns dash for unparseable date", () => {
-        expect(fmtDate("not a date")).toBe("-");
+describe("formatters", () => {
+    it.each([
+        ['fmtDate("not a date")', () => fmtDate("not a date")],
+        ["fmtDate(null)", () => fmtDate(null)],
+        ["fmtDate(undefined)", () => fmtDate(undefined)],
+        ['fmtDate("")', () => fmtDate("")],
+        ['fmtIsoDate("not a date")', () => fmtIsoDate("not a date")],
+        ["fmtIsoDate(42)", () => fmtIsoDate(42)],
+        ["fmtIsoDate(null)", () => fmtIsoDate(null)],
+        ['fmtIsoDate("")', () => fmtIsoDate("")],
+        ["fmtList([])", () => fmtList([])],
+        ["fmtList(null)", () => fmtList(null)],
+        ["fmtList(undefined)", () => fmtList(undefined)],
+        ["fmtOutdated(null)", () => fmtOutdated(null)],
+        ["fmtOutdated(undefined)", () => fmtOutdated(undefined)],
+        ["fmtHealth(null)", () => fmtHealth(null)],
+        ["fmtHealth(undefined)", () => fmtHealth(undefined)],
+        ["fmtBundleSize(null)", () => fmtBundleSize(null)],
+        ["fmtBundleSize(undefined)", () => fmtBundleSize(undefined)],
+    ])("%s returns MISSING_VALUE", (_call, format) => {
+        expect(format()).toBe(MISSING_VALUE);
     });
 
-    it("formats valid date string", () => {
+    it.each([
+        ["fmtIsoDate", () => fmtIsoDate("2024-01-01T23:30:00.000-02:00"), "2024-01-02"],
+        ["fmtList", () => fmtList(["a", "b"]), "a, b"],
+        ["fmtOutdated", () => fmtOutdated(true), "Yes"],
+        ["fmtOutdated", () => fmtOutdated(false), "No"],
+        ["fmtLicense", () => fmtLicense("MIT"), "MIT"],
+        ["fmtLicense", () => fmtLicense("GPL-3.0"), "GPL-3.0 ⚠"],
+        ["fmtLicense", () => fmtLicense(null), "- ⚠"],
+        ["fmtHealth", () => fmtHealth(82), "82 good"],
+        ["fmtHealth", () => fmtHealth(55), "55 fair"],
+        ["fmtHealth", () => fmtHealth(0), "0 poor"],
+        ["fmtBundleSize", () => fmtBundleSize(15360), "15.0 KB"],
+    ])("%s formats value as %j", (_name, format, expected) => {
+        expect(format()).toBe(expected);
+    });
+
+    it("fmtDate drops weekday of local date", () => {
         expect(fmtDate("2024-01-01T00:00:00.000Z")).toBe(
             new Date("2024-01-01T00:00:00.000Z").toDateString().slice(4),
         );
     });
-
-    it("returns '-' for missing date", () => {
-        expect(fmtDate(null)).toBe("-");
-        expect(fmtDate(undefined)).toBe("-");
-        expect(fmtDate("")).toBe("-");
-    });
 });
 
-describe("fmtIsoDate", () => {
-    it("returns UTC day of date string", () => {
-        expect(fmtIsoDate("2024-01-01T23:30:00.000-02:00")).toBe("2024-01-02");
+describe("fmtStaleNote", () => {
+    it.each([
+        ["live row", fullDependency],
+        ["error row", { name: "x", version: "1.0.0", error: "boom" }],
+    ])("returns empty text for %s", (_case, row) => {
+        expect(fmtStaleNote(row)).toBe("");
     });
 
-    it("returns dash for missing, unparseable or non-string value", () => {
-        expect(fmtIsoDate(null)).toBe("-");
-        expect(fmtIsoDate("")).toBe("-");
-        expect(fmtIsoDate("not a date")).toBe("-");
-        expect(fmtIsoDate(42)).toBe("-");
-    });
-});
+    it("names save date of stale row", () => {
+        const staleSince = "2024-01-01T00:00:00.000Z";
 
-describe("fmtList", () => {
-    it("joins names with comma", () => {
-        expect(fmtList(["a", "b"])).toBe("a, b");
-    });
-
-    it("returns '-' for empty or missing list", () => {
-        expect(fmtList([])).toBe("-");
-        expect(fmtList(null)).toBe("-");
-        expect(fmtList(undefined)).toBe("-");
-    });
-});
-
-describe("fmtOutdated", () => {
-    it("maps true/false to Yes/No", () => {
-        expect(fmtOutdated(true)).toBe("Yes");
-        expect(fmtOutdated(false)).toBe("No");
-    });
-
-    it("returns '-' for unknown", () => {
-        expect(fmtOutdated(null)).toBe("-");
-        expect(fmtOutdated(undefined)).toBe("-");
-    });
-});
-
-describe("fmtLicense", () => {
-    it("returns permissive license unchanged", () => {
-        expect(fmtLicense("MIT")).toBe("MIT");
-    });
-
-    it("flags copyleft license with warning marker", () => {
-        expect(fmtLicense("GPL-3.0")).toBe("GPL-3.0 ⚠");
-    });
-
-    it("flags missing license with warning marker", () => {
-        expect(fmtLicense(null)).toBe("- ⚠");
-    });
-});
-
-describe("fmtHealth", () => {
-    it("formats score with band label", () => {
-        expect(fmtHealth(82)).toBe("82 good");
-        expect(fmtHealth(55)).toBe("55 fair");
-        expect(fmtHealth(0)).toBe("0 poor");
-    });
-
-    it("returns '-' for missing score", () => {
-        expect(fmtHealth(null)).toBe("-");
-        expect(fmtHealth(undefined)).toBe("-");
-    });
-});
-
-describe("fmtBundleSize", () => {
-    it("formats gzip bytes as KB", () => {
-        expect(fmtBundleSize(15360)).toBe("15.0 KB");
-    });
-
-    it("returns '-' for unknown", () => {
-        expect(fmtBundleSize(null)).toBe("-");
-        expect(fmtBundleSize(undefined)).toBe("-");
+        expect(fmtStaleNote({ ...fullDependency, staleSince })).toBe(
+            t("table.staleNote", { date: fmtDate(staleSince) }),
+        );
     });
 });
 
