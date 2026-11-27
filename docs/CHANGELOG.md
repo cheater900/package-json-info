@@ -410,6 +410,20 @@ Condensed from git history. Newest month first.
 
 #### Code structure
 
+- **`npmPackage.ts`** split into `npmRegistry.ts`, `osv.ts`,
+  `bundlephobia.ts` and `trackedLookup.ts`; `defineLookup` registers each
+  cache for `clearPackageInfoCache`, and api layer no longer imports
+  `tableColumns`. **`fetchIfFound`** (404 -> `null`, other errors throw)
+  shared by `fetchJson`, `findFirstFound` and single-URL fetches.
+- **CLI text** (usage, argument errors, invalid proxy, invalid config
+  int warning) moved into `en.json` sections `cli` and `config`.
+- **Shared types + guards**: `isPackageError` replaces 7 inline
+  `"error" in row` checks, `DependencyTable` replaces 4 copies of table
+  shape, `isStoredKeyChange` shared by settings and column preference
+  storage listeners. Typed props on `DependencyCell`,
+  `PackageSummaryCard`, `FileTreeItem`. 28 unused type exports + `CliTable`
+  dropped. `LEADING_COLUMN_COUNT` names table colspan offset;
+  `NUMBER_LOCALE` -> `DISPLAY_LOCALE`.
 - **CLI exporter** resolved once in `parseOutputOptions`
   (`src/cli/options.ts`); `run.ts` drops second `EXPORTERS` lookup. CLI
   tests share package.json + credential proxy URL constants.
@@ -523,6 +537,9 @@ Condensed from git history. Newest month first.
 
 #### Coverage
 
+- **Table-driven tests** via `it.each`/`describe.each` for cell formatters
+  and column preference storage; `fmtStaleNote` covered; shared
+  `PACKAGE_JSON_URL` in `tests/helpers/requests.ts`.
 - Tests for **CLI export file name**: dangling symlink and pdf report
   symlink refused, hostile package name stays in working dir, unnamed
   package default name, `--no-dev` in export file.

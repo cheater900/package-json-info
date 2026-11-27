@@ -73,26 +73,14 @@ Gaps and decisions audits left open. Not planned yet; item moves to
 
 ## Code
 
-- **`npmPackage.ts` imports `tableColumns`**: api layer picks lookups by
-  UI column keys. Works because keys equal `PackageInfo` fields.
 - **`DependencyCell.vue`**: column key `sourceCodeTree` does not match
   field name `sourceTree`. Rename needs migration: key persists in saved
   column visibility and order, and doubles as i18n key.
-- **`npmPackage.ts` does several jobs**: registry document, downloads,
-  OSV, Bundlephobia, repo lookups and their caches. `LOOKUPS` lists
-  every cache `clearPackageInfoCache` clears; split needs that list in
-  shared module first. Offline store fallback lives in
-  `utils/memoizeLookup.ts`.
 - **`fetchRepoStars` guards unknown host** although `parseRepoSlug`
   yields only `SUPPORTED_REPO_HOSTS`. Kept: covers host added to that list
   before it gets stars fetcher.
 - **Report replaces open modal**: modal opened while report loads (for
   example network log) gets replaced when report finishes.
-- **CLI messages skip i18n**: usage, argument errors and invalid proxy
-  message are English literals in `src/cli`, while core and app text
-  goes through `t()`.
-- **No `isPackageError` guard**: seven call sites narrow rows with
-  `"error" in row`, two in `buildReport` with inline type predicates.
 - **Markdown heading ending in ` #`** loses that `#`: GFM reads it as
   closing sequence. Report headings come from i18n text, so no current
   heading hits it.

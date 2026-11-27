@@ -59,6 +59,12 @@ default once, then plugs settings plus `src/cli/fileLookupStore.ts`
 (one sha256-named file per lookup, tmp file + rename). Core API still checks its own inputs, so
 `fetchUrlSource` rejects any URL that is not absolute http(s).
 
+Each package lookup (registry document, downloads, OSV, Bundlephobia, repo
+stars and issues) lives in own `src/core/api/` module and declares itself
+through `defineLookup` from `trackedLookup.ts`. `defineLookup` registers
+lookup cache, so `clearPackageInfoCache` clears every cache without central
+list. `npmPackage.ts` combines them into `fetchPackageInfo` rows.
+
 `src/app/coreBinding.ts` plugs these in for web app. Three checks keep core
 clean:
 
@@ -116,8 +122,8 @@ Late token refetches tables.
 
 `src/app/utils/lookupStore.ts` keeps last good answer of each metadata lookup
 in second IndexedDB database, `package-json-info:lookups`.
-`src/core/api/npmPackage.ts` reads it only after live lookup fails. Token purge
-clears it.
+`withFallback` in `src/core/api/trackedLookup.ts` reads it only after live
+lookup fails. Token purge clears it.
 
 `main.js` also mirrors display settings onto `<html>`. It resolves theme to
 `data-color-scheme` (`light` or `dark`; System follows OS
