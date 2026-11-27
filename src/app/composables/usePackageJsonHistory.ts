@@ -28,7 +28,7 @@ import { githubToken, settings } from "../settings";
  * back/forward restores an entry's cached data directly (no request) when
  * it's still valid for the current visibleColumns - otherwise (never
  * fetched, or fetched without some visible column) it fetches, though even
- * then npmPackage's own name/slug-level caching means only genuinely new
+ * then core's own name/slug-level lookup caching means only genuinely new
  * data triggers a request. A column change keeps the shown rows: hiding a
  * column needs no fetch, showing one marks it in `pendingColumns` until
  * its data arrives.

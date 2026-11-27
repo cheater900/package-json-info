@@ -142,7 +142,7 @@
         </tbody>
         <tbody v-else>
             <tr class="deps-table__status-row">
-                <td :colspan="orderedVisibleColumns.length + 2">
+                <td :colspan="orderedVisibleColumns.length + LEADING_COLUMN_COUNT">
                     <template v-if="isLoading">{{ t("table.loading") }}</template>
                     <template v-else-if="dependencies.length === 0">
                         {{ t("table.empty") }}

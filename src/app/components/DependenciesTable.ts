@@ -28,6 +28,9 @@ import IconGrip from "./IconGrip.vue";
 import IconReload from "./IconReload.vue";
 import TextWrapped from "./TextWrapped.vue";
 
+/** Name and actions columns lead every row, ahead of the draggable data columns. */
+const LEADING_COLUMN_COUNT = 2;
+
 export default defineComponent({
     components: {
         draggable,
@@ -184,6 +187,7 @@ export default defineComponent({
             t,
             COLUMN_ICONS,
             NAME_COLUMN_KEY,
+            LEADING_COLUMN_COUNT,
             fmtStaleNote,
             isPackageError,
             isRowRetryable,

@@ -2,7 +2,7 @@ import { formatKilobytes } from "./bytes";
 import { parseTime } from "./date";
 import { healthBand } from "./healthScore";
 import { hasLicenseWarning } from "./license";
-import { MISSING_VALUE, NUMBER_LOCALE } from "../constants";
+import { MISSING_VALUE, DISPLAY_LOCALE } from "../constants";
 import { t } from "../i18n";
 import { isPackageError } from "../types";
 import type { DependencyRow, PackageInfo, SortDirection } from "../types";
@@ -83,7 +83,7 @@ function fmtNumber(n: number | null | undefined): string {
     if (n == null) {
         return MISSING_VALUE;
     }
-    return n.toLocaleString(NUMBER_LOCALE);
+    return n.toLocaleString(DISPLAY_LOCALE);
 }
 
 // Columns without an entry fall back to `value ?? MISSING_VALUE`. Link and

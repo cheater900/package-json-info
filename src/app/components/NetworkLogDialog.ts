@@ -1,5 +1,5 @@
 import { computed, defineComponent } from "vue";
-import { MISSING_VALUE, NUMBER_LOCALE } from "../../core/constants";
+import { MISSING_VALUE, DISPLAY_LOCALE } from "../../core/constants";
 import { t } from "../../core/i18n";
 import { NETWORK_LOG_URL_MAX_LENGTH } from "../constants";
 import { formatByteSize } from "../../core/utils/bytes";
@@ -23,7 +23,7 @@ const HEADERS = [
 ];
 
 function formatTime(startedAt: number): string {
-    return new Date(startedAt).toLocaleTimeString(NUMBER_LOCALE);
+    return new Date(startedAt).toLocaleTimeString(DISPLAY_LOCALE);
 }
 
 function formatDependencies(entry: NetworkLogEntry): string {

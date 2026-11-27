@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, onTestFinished } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
 import { fetchPackageInfo } from "../../../src/core/api/npmPackage";
 import NetworkLogDialog from "../../../src/app/components/NetworkLogDialog.vue";
-import { NPM_REGISTRY_URL, NUMBER_LOCALE } from "../../../src/core/constants";
+import { NPM_REGISTRY_URL, DISPLAY_LOCALE } from "../../../src/core/constants";
 import { networkLogEntries, startNetworkLog } from "../../../src/app/utils/networkLog";
 import type { NetworkLogEntry } from "../../../src/app/utils/networkLog";
 import { minimalRegistryDoc } from "../../fixtures/dependencies";
@@ -77,7 +77,7 @@ describe("NetworkLogDialog", () => {
 
         const cells = rowCells(wrapper, 0);
         expect(cells[1].text()).toBe(
-            new Date(LOG_ENTRY_STARTED_AT).toLocaleTimeString(NUMBER_LOCALE),
+            new Date(LOG_ENTRY_STARTED_AT).toLocaleTimeString(DISPLAY_LOCALE),
         );
         expect(cells[2].find(".network-log__badge").text()).toBe("GET");
         expect(cells[2].text()).toBe(`GET ${NPM_REGISTRY_URL}/zod`);
