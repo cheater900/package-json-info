@@ -1,7 +1,7 @@
 import { MAX_FILE_TREE_DEPTH } from "../constants";
 import { t } from "../i18n";
 
-export type FileTreeEntry = {
+type FileTreeEntry = {
     path: string;
     type: "file" | "directory";
     size?: number;

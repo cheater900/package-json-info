@@ -8,7 +8,7 @@ import { NAME_COLUMN_KEY, isDataColumn, toggleableColumnsFor } from "../utils/ta
 import type { ColumnDef } from "../utils/tableColumns";
 import type { ExportDocument, ExportSection } from "./types";
 
-export type ExportTableInput = {
+type ExportTableInput = {
     title: string;
     dependencies: DependencyRow[];
 };

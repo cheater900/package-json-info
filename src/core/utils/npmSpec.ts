@@ -1,13 +1,13 @@
 import { t } from "../i18n";
 
 /** Where to look a dependency up in the registry, and which range it asks for. */
-export type RegistrySpec = {
+type RegistrySpec = {
     registryName: string;
     range: string;
 };
 
 /** `name@range` spec split at its range separator. */
-export type NameAndRange = {
+type NameAndRange = {
     name: string;
     range: string;
 };

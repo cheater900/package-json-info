@@ -26,7 +26,7 @@ export type NetworkLogEntry = {
     replay: () => Promise<Response>;
 };
 
-export type NetworkLogSummary = {
+type NetworkLogSummary = {
     total: number;
     success: number;
     failure: number;

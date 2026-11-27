@@ -15,7 +15,7 @@ import { githubRawFileUrl } from "./github";
 import { findFirstFound, readSourceText } from "./http";
 
 /** A repo's package.json, with where it was found. */
-export type RepoPackageJson = {
+type RepoPackageJson = {
     text: string;
     slug: RepoSlug;
     /** Ref whose root package.json this is; null when the file may sit deeper in the repo. */

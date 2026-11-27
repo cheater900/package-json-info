@@ -14,7 +14,7 @@ export type CoreSettings = {
  * What the host app plugs into core. `trackSubject` wraps each request
  * subject before core mutates it, so a UI can watch it grow.
  */
-export type CoreRuntime = {
+type CoreRuntime = {
     settings: () => CoreSettings;
     trackSubject: <T extends object>(subject: T) => T;
     lookupStore: LookupStore | null;

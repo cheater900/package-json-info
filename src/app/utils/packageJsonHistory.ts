@@ -28,7 +28,7 @@ export type HistoryEntry = {
 };
 
 /** Entry whose `deps`/`devDeps` are fetched. */
-export type FetchedHistoryEntry = HistoryEntry & {
+type FetchedHistoryEntry = HistoryEntry & {
     deps: DependencyRow[];
     devDeps: DependencyRow[];
 };
@@ -49,7 +49,7 @@ export type TableWithRows = TableRef & {
     dependencies: DependencyRow[];
 };
 
-export type HistoryPosition = {
+type HistoryPosition = {
     history: HistoryEntry[];
     index: number;
 };

@@ -135,4 +135,4 @@ export async function fetchPackageJsonForVersion(
 
 export type NpmVersionData = z.infer<typeof NpmVersionSchema>;
 
-export type NpmRegistryData = z.infer<typeof NpmRegistrySchema>;
+type NpmRegistryData = z.infer<typeof NpmRegistrySchema>;

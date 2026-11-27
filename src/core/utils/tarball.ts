@@ -6,7 +6,7 @@ import { settle } from "./settle";
 /** lib.dom types `DecompressionStream` input as `BufferSource`, which rejects a plain `Uint8Array` stream. */
 type GzipTransform = ReadableWritablePair<Uint8Array, Uint8Array>;
 
-export type TarEntry = {
+type TarEntry = {
     path: string;
     size: number;
     type: "file" | "directory";

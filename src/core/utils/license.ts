@@ -61,4 +61,4 @@ export function extractLicense(value: NpmLicenseField | undefined): string | nul
     return value.type ?? null;
 }
 
-export type NpmLicenseField = z.infer<typeof NpmLicenseSchema>;
+type NpmLicenseField = z.infer<typeof NpmLicenseSchema>;

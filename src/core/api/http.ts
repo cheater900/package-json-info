@@ -12,7 +12,7 @@ import { settle } from "../utils/settle";
 
 export type HttpHeaders = Record<string, string>;
 
-export type FoundCandidate<T> = {
+type FoundCandidate<T> = {
     candidate: T;
     response: Response;
 };
@@ -45,7 +45,7 @@ export type RequestHandle = {
     measure: (sizeBytes: number) => void;
 };
 
-export type RequestObserver = (request: ObservedRequest) => RequestHandle;
+type RequestObserver = (request: ObservedRequest) => RequestHandle;
 
 const requestObservers = new Set<RequestObserver>();
 

@@ -55,7 +55,7 @@ const StoredIssueCountsSchema = z.object({
     closedIssues: StoredCountSchema,
 });
 
-export type FetchPackageOptions = {
+type FetchPackageOptions = {
     /**
      * Column keys currently visible in the UI. Network calls backing only
      * hidden columns are skipped. Omit to fetch everything.
@@ -65,7 +65,7 @@ export type FetchPackageOptions = {
     rootPackage?: string | null;
 };
 
-export type FetchPackagesOptions = FetchPackageOptions & {
+type FetchPackagesOptions = FetchPackageOptions & {
     /** Maximum number of packages fetched in parallel. */
     concurrency?: number;
     /** Once true, no further package starts; the caller drops the result. */

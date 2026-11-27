@@ -31,14 +31,14 @@ export type HealthSignals = Pick<
     deprecated: string | null | undefined;
 };
 
-export type HealthScore = {
+type HealthScore = {
     /** 0-100 integer, higher = healthier. */
     score: number;
     /** Keys of the signals that were available and used. */
     signals: string[];
 };
 
-export type HealthBand = "good" | "fair" | "poor";
+type HealthBand = "good" | "fair" | "poor";
 
 type SignalSpec = {
     key: string;

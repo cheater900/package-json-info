@@ -246,7 +246,7 @@ export type FilterSectionId = HealthFilterSection["id"];
 export type HealthFilters = { [S in HealthFilterSection as S["id"]]?: S["presets"][number]["id"] };
 
 /** Active section with its chosen preset. */
-export type ActiveHealthFilter = {
+type ActiveHealthFilter = {
     section: HealthFilterSectionDefinition;
     preset: HealthFilterSectionDefinition["presets"][number];
 };

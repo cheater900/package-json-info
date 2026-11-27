@@ -9,11 +9,11 @@ import { fetchPackagesInfo } from "../core/api/npmPackage";
 import { fetchDependencySource, fetchUrlSource } from "../core/api/packageJsonSource";
 import type { LoadedSource } from "../core/api/packageJsonSource";
 import { buildExportDocument, exportFileBaseName } from "../core/export/buildExportDocument";
-import type { ExportTableInput } from "../core/export/buildExportDocument";
 import { markdownExporter } from "../core/export/exporters/markdown";
 import { PACKAGE_JSON_FILE } from "../core/constants";
 import { t } from "../core/i18n";
 import { REPORT_COLUMN_KEYS, buildReport, reportFileBaseName } from "../core/report/buildReport";
+import type { ReportTableInput } from "../core/report/buildReport";
 import { renderReportMarkdown } from "../core/report/renderMarkdown";
 import { renderReportPdf } from "../core/report/renderPdf";
 import type { DependencyListId } from "../core/types";
@@ -26,12 +26,10 @@ import { DEFAULT_COLUMN_ORDER, DEFAULT_VISIBLE_COLUMNS } from "../core/utils/tab
 import { isHttpUrl } from "../core/utils/url";
 
 /** Output streams; injectable so tests capture what the CLI prints. */
-export type CliIo = {
+type CliIo = {
     stdout: (text: string) => void;
     stderr: (text: string) => void;
 };
-
-type CliTable = ExportTableInput & { id: DependencyListId };
 
 /** Text to print on stdout and stderr. */
 type CliOutput = { stdout: string; stderr: string };
@@ -100,9 +98,9 @@ async function fetchTables(
     pkg: PackageJson,
     options: CliOptions,
     visibleColumns: ReadonlySet<string>,
-): Promise<CliTable[]> {
+): Promise<ReportTableInput[]> {
     const listIds: DependencyListId[] = options.includeDev ? ["deps", "devDeps"] : ["deps"];
-    const tables: CliTable[] = [];
+    const tables: ReportTableInput[] = [];
     for (const id of listIds) {
         const rows = await fetchPackagesInfo(dependencyInputsOf(pkg, id), {
             rootPackage: pkg.name ?? null,

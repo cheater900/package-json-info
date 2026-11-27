@@ -65,6 +65,6 @@ export function dependencyInputsOf(pkg: PackageJson, list: DependencyListId): Pa
     return toPackageInputs(pkg[DEPENDENCY_LIST_FIELDS[list]]);
 }
 
-export type DependencyMap = z.infer<typeof DependencyMapSchema>;
+type DependencyMap = z.infer<typeof DependencyMapSchema>;
 
 export type PackageJson = z.infer<typeof PackageJsonSchema>;

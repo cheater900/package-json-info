@@ -41,7 +41,7 @@ export type WorkspaceContext = {
 };
 
 /** Workspace folders found in a repo tree. */
-export type WorkspaceDirs = {
+type WorkspaceDirs = {
     dirs: string[];
     /** True when a cap stopped the matching, so `dirs` may be incomplete. */
     truncated: boolean;

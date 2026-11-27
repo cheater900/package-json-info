@@ -40,7 +40,7 @@ const GithubTreeSchema = z.object({
     truncated: z.boolean().optional(),
 });
 
-export type GithubTree = {
+type GithubTree = {
     entries: GithubTreeEntry[];
     /** True when GitHub cut the listing short; it caps very large repos. */
     truncated: boolean;
@@ -149,6 +149,6 @@ export async function fetchGithubTree(
     return { entries: data.tree ?? [], truncated: data.truncated === true };
 }
 
-export type GithubRateLimit = z.infer<typeof GithubRateLimitSchema>["rate"];
+type GithubRateLimit = z.infer<typeof GithubRateLimitSchema>["rate"];
 
-export type GithubTreeEntry = NonNullable<z.infer<typeof GithubTreeSchema>["tree"]>[number];
+type GithubTreeEntry = NonNullable<z.infer<typeof GithubTreeSchema>["tree"]>[number];

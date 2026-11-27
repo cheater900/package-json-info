@@ -16,7 +16,7 @@ export type Requester = {
 };
 
 /** One lookup kind: its in-memory cache and the shape its stored value must have. */
-export type LookupDefinition<T> = {
+type LookupDefinition<T> = {
     kind: LookupKind;
     cache: Map<string, Promise<Lookup<T>>>;
     storedSchema: ZodType<T>;

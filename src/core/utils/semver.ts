@@ -1,4 +1,4 @@
-export type SemverTuple = [number, number, number];
+type SemverTuple = [number, number, number];
 
 /** Lookbehind anchors the match at a digit run's start; without it a long digit run costs O(n²). */
 const LEADING_SEMVER = /(?<!\d)(\d+)\.(\d+)\.(\d+)/;

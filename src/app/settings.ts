@@ -11,7 +11,7 @@ import { readStoredJson, writeStoredJson } from "./utils/storage";
 import { isConfigInt } from "../core/utils/configInt";
 import { isProxyUrl } from "../core/utils/url";
 
-export type ColorScheme = "light" | "dark";
+type ColorScheme = "light" | "dark";
 
 const SettingsIntSchema = z.number().refine(isConfigInt);
 
