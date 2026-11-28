@@ -68,6 +68,16 @@ function toPackageInputs(dependencies: DependencyMap | undefined): PackageInput[
     return Object.entries(dependencies ?? {}).map(([name, version]) => ({ name, version }));
 }
 
+/** Heading of the table showing dependency list `list`. */
+export function dependencyListTitle(list: DependencyListId): string {
+    return t(`sections.${list}`);
+}
+
+/** Title of exports and reports of `pkg`: its name, else a placeholder. */
+export function packageTitle(pkg: PackageJson | null): string {
+    return pkg?.name || t("export.untitled");
+}
+
 /** Name + version range of each entry `pkg` declares in dependency list `list`. */
 export function dependencyInputsOf(pkg: PackageJson, list: DependencyListId): PackageInput[] {
     return toPackageInputs(pkg[DEPENDENCY_LIST_FIELDS[list]]);

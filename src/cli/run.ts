@@ -18,7 +18,12 @@ import { renderReportPdf } from "../core/report/renderPdf";
 import type { DependencyListId, DependencyTable } from "../core/types";
 import { splitNameAndRange } from "../core/utils/npmSpec";
 import { readSourceStreamText } from "../core/utils/bytes";
-import { dependencyInputsOf, parsePackageJsonText } from "../core/utils/packageJson";
+import {
+    dependencyInputsOf,
+    dependencyListTitle,
+    packageTitle,
+    parsePackageJsonText,
+} from "../core/utils/packageJson";
 import type { PackageJson } from "../core/utils/packageJson";
 import { settle } from "../core/utils/settle";
 import { DEFAULT_COLUMN_ORDER, DEFAULT_VISIBLE_COLUMNS } from "../core/utils/tableColumns";
@@ -140,7 +145,7 @@ async function fetchTables(
             visibleColumns,
         });
         // Null only once `isCancelled` stops a fetch; none is passed.
-        tables.push({ id, title: t(`sections.${id}`), dependencies: rows! });
+        tables.push({ id, title: dependencyListTitle(id), dependencies: rows! });
     }
     return tables;
 }
@@ -181,7 +186,7 @@ async function execute(options: CliOptions): Promise<CliOutput> {
         throw parsed.error;
     }
     const pkg = parsed.value;
-    const title = pkg.name || t("export.untitled");
+    const title = packageTitle(pkg);
     if (options.report !== undefined) {
         const tables = await fetchTables(pkg, options, new Set(REPORT_COLUMN_KEYS));
         const report = buildReport(

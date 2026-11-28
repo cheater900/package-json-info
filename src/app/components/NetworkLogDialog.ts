@@ -4,6 +4,7 @@ import { t } from "../../core/i18n";
 import { NETWORK_LOG_URL_MAX_LENGTH } from "../constants";
 import { formatByteSize } from "../../core/utils/bytes";
 import { fmtList } from "../../core/utils/dependencyRowFormatting";
+import { columnLabel } from "../../core/utils/tableColumns";
 import { networkLogEntries, networkLogSummary } from "../utils/networkLog";
 import type { NetworkLogEntry } from "../utils/networkLog";
 import { STATE_ICONS } from "./networkStateIcons";
@@ -31,7 +32,7 @@ function formatDependencies(entry: NetworkLogEntry): string {
 }
 
 function formatColumns(entry: NetworkLogEntry): string {
-    return fmtList([...(entry.subject?.columns ?? [])].map((key) => t(`columns.${key}`)));
+    return fmtList([...(entry.subject?.columns ?? [])].map(columnLabel));
 }
 
 function formatSize(entry: NetworkLogEntry): string {

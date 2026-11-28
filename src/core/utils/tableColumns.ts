@@ -3,17 +3,21 @@ import { hasMessage, t } from "../i18n";
 export type ColumnDef = {
     key: string;
     label: string;
-    // Short header label for the "shrink columns by abbreviation" preference.
+    /** Short header label for the "shrink columns by abbreviation" preference. */
     abbreviation: string;
     sortable: boolean;
-    // How this column's cell content renders. Omitted means plain formatted
-    // text (see formatCell). DependenciesTable dispatches on this instead of
-    // hardcoding column keys in its template.
+    /**
+     * How this column's cell content renders. Omitted means plain formatted
+     * text (see formatCell). DependenciesTable dispatches on this instead of
+     * hardcoding column keys in its template.
+     */
     render?: "link" | "button" | "health" | "license";
-    // Whether this column's text can run long enough to need ellipsis
-    // truncation with click-to-expand (e.g. dependency/maintainer lists,
-    // deprecation notices). Dates, numbers, and link/button columns never
-    // set this - their content is always short or isn't text at all.
+    /**
+     * Whether this column's text can run long enough to need ellipsis
+     * truncation with click-to-expand (e.g. dependency/maintainer lists,
+     * deprecation notices). Dates, numbers, and link/button columns never
+     * set this - their content is always short or isn't text at all.
+     */
     truncatable?: boolean;
 };
 
@@ -46,6 +50,11 @@ const COLUMN_SPECS: Omit<ColumnDef, "label" | "abbreviation">[] = [
     { key: "maintainers", sortable: false, truncatable: true },
 ];
 
+/** Translated header label of column `key`. */
+export function columnLabel(key: string): string {
+    return t(`columns.${key}`);
+}
+
 /** Abbreviation from `columnAbbreviations` messages, else label initials. */
 function abbreviationFor(key: string, label: string): string {
     const abbreviationKey = `columnAbbreviations.${key}`;
@@ -53,7 +62,7 @@ function abbreviationFor(key: string, label: string): string {
 }
 
 export const DEPENDENCY_TABLE_COLUMNS: ColumnDef[] = COLUMN_SPECS.map((spec) => {
-    const label = t(`columns.${spec.key}`);
+    const label = columnLabel(spec.key);
     return { ...spec, label, abbreviation: abbreviationFor(spec.key, label) };
 });
 

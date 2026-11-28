@@ -2,7 +2,7 @@
     <div class="filters-panel" role="region" :aria-label="t('filters.open')">
         <div class="filters-panel__sections">
             <fieldset v-for="section in sections" :key="section.id" class="filters-panel__section">
-                <legend>{{ t(`filters.sections.${section.id}`) }}</legend>
+                <legend>{{ healthFilterSectionLabel(section.id) }}</legend>
                 <label class="filters-panel__option">
                     <input
                         type="radio"
@@ -23,7 +23,7 @@
                         :checked="modelValue[section.id] === preset.id"
                         @change="selectPreset(section.id, preset.id)"
                     />
-                    {{ t(`filters.presets.${section.id}.${preset.id}`) }}
+                    {{ healthFilterPresetLabel(section.id, preset.id) }}
                 </label>
             </fieldset>
         </div>

@@ -1,7 +1,12 @@
 import { defineComponent, useId } from "vue";
 import type { PropType } from "vue";
 import { t } from "../../core/i18n";
-import { HEALTH_FILTER_SECTIONS, activeHealthFilterCount } from "../../core/utils/healthFilters";
+import {
+    HEALTH_FILTER_SECTIONS,
+    activeHealthFilterCount,
+    healthFilterPresetLabel,
+    healthFilterSectionLabel,
+} from "../../core/utils/healthFilters";
 import type { FilterSectionId, HealthFilters } from "../../core/utils/healthFilters";
 
 /**
@@ -36,6 +41,8 @@ export default defineComponent({
             radioGroupId,
             sections: HEALTH_FILTER_SECTIONS,
             activeHealthFilterCount,
+            healthFilterSectionLabel,
+            healthFilterPresetLabel,
             selectPreset,
         };
     },

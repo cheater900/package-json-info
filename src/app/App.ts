@@ -1,4 +1,5 @@
 import { ref, computed, useId, defineComponent, nextTick, watch } from "vue";
+import type { Component } from "vue";
 import { useColumnPreferences } from "./composables/useColumnPreferences";
 import { usePackageJsonHistory } from "./composables/usePackageJsonHistory";
 import { usePackageJsonSources } from "./composables/usePackageJsonSources";
@@ -37,6 +38,7 @@ import VueJsonPretty from "vue-json-pretty";
 import "vue-json-pretty/lib/styles.css";
 import appPackageJson from "../../package.json";
 import { JSON_INDENT } from "../core/constants";
+import { dependencyListTitle, packageTitle } from "../core/utils/packageJson";
 import { t } from "../core/i18n";
 import { WORKSPACE_ROOT, workspacePatternsOf } from "../core/utils/workspaces";
 import { isRowRetryable, loadTablesWithRows } from "./utils/packageJsonHistory";
@@ -198,26 +200,29 @@ export default defineComponent({
         loadPackageJsonText(JSON.stringify(appPackageJson, null, JSON_INDENT));
         replaySteps();
 
+        function tableSection(
+            id: DependencyListId,
+            icon: Component,
+            dependencies: DependencyRow[],
+            isLoading: boolean,
+        ) {
+            const hasRetryableRows = dependencies.some(isRowRetryable);
+            return {
+                id,
+                title: dependencyListTitle(id),
+                icon,
+                dependencies,
+                isLoading,
+                hasRetryableRows,
+            };
+        }
+
         const tableSections = computed(() => [
-            {
-                id: "deps" as DependencyListId,
-                title: t("sections.deps"),
-                icon: IconBoxes,
-                dependencies: deps.value,
-                isLoading: isLoadingDeps.value,
-                hasRetryableRows: deps.value.some(isRowRetryable),
-            },
-            {
-                id: "devDeps" as DependencyListId,
-                title: t("sections.devDeps"),
-                icon: IconWrench,
-                dependencies: devDeps.value,
-                isLoading: isLoadingDevDeps.value,
-                hasRetryableRows: devDeps.value.some(isRowRetryable),
-            },
+            tableSection("deps", IconBoxes, deps.value, isLoadingDeps.value),
+            tableSection("devDeps", IconWrench, devDeps.value, isLoadingDevDeps.value),
         ]);
 
-        const exportTitle = computed(() => pkg.value?.name || t("export.untitled"));
+        const exportTitle = computed(() => packageTitle(pkg.value));
         // Export waits for tables and pending columns: the dialog reuses the rows they cache.
         const isLoadingTables = computed(
             () => pendingColumns.value.size > 0 || tableSections.value.some((s) => s.isLoading),

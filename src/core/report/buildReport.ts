@@ -33,8 +33,11 @@ import {
     HEALTH_FILTER_SECTIONS,
     activeHealthFilters,
     filterRowsByHealth,
+    healthFilterPresetLabel,
+    healthFilterSectionLabel,
     isHealthFilterSectionApplicable,
 } from "../utils/healthFilters";
+import { columnLabel } from "../utils/tableColumns";
 import type {
     FilterSectionId,
     HealthFilterSection,
@@ -133,7 +136,7 @@ function list(items: string[]): ReportBlock {
 }
 
 function fieldLabel(key: string): string {
-    return hasMessage(`columns.${key}`) ? t(`columns.${key}`) : t(`report.fields.${key}`);
+    return hasMessage(`columns.${key}`) ? columnLabel(key) : t(`report.fields.${key}`);
 }
 
 /**
@@ -184,7 +187,7 @@ function toReportTable(table: DependencyTable, input: ReportInput, now: Date): R
 function activeFilterLabels(filters: HealthFilters): string[] {
     return activeHealthFilters(filters).map(
         ({ section, preset }) =>
-            `${t(`filters.sections.${section.id}`)}: ${t(`filters.presets.${section.id}.${preset.id}`)}`,
+            `${healthFilterSectionLabel(section.id)}: ${healthFilterPresetLabel(section.id, preset.id)}`,
     );
 }
 
@@ -311,11 +314,11 @@ function sectionBlocks(
     now: Date,
 ): ReportBlock[] {
     const presets = section.presets.map((preset) => ({
-        label: t(`filters.presets.${section.id}.${preset.id}`),
+        label: healthFilterPresetLabel(section.id, preset.id),
         matched: matchesPerTable(section, preset.matches, tables, now),
     }));
     const blocks: ReportBlock[] = [
-        heading(2, t(`filters.sections.${section.id}`)),
+        heading(2, healthFilterSectionLabel(section.id)),
         paragraph(t(`report.definitions.${section.id}`, DEFINITION_PARAMS)),
         {
             kind: "table",

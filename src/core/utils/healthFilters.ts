@@ -1,4 +1,5 @@
 import { BYTES_PER_KB, FILTER_RATIO_MIN_SAMPLE } from "../constants";
+import { t } from "../i18n";
 import { isPackageError } from "../types";
 import type { DependencyListId, DependencyRow, PackageInfo } from "../types";
 import { parseTime, subtractMonths } from "./date";
@@ -239,6 +240,16 @@ export const HEALTH_FILTER_SECTIONS = [
 ] as const satisfies readonly HealthFilterSectionDefinition[];
 
 export type HealthFilterSection = (typeof HEALTH_FILTER_SECTIONS)[number];
+
+/** Translated heading of filter section `sectionId`. */
+export function healthFilterSectionLabel(sectionId: string): string {
+    return t(`filters.sections.${sectionId}`);
+}
+
+/** Translated label of preset `presetId` in filter section `sectionId`. */
+export function healthFilterPresetLabel(sectionId: string, presetId: string): string {
+    return t(`filters.presets.${sectionId}.${presetId}`);
+}
 
 export type FilterSectionId = HealthFilterSection["id"];
 
