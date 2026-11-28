@@ -135,6 +135,10 @@ function list(items: string[]): ReportBlock {
     return { kind: "list", items };
 }
 
+function table(headers: string[], rows: string[][]): ReportBlock {
+    return { kind: "table", headers, rows };
+}
+
 function fieldLabel(key: string): string {
     return hasMessage(`columns.${key}`) ? columnLabel(key) : t(`report.fields.${key}`);
 }
@@ -244,23 +248,22 @@ function failedLookupRows(tables: ReportTable[]): string[][] {
 function coverageBlocks(tables: ReportTable[]): ReportBlock[] {
     const blocks: ReportBlock[] = [
         heading(2, t("report.coverage.title")),
-        {
-            kind: "table",
-            headers: [
+        table(
+            [
                 t("report.coverage.table"),
                 t("report.coverage.rows"),
                 t("report.coverage.fetched"),
                 t("report.coverage.errors"),
                 t("report.coverage.stale"),
             ],
-            rows: tables.map((table) => [
-                table.title,
-                String(table.rowCount),
-                String(table.fetched.length),
-                String(table.errors.length),
-                String(table.fetched.filter((row) => row.staleSince).length),
+            tables.map((reportTable) => [
+                reportTable.title,
+                String(reportTable.rowCount),
+                String(reportTable.fetched.length),
+                String(reportTable.errors.length),
+                String(reportTable.fetched.filter((row) => row.staleSince).length),
             ]),
-        },
+        ),
         paragraph(t("report.coverage.staleNote")),
     ];
     const errors = errorItems(tables);
@@ -269,11 +272,10 @@ function coverageBlocks(tables: ReportTable[]): ReportBlock[] {
     }
     const failed = failedLookupRows(tables);
     if (failed.length > 0) {
-        blocks.push(heading(3, t("report.coverage.failedTitle")), {
-            kind: "table",
-            headers: [t("report.coverage.field"), ...tables.map((table) => table.title)],
-            rows: failed,
-        });
+        blocks.push(
+            heading(3, t("report.coverage.failedTitle")),
+            table([t("report.coverage.field"), ...tables.map(({ title }) => title)], failed),
+        );
     }
     return blocks;
 }
@@ -320,10 +322,9 @@ function sectionBlocks(
     const blocks: ReportBlock[] = [
         heading(2, healthFilterSectionLabel(section.id)),
         paragraph(t(`report.definitions.${section.id}`, DEFINITION_PARAMS)),
-        {
-            kind: "table",
-            headers: [t("report.preset"), ...tables.map((table) => table.title)],
-            rows: presets.map(({ label, matched }) => [
+        table(
+            [t("report.preset"), ...tables.map(({ title }) => title)],
+            presets.map(({ label, matched }) => [
                 label,
                 ...matched.map((rows, i) =>
                     rows === null
@@ -331,7 +332,7 @@ function sectionBlocks(
                         : countCell(rows.length, tables[i].fetched.length),
                 ),
             ]),
-        },
+        ),
     ];
     for (const { label, matched } of presets) {
         if (matched.every((rows) => !rows?.length)) {
