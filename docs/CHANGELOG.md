@@ -332,6 +332,8 @@ Condensed from git history. Newest month first.
 
 #### CLI
 
+- **Mistyped file path** (`./x.json`, `/x`, `dir/package.json`) reports
+  missing file instead of querying npm and reporting missing package.
 - **Pipe or device source** (`/dev/stdin`, `<(...)`) read as file, no
   longer looked up as npm package.
 - **Relative `XDG_CACHE_HOME`** ignored per XDG spec, so cache never lands

@@ -229,6 +229,8 @@ Markdown to stdout, with default visible columns.
   directory (reads its `package.json`, regular file only),
   http(s) URL (repo URLs resolve to their package.json, as in web app) or
   npm spec (`name` or `name@version`). UTF-8 BOM in file is dropped.
+  Missing source shaped like path (`./x`, `/x`, `dir/x`) exits 1 with
+  missing-file error, no registry request.
 - **Pipe-safe output**: control characters and bidi controls from
   registry data and package.json are stripped before printing; piping into `head` exits
   clean.

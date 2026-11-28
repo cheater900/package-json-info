@@ -1,6 +1,6 @@
 import { open, writeFile } from "node:fs/promises";
 import { constants, createReadStream, statSync } from "node:fs";
-import { join } from "node:path";
+import { isAbsolute, join } from "node:path";
 import { Readable } from "node:stream";
 import { bindCore } from "./coreBinding";
 import { REPORT_KIND_MARKDOWN, USAGE, parseOptions } from "./options";
@@ -52,6 +52,16 @@ const TERMINAL_CONTROL_CHARS =
 
 const COLUMN_KEYS = DEFAULT_COLUMN_ORDER.filter((key) => DEFAULT_VISIBLE_COLUMNS.has(key));
 
+/**
+ * True when `name` can only mean a file path: npm names never start with
+ * "." or "/" and hold "/" only after an "@scope". A mistyped path then
+ * reports a missing file instead of a missing npm package.
+ */
+function isPathLike(name: string): boolean {
+    const hasUnscopedSlash = name.includes("/") && !name.startsWith("@");
+    return name.startsWith(".") || isAbsolute(name) || hasUnscopedSlash || name.includes("\\");
+}
+
 /** Reads `text` from `load`; a null source becomes an error naming what was not found. */
 async function textOf(load: Promise<LoadedSource | null>, notFoundMessage: string) {
     const source = await load;
@@ -89,9 +99,10 @@ async function readRegularTextFile(path: string): Promise<string> {
 
 /**
  * Existing dir -> its package.json, other existing path -> file, http(s) URL
- * -> URL, anything else -> npm spec. An existing path never falls through to
- * the npm spec: `my-app/` would load an unrelated registry package of that
- * name, and a pipe (`/dev/stdin`, `<(cat package.json)`) is no regular file.
+ * -> URL, missing path-like source -> file error, anything else -> npm
+ * spec. An existing path never falls through to the npm spec: `my-app/`
+ * would load an unrelated registry package of that name, and a pipe
+ * (`/dev/stdin`, `<(cat package.json)`) is no regular file.
  * Only a path the user names may be a pipe or device.
  */
 function readSource(source: string): Promise<string> {
@@ -106,6 +117,9 @@ function readSource(source: string): Promise<string> {
         return textOf(fetchUrlSource(source), t("errors.urlNotFound"));
     }
     const { name, range } = splitNameAndRange(source) ?? { name: source, range: "" };
+    if (isPathLike(name)) {
+        throw new Error(t("cli.fileNotFound", { path: source }));
+    }
     return textOf(
         fetchDependencySource({ name, version: range }),
         t("errors.dependencyNotFound", { name }),

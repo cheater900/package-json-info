@@ -141,17 +141,36 @@ describe("source dispatch", () => {
 });
 
 describe("load failures", () => {
-    it("exits 1 for unknown npm package", async () => {
-        stubFetchByUrl({});
+    it.each(["no-such-pkg", "@scope/no-such-pkg"])(
+        "exits 1 for unknown npm package %s",
+        async (name) => {
+            stubFetchByUrl({});
 
-        const result = await runCli(["no-such-pkg"]);
+            const result = await runCli([name]);
 
-        expect(result).toEqual({
-            code: EXIT_LOAD_FAILURE,
-            stdout: "",
-            stderr: 'Could not find package.json data for "no-such-pkg".\n',
-        });
-    });
+            expect(result).toEqual({
+                code: EXIT_LOAD_FAILURE,
+                stdout: "",
+                stderr: `Could not find package.json data for "${name}".\n`,
+            });
+        },
+    );
+
+    it.each(["./missing.json", "../missing", "/no/such/package.json", "dir/package.json"])(
+        "exits 1 naming missing file %s without registry request",
+        async (source) => {
+            const fetchMock = stubFetchByUrl({});
+
+            const result = await runCli([source]);
+
+            expect(result).toEqual({
+                code: EXIT_LOAD_FAILURE,
+                stdout: "",
+                stderr: `No such file or directory: ${source}\n`,
+            });
+            expect(fetchMock).not.toHaveBeenCalled();
+        },
+    );
 
     it("exits 1 for URL 404", async () => {
         stubFetchByUrl({});
