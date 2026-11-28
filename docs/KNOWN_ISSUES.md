@@ -27,10 +27,6 @@ fixing live in [NOTES.md](NOTES.md).
 - **Proxy prefix without trailing `/`** (`https://p.example` + target)
   builds broken host such as `p.examplehttps`. Requests fail; no real TLD
   matches.
-- **Dev-only `npm audit` findings**: moderate advisories in
-  `@vue/test-utils` -> js-beautify -> editorconfig/minimatch/glob chain.
-  Not in bundle. `npm audit fix --force` downgrades `@vue/test-utils`;
-  wait for upstream fix or add `overrides`.
 - **Existing CLI cache dir keeps its permissions.** Owner and mode are not
   checked; matters only when `XDG_CACHE_HOME` points at shared location,
   which is user's own config.

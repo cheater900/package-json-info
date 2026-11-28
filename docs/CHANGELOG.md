@@ -417,6 +417,9 @@ Condensed from git history. Newest month first.
 
 #### Tooling
 
+- **npm `overrides`** pin `glob` ^14.0.6 + `minimatch` ^11.0.9 under
+  `@vue/test-utils` -> js-beautify, clearing moderate dev-only advisories
+  GHSA-3g3m-2fjr-6pw4 + GHSA-g3hv-75wg-m249.
 - **`.env` files** ignored by git.
 
 ### Refactors
