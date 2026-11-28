@@ -8,7 +8,7 @@ import {
 } from "../utils/workspaces";
 import type { RepoRef, WorkspaceContext } from "../utils/workspaces";
 import { fetchGithubTree, GITHUB_ENTRY_FILE, githubRawFileUrl } from "./github";
-import { fetchIfFound, fetchText, readSourceText } from "./http";
+import { fetchIfFound, readSourceText } from "./http";
 
 /** Invalid JSON reads as "no package.json"; the loader reports the syntax error itself. */
 function parseJsonOrNull(text: string): unknown {
@@ -78,13 +78,18 @@ export async function fetchWorkspaceContext(
 }
 
 /**
- * Raw package.json text of one workspace folder, or of the repo root.
- * Throws when missing. The branch is encoded: one from a blob or tree URL
- * may hold "#" or "%".
+ * Raw package.json text of one workspace folder, or of the repo root; null
+ * when missing (404). Other failures throw with their own reason (rate
+ * limit, timeout, size cap). The branch is encoded: one from a blob or tree
+ * URL may hold "#" or "%".
  */
-export function fetchWorkspacePackageJson(repo: RepoRef, path: string): Promise<string> {
+export async function fetchWorkspacePackageJson(
+    repo: RepoRef,
+    path: string,
+): Promise<string | null> {
     const filePath = path === WORKSPACE_ROOT ? PACKAGE_JSON_FILE : `${path}/${PACKAGE_JSON_FILE}`;
-    return fetchText(
+    const response = await fetchIfFound(
         githubRawFileUrl(repo.owner, repo.repo, encodeURIComponent(repo.branch), filePath),
     );
+    return response ? readSourceText(response) : null;
 }

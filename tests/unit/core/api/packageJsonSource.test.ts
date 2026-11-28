@@ -6,7 +6,9 @@ import {
 } from "../../../../src/core/api/packageJsonSource";
 import { HttpError } from "../../../../src/core/api/http";
 import {
+    HTTP_STATUS,
     jsonResponse,
+    statusResponse,
     stubFetchByUrl,
     stubFetchWith,
     textResponse,
@@ -118,5 +120,11 @@ describe("fetchWorkspaceSource", () => {
             text: '{"name":"a"}',
             workspace: { ...WORKSPACE_CONTEXT, current: "packages/a" },
         });
+    });
+
+    it("returns null for missing workspace package.json", async () => {
+        stubFetchWith(() => statusResponse(HTTP_STATUS.notFound));
+
+        expect(await fetchWorkspaceSource(WORKSPACE_CONTEXT, "packages/gone")).toBeNull();
     });
 });

@@ -331,9 +331,18 @@ describe("workspaces", () => {
         await loadWorkspace(rootWorkspaceContext, "packages/gone");
 
         expect(loadError.value).toBe(
-            'Could not load the package.json of workspace "packages/gone".',
+            'Could not find a package.json in workspace "packages/gone".',
         );
         expect(loadPackageJsonText).not.toHaveBeenCalled();
+    });
+
+    it("loadWorkspace shows failure reason other than missing file", async () => {
+        stubFetchWith(() => statusResponse(HTTP_STATUS.tooManyRequests));
+        const { loadWorkspace, loadError } = setup();
+
+        await loadWorkspace(rootWorkspaceContext, "packages/a");
+
+        expect(loadError.value).toBe("Request failed with status 429");
     });
 });
 

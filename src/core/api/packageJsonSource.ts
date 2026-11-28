@@ -54,13 +54,11 @@ export function fetchDependencySource({
     return asSource(fetchPackageJsonForVersion(name, version));
 }
 
-/** Another workspace of the same monorepo; the workspace list carries over. */
+/** Another workspace of the same monorepo; the workspace list carries over. Null when missing. */
 export async function fetchWorkspaceSource(
     context: WorkspaceContext,
     path: string,
-): Promise<LoadedSource> {
-    return {
-        text: await fetchWorkspacePackageJson(context.repo, path),
-        workspace: { ...context, current: path },
-    };
+): Promise<LoadedSource | null> {
+    const text = await fetchWorkspacePackageJson(context.repo, path);
+    return text == null ? null : { text, workspace: { ...context, current: path } };
 }

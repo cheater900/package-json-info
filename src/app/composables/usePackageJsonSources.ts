@@ -152,12 +152,13 @@ export function usePackageJsonSources(
         });
     }
 
-    /** Loads another workspace of the same monorepo; the workspace list carries over. */
+    /**
+     * Loads another workspace of the same monorepo; the workspace list
+     * carries over. A failure other than a missing file shows its own reason.
+     */
     function loadWorkspace(context: WorkspaceContext, path: string) {
-        const message = t("errors.workspaceNotFound", { path });
         return loadFromSource(() => fetchWorkspaceSource(context, path), {
-            emptyMessage: message,
-            failureMessage: message,
+            emptyMessage: t("errors.workspaceNotFound", { path }),
             source: { kind: "workspace", path },
         });
     }

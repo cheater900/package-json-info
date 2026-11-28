@@ -207,10 +207,16 @@ describe("fetchWorkspacePackageJson", () => {
         );
     });
 
-    it("throws for missing workspace package.json", async () => {
+    it("returns null for missing workspace package.json", async () => {
         stubFetchWith(() => statusResponse(HTTP_STATUS.notFound));
 
-        await expect(fetchWorkspacePackageJson(monorepoRef, "packages/gone")).rejects.toThrow();
+        expect(await fetchWorkspacePackageJson(monorepoRef, "packages/gone")).toBeNull();
+    });
+
+    it("throws HTTP status for other failures", async () => {
+        stubFetchWith(() => statusResponse(HTTP_STATUS.tooManyRequests));
+
+        await expect(fetchWorkspacePackageJson(monorepoRef, "packages/a")).rejects.toThrow(/429/);
     });
 
     it("throws for endless workspace package.json", async () => {

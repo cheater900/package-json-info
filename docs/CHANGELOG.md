@@ -263,6 +263,9 @@ Condensed from git history. Newest month first.
 
 #### Input and loading
 
+- **Workspace load failure** shows its own reason (rate limit, timeout,
+  size cap). Only missing `package.json` (404) shows workspace not-found
+  message.
 - **URL input sync** passes absolute URL to `history.replaceState`, so it
   works when app is served under path starting with `//`.
 - **Workspace raw file URLs** encode branch, so ref holding `#` or `%`
