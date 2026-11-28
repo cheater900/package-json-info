@@ -248,6 +248,9 @@ Condensed from git history. Newest month first.
 
 #### Source tree
 
+- **Tarball root folder** dropped whatever its name, as npm does.
+  DefinitelyTyped tarballs (`@types/node` wraps files in `node/`) no
+  longer show extra top folder.
 - **PAX global header** `g` skipped, no longer drops pending long path.
   Tar typeflag `X` named Solaris extended header.
 - **Tarball response** without body reports corrupt tarball, not raw

@@ -22,8 +22,12 @@ export type SourceTree = {
     readFile: (path: string) => Promise<string>;
 };
 
-/** npm tarballs wrap every entry under a single top-level "package/" directory. */
-const NPM_TARBALL_ROOT = /^package\//;
+/**
+ * npm tarballs wrap every entry in one top-level folder, mostly "package/"
+ * but named after the package in DefinitelyTyped ones ("node/" for
+ * @types/node). npm drops that first segment whatever its name.
+ */
+const NPM_TARBALL_ROOT = /^[^/]*\//;
 
 function fileTooLargeError(): Error {
     return new Error(t("errors.fileTooLarge", { megabytes: MAX_VIEWED_FILE_BYTES / BYTES_PER_MB }));

@@ -57,6 +57,23 @@ describe("fetchSourceTree - npm provider", () => {
         expect(tree[0].path).toBe("index.js");
     });
 
+    it("strips root folder named other than package/", async () => {
+        const tarball = gzipToArrayBuffer(
+            new Uint8Array(
+                buildTar([
+                    { type: "directory", name: "node/" },
+                    { name: "node/index.d.ts", content: "x" },
+                ]),
+            ),
+        );
+        stubFetchWith(() => binaryResponse(tarball));
+
+        const { tree, readFile } = await fetchSourceTree(NPM_TREE_REF);
+
+        expect(tree.map((node) => node.path)).toEqual(["index.d.ts"]);
+        expect(await readFile("index.d.ts")).toBe("x");
+    });
+
     it("reads file listed under repeated slashes by normalized path", async () => {
         const tarball = buildNpmTarball({ "/lib//a.js": "a" });
         stubFetchWith(() => binaryResponse(tarball));
