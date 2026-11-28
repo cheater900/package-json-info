@@ -40,12 +40,15 @@ export const EXIT_BAD_ARGUMENTS = 2;
 const USAGE_HINT = `${t("cli.usageHint")}\n`;
 
 /**
- * C0 + DEL + C1 control chars but tab and newline. Registry and package.json
- * text is untrusted; raw, its escape sequences could rewrite the terminal
- * (hide lines, set clipboard via OSC 52, spoof links).
+ * C0 + DEL + C1 control chars but tab and newline, plus bidi controls (ALM,
+ * LRM, RLM, embeddings, overrides, isolates). Registry and package.json text
+ * is untrusted; raw, its escape sequences could rewrite the terminal (hide
+ * lines, set clipboard via OSC 52, spoof links) and its bidi controls could
+ * reorder what a line shows (Trojan Source). RTL letters stay.
  */
-// oxlint-disable-next-line no-control-regex
-const TERMINAL_CONTROL_CHARS = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g;
+const TERMINAL_CONTROL_CHARS =
+    // oxlint-disable-next-line no-control-regex
+    /[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
 
 const COLUMN_KEYS = DEFAULT_COLUMN_ORDER.filter((key) => DEFAULT_VISIBLE_COLUMNS.has(key));
 

@@ -349,6 +349,9 @@ Condensed from git history. Newest month first.
 
 #### CLI
 
+- **Bidi controls** (U+061C, U+200E-200F, U+202A-202E, U+2066-2069)
+  from package data are stripped from CLI output too, so hostile text
+  cannot reorder what terminal line shows (Trojan Source).
 - **Directory source** reads its `package.json` only as regular file.
   Repo cannot plant FIFO or symlink to `/dev/tty` there to hang CLI past
   any timeout; exits 1. File path named directly may still be pipe or

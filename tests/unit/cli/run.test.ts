@@ -273,6 +273,20 @@ describe("table output", () => {
         expect(stdout.split("\n")[0]).toBe("# a\tbcde");
     });
 
+    it("strips bidi controls + keeps RTL letters", async () => {
+        stubFetchByUrl({});
+        const path = await writePackageJson(
+            JSON.stringify({
+                name: "a\u202eb\u2066c\u2069d\u200ee\u200ff\u061cg\u05d0",
+                dependencies: {},
+            }),
+        );
+
+        const { stdout } = await runCli([path]);
+
+        expect(stdout.split("\n")[0]).toBe("# abcdefg\u05d0");
+    });
+
     it("strips terminal control chars from error output", async () => {
         stubFetchByUrl({});
 

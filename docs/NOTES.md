@@ -12,9 +12,6 @@ Gaps and decisions audits left open. Not planned yet; item moves to
   base-uri 'none'; frame-ancestors 'none'`. `connect-src` must stay open
   (`https: http:`): URL input, tarball URLs and CORS proxy can be any URL.
   Without CSP, XSS could use decrypted GitHub token.
-- **CLI keeps bidi and zero-width characters** (U+202A-202E,
-  U+2066-2069) from package data, so hostile text can spoof terminal
-  output (Trojan Source). Stripping changes output.
 - **CSV skips full-width formula starts** (`＝＋－＠`). Unclear whether
   Excel runs them as formulas in CSV import; prefix would be defense in
   depth only.
