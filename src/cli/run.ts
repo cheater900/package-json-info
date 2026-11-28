@@ -1,4 +1,4 @@
-import { writeFile } from "node:fs/promises";
+import { open, writeFile } from "node:fs/promises";
 import { constants, createReadStream, statSync } from "node:fs";
 import { join } from "node:path";
 import { Readable } from "node:stream";
@@ -59,13 +59,29 @@ async function textOf(load: Promise<LoadedSource | null>, notFoundMessage: strin
 }
 
 /**
- * Text of file `path`, capped and BOM-free like a fetched source (see
+ * Text of `stream`, capped and BOM-free like a fetched source (see
  * readSourceStreamText). The cast bridges `node:stream/web` and DOM stream
  * types, which differ only in typing: root tsconfig checks the CLI with DOM lib.
  */
-function readTextFile(path: string): Promise<string> {
-    const stream = Readable.toWeb(createReadStream(path)) as ReadableStream<Uint8Array>;
-    return readSourceStreamText(stream);
+function readStreamText(stream: Readable): Promise<string> {
+    return readSourceStreamText(Readable.toWeb(stream) as ReadableStream<Uint8Array>);
+}
+
+/**
+ * Text of `path` when it is a regular file. A directory's package.json comes
+ * from the repo, which can plant it as FIFO or as symlink to /dev/tty or
+ * /dev/stdin: reading would block forever, past any fetch timeout.
+ * O_NONBLOCK lets open return for a FIFO without writer, so fstat can refuse
+ * it; regular files ignore the flag. Checking the open fd leaves no
+ * stat-then-open race.
+ */
+async function readRegularTextFile(path: string): Promise<string> {
+    const file = await open(path, constants.O_RDONLY | (constants.O_NONBLOCK ?? 0));
+    if (!(await file.stat()).isFile()) {
+        await file.close();
+        throw new Error(t("cli.notRegularFile", { path }));
+    }
+    return readStreamText(file.createReadStream());
 }
 
 /**
@@ -73,14 +89,15 @@ function readTextFile(path: string): Promise<string> {
  * -> URL, anything else -> npm spec. An existing path never falls through to
  * the npm spec: `my-app/` would load an unrelated registry package of that
  * name, and a pipe (`/dev/stdin`, `<(cat package.json)`) is no regular file.
+ * Only a path the user names may be a pipe or device.
  */
 function readSource(source: string): Promise<string> {
     const stats = statSync(source, { throwIfNoEntry: false });
     if (stats?.isDirectory()) {
-        return readTextFile(join(source, PACKAGE_JSON_FILE));
+        return readRegularTextFile(join(source, PACKAGE_JSON_FILE));
     }
     if (stats) {
-        return readTextFile(source);
+        return readStreamText(createReadStream(source));
     }
     if (isHttpUrl(source)) {
         return textOf(fetchUrlSource(source), t("errors.urlNotFound"));

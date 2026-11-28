@@ -349,6 +349,10 @@ Condensed from git history. Newest month first.
 
 #### CLI
 
+- **Directory source** reads its `package.json` only as regular file.
+  Repo cannot plant FIFO or symlink to `/dev/tty` there to hang CLI past
+  any timeout; exits 1. File path named directly may still be pipe or
+  device.
 - **Terminal control characters** (ESC, BEL, C1) from registry data and
   package.json are stripped from CLI output, so hostile package text
   cannot drive terminal (OSC 52 clipboard write, hidden lines).

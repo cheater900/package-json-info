@@ -180,16 +180,32 @@ describe("load failures", () => {
         expect(result.stderr).toMatch(/^Invalid package\.json: dependencies: /);
     });
 
-    it("exits 1 for package.json symlinked to /dev/zero", async () => {
-        await symlink("/dev/zero", join(tempDir, "package.json"));
-
-        const result = await runCli([tempDir]);
+    it("exits 1 for /dev/zero path past size cap", async () => {
+        const result = await runCli(["/dev/zero"]);
 
         expect(result).toEqual({
             code: EXIT_LOAD_FAILURE,
             stdout: "",
             stderr: "This package.json is larger than 10 MB, too large to load.\n",
         });
+    });
+
+    it.each([
+        ["FIFO", (path: string) => execFileSync("mkfifo", [path])],
+        ["symlink to /dev/zero", (path: string) => symlink("/dev/zero", path)],
+    ])("exits 1 for directory package.json as %s", async (_kind, plant) => {
+        const fetchMock = stubFetchByUrl({});
+        const path = join(tempDir, "package.json");
+        await plant(path);
+
+        const result = await runCli([tempDir]);
+
+        expect(result).toEqual({
+            code: EXIT_LOAD_FAILURE,
+            stdout: "",
+            stderr: `${path} is not a regular file.\n`,
+        });
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 
     it("reads file of MAX_SOURCE_TEXT_BYTES", async () => {

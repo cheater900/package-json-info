@@ -226,7 +226,7 @@ portrait; long lists and tables flow onto next pages.
 Markdown to stdout, with default visible columns.
 
 - **Source**: existing file path (also pipe or device, e.g. `/dev/stdin`),
-  directory (reads its `package.json`),
+  directory (reads its `package.json`, regular file only),
   http(s) URL (repo URLs resolve to their package.json, as in web app) or
   npm spec (`name` or `name@version`). UTF-8 BOM in file is dropped.
 - **Pipe-safe output**: control characters from registry data and

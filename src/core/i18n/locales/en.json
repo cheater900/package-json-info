@@ -461,6 +461,7 @@
         "unknownFormat": "Unknown format \"{format}\". Valid formats: {formats}.",
         "unknownReport": "Unknown report \"{report}\". Valid reports: {reports}.",
         "outputWithoutFile": "--output needs --format or --report pdf.",
+        "notRegularFile": "{path} is not a regular file.",
         "invalidProxyUrl": "Invalid proxy URL: expected an http(s) URL without user:pass@."
     },
     "config": {
