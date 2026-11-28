@@ -399,6 +399,9 @@ Condensed from git history. Newest month first.
 
 #### Package data
 
+- **Repo URL over 2,048 characters** yields no repo slug. GitLab subgroup
+  pattern scanned crafted registry `repository` URL repeating
+  `gitlab.com/` in quadratic time: 88 KB froze tab or CLI for 5 s.
 - **Semver regex** anchored at digit-run start to stop quadratic scan.
 
 #### Drill-down and history

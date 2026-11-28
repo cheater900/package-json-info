@@ -1,4 +1,4 @@
-import { GITHUB_HOST, GITLAB_HOST, SUPPORTED_REPO_HOSTS } from "../constants";
+import { GITHUB_HOST, GITLAB_HOST, MAX_REPO_URL_LENGTH, SUPPORTED_REPO_HOSTS } from "../constants";
 
 /**
  * A parsed `{ host, owner, repo }` reference to a source code repository.
@@ -81,6 +81,9 @@ export function normaliseRepoUrl(raw: string | undefined): string | null {
  * git+https://, git://, ssh://git@, git@host:owner/repo, github:owner/repo.
  */
 export function parseRepoSlug(raw: string): RepoSlug | null {
+    if (raw.length > MAX_REPO_URL_LENGTH) {
+        return null;
+    }
     const normalised = normaliseRepoUrl(raw)
         ?.replace(/^git@([^:]+):/, "https://$1/")
         .replace(/^github:/, `https://${GITHUB_HOST}/`);

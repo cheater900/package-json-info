@@ -11,6 +11,12 @@ export const GITLAB_HOST = "gitlab.com";
 export const CODEBERG_HOST = "codeberg.org";
 /** Repo hosts the app can read stars and a raw package.json from. */
 export const SUPPORTED_REPO_HOSTS = [GITHUB_HOST, GITLAB_HOST, CODEBERG_HOST];
+/**
+ * Longest repo URL parsed for a slug; real ones stay far below it. The
+ * GitLab subgroup pattern costs O(n²) on a crafted URL that repeats the
+ * host and never matches, and registry `repository` text is untrusted.
+ */
+export const MAX_REPO_URL_LENGTH = 2048;
 
 export const GITHUB_API_URL = "https://api.github.com";
 export const GITHUB_RAW_URL = "https://raw.githubusercontent.com";

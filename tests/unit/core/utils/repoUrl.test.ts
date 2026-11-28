@@ -107,6 +107,13 @@ describe("parseRepoSlug", () => {
         expect(parseRepoSlug("")).toBeNull();
         expect(parseRepoSlug("https://bitbucket.org/owner/repo")).toBeNull();
     });
+
+    it("rejects long URL repeating GitLab host in linear time", () => {
+        const start = performance.now();
+
+        expect(parseRepoSlug(`${"gitlab.com/".repeat(100_000)}!`)).toBeNull();
+        expect(performance.now() - start).toBeLessThan(1000);
+    });
 });
 
 describe("normaliseRepoUrl", () => {
