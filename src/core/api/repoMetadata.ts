@@ -12,6 +12,7 @@ import {
     HTTP_NOT_FOUND,
     MS_PER_DAY,
 } from "../constants";
+import type { PackageInfo } from "../types";
 import { lenient } from "../utils/lenient";
 import type { RepoSlug } from "../utils/repoUrl";
 import { githubRepoApiUrl, parseGithubAnswer } from "./github";
@@ -36,17 +37,12 @@ const GitlabProjectSchema = z.object({ star_count: lenient(z.number()) }).catch(
 
 const CodebergRepoSchema = z.object({ stars_count: lenient(z.number()) }).catch({});
 
-export type RepoIssueCounts = {
-    openPRs: number | null;
-    closedPRs: number | null;
-    openIssues: number | null;
-    closedIssues: number | null;
-};
+export type RepoIssueCounts = Pick<
+    PackageInfo,
+    "openPRs" | "closedPRs" | "openIssues" | "closedIssues"
+>;
 
-export type RepoCommitActivity = {
-    lastCommitDate: string | null;
-    commitsLastYear: number | null;
-};
+export type RepoCommitActivity = Pick<PackageInfo, "lastCommitDate" | "commitsLastYear">;
 
 type StarsFetcher = (
     slug: RepoSlug,

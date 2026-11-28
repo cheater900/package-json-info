@@ -17,6 +17,16 @@ export function pinnedVersionOf(range: string): string | undefined {
     return parseLeadingSemver(range)?.join(".");
 }
 
+/** Leading semver of `declared` and of `latest`; null when either is missing or has none. */
+function parseVersionPair(
+    declared: string | null | undefined,
+    latest: string | null | undefined,
+): [SemverTuple, SemverTuple] | null {
+    const declaredSemver = declared ? parseLeadingSemver(declared) : null;
+    const latestSemver = latest ? parseLeadingSemver(latest) : null;
+    return declaredSemver && latestSemver ? [declaredSemver, latestSemver] : null;
+}
+
 /** Compares two parsed semver tuples: negative if `a` < `b`, positive if `a` > `b`, 0 if equal. */
 export function compareSemver(a: SemverTuple, b: SemverTuple): number {
     for (let i = 0; i < a.length; i++) {
@@ -42,15 +52,8 @@ export function isVersionOutdated(
     declared: string | null | undefined,
     latest: string | null | undefined,
 ): boolean | null {
-    if (!declared || !latest) {
-        return null;
-    }
-    const declaredSemver = parseLeadingSemver(declared);
-    const latestSemver = parseLeadingSemver(latest);
-    if (!declaredSemver || !latestSemver) {
-        return null;
-    }
-    return compareSemver(declaredSemver, latestSemver) < 0;
+    const versions = parseVersionPair(declared, latest);
+    return versions ? compareSemver(...versions) < 0 : null;
 }
 
 /**
@@ -59,10 +62,10 @@ export function isVersionOutdated(
  * @returns 0 when level or ahead, or null when either side has no leading semver.
  */
 export function majorVersionsBehind(range: string, latest: string | null): number | null {
-    const declaredSemver = parseLeadingSemver(range);
-    const latestSemver = latest ? parseLeadingSemver(latest) : null;
-    if (!declaredSemver || !latestSemver) {
+    const versions = parseVersionPair(range, latest);
+    if (!versions) {
         return null;
     }
-    return Math.max(0, latestSemver[0] - declaredSemver[0]);
+    const [[declaredMajor], [latestMajor]] = versions;
+    return Math.max(0, latestMajor - declaredMajor);
 }
