@@ -14,7 +14,7 @@ import {
     discardBody,
     fetchWithTimeout,
     findFirstFound,
-    HttpError,
+    requireOk,
 } from "./http";
 import type { HttpHeaders, RequestSubject } from "./http";
 
@@ -78,14 +78,11 @@ export async function fetchGithubRateLimit(token: string): Promise<GithubRateLim
     const response = await fetchWithTimeout(GITHUB_RATE_LIMIT_URL, {
         headers: githubHeaders(token),
     });
-    if (!response.ok) {
+    if (response.status === HTTP_UNAUTHORIZED) {
         discardBody(response);
-        if (response.status === HTTP_UNAUTHORIZED) {
-            return null;
-        }
-        throw new HttpError(response.status);
+        return null;
     }
-    const { rate } = parseGithubAnswer(GithubRateLimitSchema, await response.json());
+    const { rate } = parseGithubAnswer(GithubRateLimitSchema, await requireOk(response).json());
     return { limit: rate.limit, remaining: rate.remaining };
 }
 
@@ -93,10 +90,13 @@ export function githubRepoApiUrl(owner: string, repo: string): string {
     return `${GITHUB_API_URL}/repos/${owner}/${repo}`;
 }
 
-/** Raw file URL. `path` is URL-encoded folder by folder; `ref` goes in as given. */
+/**
+ * Raw file URL. `path` is URL-encoded folder by folder, `ref` whole: a ref
+ * from a blob or tree URL may hold "/", "#" or "%".
+ */
 export function githubRawFileUrl(owner: string, repo: string, ref: string, path: string): string {
     const encodedPath = path.split("/").map(encodeURIComponent).join("/");
-    return `${GITHUB_RAW_URL}/${owner}/${repo}/${ref}/${encodedPath}`;
+    return `${GITHUB_RAW_URL}/${owner}/${repo}/${encodeURIComponent(ref)}/${encodedPath}`;
 }
 
 /**
@@ -136,15 +136,14 @@ export async function fetchGithubTree(
     ref: string,
     subject: RequestSubject | null = null,
 ): Promise<GithubTree> {
-    const response = await fetchWithTimeout(
-        `${githubRepoApiUrl(owner, repo)}/git/trees/${encodeURIComponent(ref)}?recursive=1`,
-        { headers: githubHeaders() },
-        subject,
+    const response = requireOk(
+        await fetchWithTimeout(
+            `${githubRepoApiUrl(owner, repo)}/git/trees/${encodeURIComponent(ref)}?recursive=1`,
+            { headers: githubHeaders() },
+            subject,
+        ),
+        (status) => new Error(t("errors.repoTreeFetch", { status })),
     );
-    if (!response.ok) {
-        discardBody(response);
-        throw new Error(t("errors.repoTreeFetch", { status: response.status }));
-    }
     const data = parseGithubAnswer(GithubTreeSchema, await response.json());
     return { entries: data.tree ?? [], truncated: data.truncated === true };
 }

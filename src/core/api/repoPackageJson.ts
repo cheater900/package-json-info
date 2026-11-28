@@ -12,7 +12,7 @@ import { t } from "../i18n";
 import { parseRepoSlug, repoWebUrl } from "../utils/repoUrl";
 import type { RepoSlug } from "../utils/repoUrl";
 import { githubRawFileUrl } from "./github";
-import { fetchIfFound, findFirstFound, readSourceText } from "./http";
+import { fetchSourceTextIfFound, findFirstFound, readSourceText } from "./http";
 
 /** A repo's package.json, with where it was found. */
 type RepoPackageJson = {
@@ -88,12 +88,10 @@ async function fetchGithubFile(
     { refPath, rootRef }: GithubFileTarget,
 ): Promise<RepoPackageJson | null> {
     const [ref, ...path] = refPath;
-    const url = githubRawFileUrl(slug.owner, slug.repo, encodeURIComponent(ref), path.join("/"));
-    const response = await fetchIfFound(url);
-    if (!response) {
-        return null;
-    }
-    return { text: await readSourceText(response), slug, branch: rootRef };
+    const text = await fetchSourceTextIfFound(
+        githubRawFileUrl(slug.owner, slug.repo, ref, path.join("/")),
+    );
+    return text == null ? null : { text, slug, branch: rootRef };
 }
 
 /**

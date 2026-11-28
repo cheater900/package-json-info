@@ -45,16 +45,32 @@ export function sourceTooLargeMessage(): string {
 }
 
 /**
- * UTF-8 text of a package.json or pnpm-workspace.yaml stream, without a
- * leading BOM. Throws once it passes MAX_SOURCE_TEXT_BYTES: the URL host or a
- * symlinked file (`/dev/zero`) picks the size.
+ * UTF-8 text of `stream`, without a leading BOM. Throws `tooLargeError()`
+ * once it passes `maxBytes` (see readBytesUpTo).
  */
-export async function readSourceStreamText(stream: ReadableStream<Uint8Array>): Promise<string> {
-    const bytes = await readBytesUpTo(stream, MAX_SOURCE_TEXT_BYTES);
+export async function readStreamTextUpTo(
+    stream: ReadableStream<Uint8Array>,
+    maxBytes: number,
+    tooLargeError: () => Error,
+): Promise<string> {
+    const bytes = await readBytesUpTo(stream, maxBytes);
     if (!bytes) {
-        throw new Error(sourceTooLargeMessage());
+        throw tooLargeError();
     }
     return new TextDecoder().decode(bytes);
+}
+
+/**
+ * Text of a package.json or pnpm-workspace.yaml stream, capped at
+ * MAX_SOURCE_TEXT_BYTES: the URL host or a symlinked file (`/dev/zero`)
+ * picks the size.
+ */
+export function readSourceStreamText(stream: ReadableStream<Uint8Array>): Promise<string> {
+    return readStreamTextUpTo(
+        stream,
+        MAX_SOURCE_TEXT_BYTES,
+        () => new Error(sourceTooLargeMessage()),
+    );
 }
 
 /** Byte count as KB, one decimal. */

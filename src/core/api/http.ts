@@ -167,8 +167,9 @@ function measuredResponse(response: Response, handles: readonly RequestHandle[])
 
 /**
  * `fetch` aborted after `fetchTimeoutMs` setting, so a stalled server can't
- * hang the app, or once `init.signal` aborts. Goes through the proxy unless it carries an Authorization
- * header: a token must only ever reach its own API host. Throws when such
+ * hang the app, or once `init.signal` aborts. Goes through the proxy unless
+ * it carries an Authorization header: a token must only ever reach its own
+ * API host. Throws when such
  * a request targets any origin but the GitHub API. Observers see `url`,
  * not the proxied one, tagged with `subject`.
  */
@@ -210,6 +211,21 @@ export async function fetchWithTimeout(
 }
 
 /**
+ * `response` when 2xx. Else discards its body and throws `toError(status)`,
+ * an HttpError unless the caller names its own.
+ */
+export function requireOk(
+    response: Response,
+    toError: (status: number) => Error = (status) => new HttpError(status),
+): Response {
+    if (response.ok) {
+        return response;
+    }
+    discardBody(response);
+    throw toError(response.status);
+}
+
+/**
  * 2xx response of `url`; null on 404 (resource doesn't exist). Throws
  * HttpError on other non-2xx statuses (rate limits, server errors) so
  * callers don't cache transient failures, and throws on network failure
@@ -221,13 +237,10 @@ export async function fetchIfFound(
     subject: RequestSubject | null = null,
 ): Promise<Response | null> {
     const response = await fetchWithTimeout(url, init, subject);
-    if (response.ok) {
-        return response;
+    if (response.status !== HTTP_NOT_FOUND) {
+        return requireOk(response);
     }
     discardBody(response);
-    if (response.status !== HTTP_NOT_FOUND) {
-        throw new HttpError(response.status);
-    }
     return null;
 }
 
@@ -246,6 +259,12 @@ export async function readSourceText(response: Response): Promise<string> {
     return response.body ? readSourceStreamText(response.body) : response.text();
 }
 
+/** Package.json source text of `url` (see readSourceText); null on 404, like fetchIfFound. */
+export async function fetchSourceTextIfFound(url: string): Promise<string | null> {
+    const response = await fetchIfFound(url);
+    return response ? readSourceText(response) : null;
+}
+
 /**
  * GETs a package.json source as text (see readSourceText). Throws on
  * non-2xx responses, network failure, timeout and oversized bodies.
@@ -254,12 +273,7 @@ export async function fetchText(
     url: string,
     subject: RequestSubject | null = null,
 ): Promise<string> {
-    const response = await fetchWithTimeout(url, {}, subject);
-    if (!response.ok) {
-        discardBody(response);
-        throw new HttpError(response.status);
-    }
-    return readSourceText(response);
+    return readSourceText(requireOk(await fetchWithTimeout(url, {}, subject)));
 }
 
 /**

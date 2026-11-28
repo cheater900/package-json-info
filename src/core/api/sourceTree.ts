@@ -7,8 +7,8 @@ import {
     GITHUB_ENTRY_SUBMODULE,
     githubRawFileUrl,
 } from "./github";
-import { readBytesUpTo } from "../utils/bytes";
-import { discardBody, fetchWithTimeout } from "./http";
+import { readStreamTextUpTo } from "../utils/bytes";
+import { fetchWithTimeout, requireOk } from "./http";
 import type { RequestSubject } from "./http";
 import { BYTES_PER_MB, MAX_FILE_TREE_ENTRIES, MAX_VIEWED_FILE_BYTES } from "../constants";
 import { t } from "../i18n";
@@ -48,11 +48,7 @@ async function readViewableText(response: Response): Promise<string> {
     if (!response.body) {
         return response.text();
     }
-    const bytes = await readBytesUpTo(response.body, MAX_VIEWED_FILE_BYTES);
-    if (!bytes) {
-        throw fileTooLargeError();
-    }
-    return new TextDecoder().decode(bytes);
+    return readStreamTextUpTo(response.body, MAX_VIEWED_FILE_BYTES, fileTooLargeError);
 }
 
 /**
@@ -74,11 +70,10 @@ async function fetchNpmSourceTree(
     subject: RequestSubject | null,
     signal: AbortSignal | null,
 ): Promise<SourceTree> {
-    const response = await fetchWithTimeout(tarballUrl, { signal }, subject);
-    if (!response.ok) {
-        discardBody(response);
-        throw new Error(t("errors.tarballDownload", { status: response.status }));
-    }
+    const response = requireOk(
+        await fetchWithTimeout(tarballUrl, { signal }, subject),
+        (status) => new Error(t("errors.tarballDownload", { status })),
+    );
     // 204/205 answers and some proxies succeed without a body.
     if (!response.body) {
         throw new Error(t("errors.tarballCorrupt"));
@@ -114,7 +109,6 @@ async function fetchGithubSourceTree(
     tag: string,
     subject: RequestSubject | null,
 ): Promise<SourceTree> {
-    const encodedTag = encodeURIComponent(tag);
     const githubTree = await fetchGithubTree(owner, repo, tag, subject);
     const allEntries = githubTree.entries
         .filter((entry) => entry.type !== GITHUB_ENTRY_SUBMODULE)
@@ -130,15 +124,10 @@ async function fetchGithubSourceTree(
         truncated: githubTree.truncated || allEntries.length > MAX_FILE_TREE_ENTRIES,
         readFile: async (path) => {
             assertViewableSize(sizeByPath.get(path) ?? 0);
-            const fileResponse = await fetchWithTimeout(
-                githubRawFileUrl(owner, repo, encodedTag, path),
-                {},
-                subject,
+            const fileResponse = requireOk(
+                await fetchWithTimeout(githubRawFileUrl(owner, repo, tag, path), {}, subject),
+                (status) => new Error(t("errors.fileContentFetch", { status })),
             );
-            if (!fileResponse.ok) {
-                discardBody(fileResponse);
-                throw new Error(t("errors.fileContentFetch", { status: fileResponse.status }));
-            }
             return readViewableText(fileResponse);
         },
     };

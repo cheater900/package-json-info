@@ -8,7 +8,7 @@ import {
 } from "../utils/workspaces";
 import type { RepoRef, WorkspaceContext } from "../utils/workspaces";
 import { fetchGithubTree, GITHUB_ENTRY_FILE, githubRawFileUrl } from "./github";
-import { fetchIfFound, readSourceText } from "./http";
+import { fetchSourceTextIfFound } from "./http";
 
 /** Invalid JSON reads as "no package.json"; the loader reports the syntax error itself. */
 function parseJsonOrNull(text: string): unknown {
@@ -25,15 +25,10 @@ async function fetchWorkspacePatterns(repo: RepoRef, packageJsonText: string): P
     if (declared.length > 0) {
         return declared;
     }
-    const response = await fetchIfFound(
-        githubRawFileUrl(
-            repo.owner,
-            repo.repo,
-            encodeURIComponent(repo.branch),
-            PNPM_WORKSPACE_FILE,
-        ),
+    const yaml = await fetchSourceTextIfFound(
+        githubRawFileUrl(repo.owner, repo.repo, repo.branch, PNPM_WORKSPACE_FILE),
     );
-    return response ? parsePnpmWorkspacePatterns(await readSourceText(response)) : [];
+    return yaml == null ? [] : parsePnpmWorkspacePatterns(yaml);
 }
 
 async function listWorkspaces(
@@ -80,16 +75,12 @@ export async function fetchWorkspaceContext(
 /**
  * Raw package.json text of one workspace folder, or of the repo root; null
  * when missing (404). Other failures throw with their own reason (rate
- * limit, timeout, size cap). The branch is encoded: one from a blob or tree
- * URL may hold "#" or "%".
+ * limit, timeout, size cap).
  */
 export async function fetchWorkspacePackageJson(
     repo: RepoRef,
     path: string,
 ): Promise<string | null> {
     const filePath = path === WORKSPACE_ROOT ? PACKAGE_JSON_FILE : `${path}/${PACKAGE_JSON_FILE}`;
-    const response = await fetchIfFound(
-        githubRawFileUrl(repo.owner, repo.repo, encodeURIComponent(repo.branch), filePath),
-    );
-    return response ? readSourceText(response) : null;
+    return fetchSourceTextIfFound(githubRawFileUrl(repo.owner, repo.repo, repo.branch, filePath));
 }
