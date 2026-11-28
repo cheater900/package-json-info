@@ -65,6 +65,21 @@ describe("parsePackageJsonText", () => {
         expect(!result.ok && result.error.message).toMatch(/^That's not valid JSON: /);
     });
 
+    it.each([
+        ["short input", "ghp_secret", "Unexpected token 'g'"],
+        ["long input", `ghp_${"s".repeat(40)}`, "Unexpected token 'g'"],
+        ["mid-input token", `[${"1,".repeat(20)} ghp_${"s".repeat(40)}]`, "Unexpected token 'g'"],
+        [
+            "position message",
+            '{"a":1, ghp_secret}',
+            "Expected double-quoted property name in JSON at position 8 (line 1 column 9)",
+        ],
+    ])("hides input excerpt from invalid JSON error for %s", (_kind, text, reason) => {
+        const result = parsePackageJsonText(text);
+
+        expect(!result.ok && result.error.message).toBe(`That's not valid JSON: ${reason}`);
+    });
+
     it("returns schema error with field path", () => {
         const result = parsePackageJsonText('{"dependencies":["left-pad"]}');
 

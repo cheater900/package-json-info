@@ -3,6 +3,13 @@ import { t } from "../i18n";
 import type { DependencyListId, PackageInput } from "../types";
 import type { Settled } from "./settle";
 
+/**
+ * Input excerpt V8 appends to some JSON.parse errors (`, "abc"... is not
+ * valid JSON`), whole input when short. A CLI source can be a planted
+ * symlink to a secret file, and CI logs would show the excerpt.
+ */
+const JSON_ERROR_INPUT_EXCERPT = /, (?:\.\.\.)?".*$/s;
+
 /** Package name -> declared version or range, as in `dependencies`. */
 const DependencyMapSchema = z.record(z.string(), z.string(), {
     error: t("validation.dependencyMap"),
@@ -44,7 +51,8 @@ export function parsePackageJsonText(text: string): Settled<PackageJson> {
     try {
         parsed = JSON.parse(text);
     } catch (err) {
-        const message = t("errors.invalidJson", { message: (err as SyntaxError).message });
+        const reason = (err as SyntaxError).message.replace(JSON_ERROR_INPUT_EXCERPT, "");
+        const message = t("errors.invalidJson", { message: reason });
         return { ok: false, error: new Error(message) };
     }
     const result = PackageJsonSchema.safeParse(parsed);

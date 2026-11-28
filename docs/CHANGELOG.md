@@ -349,6 +349,9 @@ Condensed from git history. Newest month first.
 
 #### CLI
 
+- **Invalid JSON error** drops input excerpt V8 adds (whole input when
+  short). Repo symlinking `package.json` to secret file cannot leak its
+  start into CI logs; web app paste error loses excerpt too.
 - **Bidi controls** (U+061C, U+200E-200F, U+202A-202E, U+2066-2069)
   from package data are stripped from CLI output too, so hostile text
   cannot reorder what terminal line shows (Trojan Source).
