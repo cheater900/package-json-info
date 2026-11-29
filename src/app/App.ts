@@ -41,7 +41,8 @@ import { JSON_INDENT } from "../core/constants";
 import { dependencyListTitle, packageTitle } from "../core/utils/packageJson";
 import { t } from "../core/i18n";
 import { WORKSPACE_ROOT, workspacePatternsOf } from "../core/utils/workspaces";
-import { isRowRetryable, loadTablesWithRows } from "./utils/packageJsonHistory";
+import { isRowRetryable } from "./utils/packageJsonHistory";
+import { loadTablesWithRows } from "./utils/tableRows";
 import { isColumnVisible } from "../core/utils/tableColumns";
 import {
     activeHealthFilterCount,

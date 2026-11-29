@@ -2,7 +2,7 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { nextTick } from "vue";
 import { flushPromises, mount } from "@vue/test-utils";
 import ExportDialog from "../../../src/app/components/ExportDialog.vue";
-import type { LoadRows, TableRef } from "../../../src/app/utils/packageJsonHistory";
+import type { LoadRows, TableRef } from "../../../src/app/utils/tableRows";
 import { EXPORTERS } from "../../../src/core/export";
 import { DEFAULT_COLUMN_ORDER } from "../../../src/core/utils/tableColumns";
 import type { DependencyListId, DependencyRow } from "../../../src/core/types";
