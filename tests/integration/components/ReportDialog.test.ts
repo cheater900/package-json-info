@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import ReportDialog from "../../../src/app/components/ReportDialog.vue";
 import { reportFixture } from "../../fixtures/report";
 import { stubDownload } from "../../helpers/download";
+import { nextTask } from "../../helpers/timers";
 import { buttonWithText } from "../../helpers/wrapper";
 
 function mountDialog() {
@@ -58,6 +59,7 @@ describe("ReportDialog", () => {
         const wrapper = mountDialog();
         await buttonWithText(wrapper, "Export PDF").trigger("click");
         expect(wrapper.find("[role='alert']").exists()).toBe(true);
+        await nextTask();
         await buttonWithText(wrapper, "Export Markdown").trigger("click");
         expect(wrapper.find("[role='alert']").exists()).toBe(false);
     });

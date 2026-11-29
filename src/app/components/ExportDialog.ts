@@ -5,7 +5,6 @@ import { COLUMN_ICONS } from "./columnIcons";
 import { EXPORTERS } from "../../core/export";
 import { buildExportDocument, exportFileBaseName } from "../../core/export/buildExportDocument";
 import { useExportLock } from "../composables/useExportLock";
-import { downloadBlob } from "../utils/download";
 import { loadTablesWithRows } from "../utils/packageJsonHistory";
 import type { LoadRows, TableRef } from "../utils/packageJsonHistory";
 import { TOGGLEABLE_COLUMNS, isDataColumn, orderColumns } from "../../core/utils/tableColumns";
@@ -74,8 +73,7 @@ export default defineComponent({
         // Selected tables with rows for the selected columns; null until loaded.
         const loadedTables = shallowRef<DependencyTable[] | null>(null);
         const isLoading = ref(false);
-        const hasFailed = ref(false);
-        const { isExporting, lock, unlockAfterQueuedClicks } = useExportLock();
+        const { isExporting, hasFailed, exportFile } = useExportLock();
         // Latest load started. A slower, older load must not overwrite a newer selection.
         let latestLoad = Symbol();
         const canDownload = computed(
@@ -115,27 +113,18 @@ export default defineComponent({
 
         watch([selectedTableIds, selectedColumnKeys], loadSelectedRows, { immediate: true });
 
-        // Format libraries can fail on input or browser limits beyond this app's control.
         async function download() {
             const tables = loadedTables.value;
-            if (!tables || !canDownload.value || !lock()) {
+            if (!tables || !canDownload.value) {
                 return;
             }
             const exporter = EXPORTERS.find((e) => e.id === formatId.value)!;
-            hasFailed.value = false;
-            const document = buildExportDocument(
-                props.title,
-                tables,
-                selectedColumns.value.map((c) => c.key),
+            const columnKeys = selectedColumns.value.map((c) => c.key);
+            const isSaved = await exportFile(
+                () => exporter.render(buildExportDocument(props.title, tables, columnKeys)),
+                `${exportFileBaseName(props.title)}.${exporter.extension}`,
             );
-            try {
-                const blob = await exporter.render(document);
-                downloadBlob(blob, `${exportFileBaseName(props.title)}.${exporter.extension}`);
-            } catch {
-                hasFailed.value = true;
-            }
-            unlockAfterQueuedClicks();
-            if (!hasFailed.value) {
+            if (isSaved) {
                 emit("close");
             }
         }

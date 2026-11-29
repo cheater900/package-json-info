@@ -40,7 +40,7 @@
             <span v-if="hasFailed" class="report-dialog__error" role="alert">
                 {{ t("report.failed") }}
             </span>
-            <button type="button" @click="exportMarkdown">
+            <button type="button" :disabled="isExporting" @click="exportMarkdown">
                 <icon-download class="btn-icon" />
                 {{ t("report.exportMarkdown") }}
             </button>

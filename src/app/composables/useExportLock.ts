@@ -1,17 +1,13 @@
 import { ref } from "vue";
+import { downloadBlob } from "../utils/download";
 
-/** One export at a time: a double click must not save the file twice. */
+/**
+ * Saves rendered files one at a time: a double click must not save the
+ * file twice. `hasFailed` tells whether the last save failed.
+ */
 export function useExportLock() {
     const isExporting = ref(false);
-
-    /** Takes the lock; false when an export already holds it. */
-    function lock(): boolean {
-        if (isExporting.value) {
-            return false;
-        }
-        isExporting.value = true;
-        return true;
-    }
+    const hasFailed = ref(false);
 
     /**
      * A sync render (PDF of a big table) blocks the page; clicks made
@@ -23,5 +19,28 @@ export function useExportLock() {
         });
     }
 
-    return { isExporting, lock, unlockAfterQueuedClicks };
+    /**
+     * Renders and downloads one file as `fileName`; false when another
+     * export holds the lock or the render fails. Format libraries can fail
+     * on input or browser limits beyond this app's control.
+     */
+    async function exportFile(
+        render: () => Blob | Promise<Blob>,
+        fileName: string,
+    ): Promise<boolean> {
+        if (isExporting.value) {
+            return false;
+        }
+        isExporting.value = true;
+        hasFailed.value = false;
+        try {
+            downloadBlob(await render(), fileName);
+        } catch {
+            hasFailed.value = true;
+        }
+        unlockAfterQueuedClicks();
+        return !hasFailed.value;
+    }
+
+    return { isExporting, hasFailed, exportFile };
 }
