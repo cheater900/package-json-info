@@ -111,14 +111,8 @@
                 </option>
             </select>
         </div>
-        <p v-if="workspace?.truncated" class="workspace-picker__note">
-            {{ t("workspaces.truncated") }}
-        </p>
-        <p v-if="workspace?.failed" class="workspace-picker__note">
-            {{ t("workspaces.failed") }}
-        </p>
-        <p v-if="hasUnlistedWorkspaces" class="workspace-picker__note">
-            {{ t("workspaces.hint") }}
+        <p v-for="note in workspaceNotes" :key="note" class="workspace-picker__note">
+            {{ note }}
         </p>
 
         <div ref="searchRowRef" class="search-row">

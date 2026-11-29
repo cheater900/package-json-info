@@ -194,6 +194,13 @@ export default defineComponent({
         const hasUnlistedWorkspaces = computed(
             () => workspace.value === null && workspacePatternsOf(pkg.value).length > 0,
         );
+        const workspaceNotes = computed(() =>
+            [
+                workspace.value?.truncated && t("workspaces.truncated"),
+                workspace.value?.failed && t("workspaces.failed"),
+                hasUnlistedWorkspaces.value && t("workspaces.hint"),
+            ].filter((note) => typeof note === "string"),
+        );
 
         function selectWorkspace(event: Event) {
             if (!workspace.value) {
@@ -369,7 +376,7 @@ export default defineComponent({
             workspace,
             workspaceSelectId,
             WORKSPACE_ROOT,
-            hasUnlistedWorkspaces,
+            workspaceNotes,
             selectWorkspace,
             loadError,
             history,
