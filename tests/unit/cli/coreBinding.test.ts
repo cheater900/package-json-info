@@ -2,7 +2,7 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { bindCore } from "../../../src/cli/coreBinding";
-import { EXIT_BAD_ARGUMENTS, EXIT_OK } from "../../../src/cli/run";
+import { EXIT_BAD_ARGUMENTS, EXIT_OK } from "../../../src/cli/constants";
 import { CORE_SETTINGS_DEFAULTS, coreRuntime } from "../../../src/core/runtime";
 import { createTempDir, runCli } from "../../helpers/cli";
 

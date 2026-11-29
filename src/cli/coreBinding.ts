@@ -3,6 +3,12 @@ import { configureCore, CORE_SETTINGS_DEFAULTS } from "../core/runtime";
 import type { CoreSettings } from "../core/runtime";
 import { readPositiveInt } from "../core/utils/configInt";
 import { isProxyUrl } from "../core/utils/url";
+import {
+    ENV_FETCH_CONCURRENCY,
+    ENV_FETCH_TIMEOUT_MS,
+    ENV_GITHUB_TOKEN,
+    ENV_PROXY_URL,
+} from "./constants";
 import { createFileLookupStore, defaultLookupCacheDir } from "./fileLookupStore";
 
 /** Raw flag values; undefined = flag not given. */
@@ -13,11 +19,6 @@ export type CoreSettingsInput = {
     /** False (`--no-cache`) plugs no offline lookup store. */
     cache?: boolean;
 };
-
-export const ENV_PROXY_URL = "PJI_PROXY_URL";
-export const ENV_FETCH_TIMEOUT_MS = "PJI_FETCH_TIMEOUT_MS";
-export const ENV_FETCH_CONCURRENCY = "PJI_FETCH_CONCURRENCY";
-export const ENV_GITHUB_TOKEN = "GITHUB_TOKEN";
 
 /** Name + raw value of one setting source; the name labels the warning for an invalid value. */
 type SettingSource = [name: string, raw: string | undefined];

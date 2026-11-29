@@ -1,7 +1,7 @@
 import { PassThrough } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
 import { handleOutputErrors } from "../../../src/cli/outputErrors";
-import { EXIT_LOAD_FAILURE } from "../../../src/cli/run";
+import { EXIT_LOAD_FAILURE } from "../../../src/cli/constants";
 
 function errorWithCode(code: string) {
     return Object.assign(new Error(`${code} message`), { code });

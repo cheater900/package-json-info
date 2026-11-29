@@ -1,12 +1,15 @@
 import { parseArgs } from "node:util";
 import {
+    CACHE_DIR_NAME,
+    ENV_CACHE_HOME,
     ENV_FETCH_CONCURRENCY,
     ENV_FETCH_TIMEOUT_MS,
     ENV_GITHUB_TOKEN,
     ENV_PROXY_URL,
-} from "./coreBinding";
+    REPORT_KIND_MARKDOWN,
+    REPORT_KIND_PDF,
+} from "./constants";
 import type { CoreSettingsInput } from "./coreBinding";
-import { CACHE_DIR_NAME, ENV_CACHE_HOME } from "./fileLookupStore";
 import { EXPORTERS } from "../core/export";
 import type { Exporter } from "../core/export/types";
 import { t } from "../core/i18n";
@@ -42,8 +45,6 @@ const ARGS_CONFIG = {
 } as const;
 
 const EXPORTER_IDS = EXPORTERS.map((exporter) => exporter.id).join(", ");
-export const REPORT_KIND_MARKDOWN = "md";
-const REPORT_KIND_PDF = "pdf";
 const REPORT_KINDS = [REPORT_KIND_MARKDOWN, REPORT_KIND_PDF];
 
 export const USAGE = t("cli.usage", {

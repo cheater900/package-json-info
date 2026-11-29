@@ -1,4 +1,4 @@
-import { EXIT_LOAD_FAILURE } from "./run";
+import { EXIT_LOAD_FAILURE } from "./constants";
 
 /**
  * Lets `stream` drop writes once its reader is gone (`| head`): unhandled,

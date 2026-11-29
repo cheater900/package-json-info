@@ -3,7 +3,14 @@ import { constants, createReadStream, statSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { Readable } from "node:stream";
 import { bindCore } from "./coreBinding";
-import { REPORT_KIND_MARKDOWN, USAGE, parseOptions } from "./options";
+import {
+    EXIT_BAD_ARGUMENTS,
+    EXIT_LOAD_FAILURE,
+    EXIT_OK,
+    REPORT_KIND_MARKDOWN,
+    REPORT_KIND_PDF,
+} from "./constants";
+import { USAGE, parseOptions } from "./options";
 import type { CliOptions } from "./options";
 import { fetchPackagesInfo } from "../core/api/npmPackage";
 import { fetchDependencySource, fetchUrlSource } from "../core/api/packageJsonSource";
@@ -37,10 +44,6 @@ type CliIo = {
 
 /** Text to print on stdout and stderr. */
 type CliOutput = { stdout: string; stderr: string };
-
-export const EXIT_OK = 0;
-export const EXIT_LOAD_FAILURE = 1;
-export const EXIT_BAD_ARGUMENTS = 2;
 
 const USAGE_HINT = `${t("cli.usageHint")}\n`;
 
@@ -179,42 +182,61 @@ async function writeOutput(blob: Blob, output: string | undefined, defaultName: 
     return defaultName;
 }
 
+/** `text` for stdout, nothing for stderr. */
+function printed(text: string): CliOutput {
+    return { stdout: text, stderr: "" };
+}
+
+/** Writes `blob` (see writeOutput); the written path goes to stderr. */
+async function writtenFile(
+    blob: Blob,
+    output: string | undefined,
+    defaultName: string,
+): Promise<CliOutput> {
+    const path = await writeOutput(blob, output, defaultName);
+    return { stdout: "", stderr: `${path}\n` };
+}
+
+/** Report of `pkg`: Markdown on stdout, or a PDF file. */
+async function executeReport(pkg: PackageJson, options: CliOptions): Promise<CliOutput> {
+    const title = packageTitle(pkg);
+    const tables = await fetchTables(pkg, options, new Set(REPORT_COLUMN_KEYS));
+    const report = buildReport({ title, tables, searchQuery: "", healthFilters: {} }, new Date());
+    if (options.report === REPORT_KIND_MARKDOWN) {
+        return printed(renderReportMarkdown(report));
+    }
+    return writtenFile(
+        renderReportPdf(report),
+        options.output,
+        `${reportFileBaseName(title)}.${REPORT_KIND_PDF}`,
+    );
+}
+
+/** Default columns of `pkg`'s tables: Markdown on stdout, or a file in the chosen format. */
+async function executeExport(pkg: PackageJson, options: CliOptions): Promise<CliOutput> {
+    const title = packageTitle(pkg);
+    const tables = await fetchTables(pkg, options, DEFAULT_VISIBLE_COLUMNS);
+    const document = buildExportDocument(title, tables, COLUMN_KEYS);
+    const { exporter } = options;
+    if (exporter === undefined) {
+        return printed(await (await markdownExporter.render(document)).text());
+    }
+    return writtenFile(
+        await exporter.render(document),
+        options.output,
+        `${exportFileBaseName(title)}.${exporter.extension}`,
+    );
+}
+
 /** Performs the requested action; resolves to what to print on stdout and stderr. */
 async function execute(options: CliOptions): Promise<CliOutput> {
     const parsed = parsePackageJsonText(await readSource(options.source));
     if (!parsed.ok) {
         throw parsed.error;
     }
-    const pkg = parsed.value;
-    const title = packageTitle(pkg);
-    if (options.report !== undefined) {
-        const tables = await fetchTables(pkg, options, new Set(REPORT_COLUMN_KEYS));
-        const report = buildReport(
-            { title, tables, searchQuery: "", healthFilters: {} },
-            new Date(),
-        );
-        if (options.report === REPORT_KIND_MARKDOWN) {
-            return { stdout: renderReportMarkdown(report), stderr: "" };
-        }
-        const path = await writeOutput(
-            renderReportPdf(report),
-            options.output,
-            `${reportFileBaseName(title)}.pdf`,
-        );
-        return { stdout: "", stderr: `${path}\n` };
-    }
-    const tables = await fetchTables(pkg, options, DEFAULT_VISIBLE_COLUMNS);
-    const document = buildExportDocument(title, tables, COLUMN_KEYS);
-    const { exporter } = options;
-    if (exporter === undefined) {
-        return { stdout: await (await markdownExporter.render(document)).text(), stderr: "" };
-    }
-    const path = await writeOutput(
-        await exporter.render(document),
-        options.output,
-        `${exportFileBaseName(title)}.${exporter.extension}`,
-    );
-    return { stdout: "", stderr: `${path}\n` };
+    return options.report === undefined
+        ? executeExport(parsed.value, options)
+        : executeReport(parsed.value, options);
 }
 
 /** `io` printing text without terminal control chars. */

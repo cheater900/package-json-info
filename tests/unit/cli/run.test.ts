@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultLookupCacheDir } from "../../../src/cli/fileLookupStore";
 import { USAGE } from "../../../src/cli/options";
-import { EXIT_BAD_ARGUMENTS, EXIT_LOAD_FAILURE, EXIT_OK } from "../../../src/cli/run";
+import { EXIT_BAD_ARGUMENTS, EXIT_LOAD_FAILURE, EXIT_OK } from "../../../src/cli/constants";
 import { clearPackageInfoCache } from "../../../src/core/api/trackedLookup";
 import { MAX_SOURCE_TEXT_BYTES } from "../../../src/core/constants";
 import { coreRuntime } from "../../../src/core/runtime";

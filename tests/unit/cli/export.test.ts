@@ -2,7 +2,7 @@ import { readFile, readdir, stat, symlink, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { EXIT_BAD_ARGUMENTS, EXIT_LOAD_FAILURE, EXIT_OK } from "../../../src/cli/run";
+import { EXIT_BAD_ARGUMENTS, EXIT_LOAD_FAILURE, EXIT_OK } from "../../../src/cli/constants";
 import { EXPORTERS } from "../../../src/core/export";
 import { leftPadRegistryRoute } from "../../fixtures/dependencies";
 import { createTempDir, runCli } from "../../helpers/cli";

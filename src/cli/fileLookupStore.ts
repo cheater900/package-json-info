@@ -5,12 +5,7 @@ import { isAbsolute, join } from "node:path";
 import { lookupKey, parseStoredLookup, storedLookupOf } from "../core/utils/memoizeLookup";
 import type { LookupKind, LookupStore } from "../core/utils/memoizeLookup";
 import { settle } from "../core/utils/settle";
-
-export const CACHE_DIR_NAME = "package-json-info";
-export const ENV_CACHE_HOME = "XDG_CACHE_HOME";
-/** Owner only: token-backed lookups may hold metadata of private repos. */
-const CACHE_DIR_MODE = 0o700;
-const CACHE_FILE_MODE = 0o600;
+import { CACHE_DIR_MODE, CACHE_DIR_NAME, CACHE_FILE_MODE, ENV_CACHE_HOME } from "./constants";
 
 /**
  * `$XDG_CACHE_HOME/package-json-info`, else `~/.cache/package-json-info`. A
