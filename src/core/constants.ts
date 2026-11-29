@@ -25,6 +25,10 @@ export const GITHUB_ACCEPT_HEADER = "application/vnd.github+json";
 /** Path segments after `/<owner>/<repo>` in a GitHub file or folder page URL. */
 export const GITHUB_URL_VIEW_BLOB = "blob";
 export const GITHUB_URL_VIEW_TREE = "tree";
+/** Git-trees entry types. A submodule is a pointer to another repo, with no content here. */
+export const GITHUB_ENTRY_FILE = "blob";
+export const GITHUB_ENTRY_FOLDER = "tree";
+export const GITHUB_ENTRY_SUBMODULE = "commit";
 export const GITLAB_API_URL = "https://gitlab.com/api/v4";
 export const CODEBERG_API_URL = "https://codeberg.org/api/v1";
 

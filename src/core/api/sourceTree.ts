@@ -1,16 +1,17 @@
 import { gunzip, parseTar } from "../utils/tarball";
 import { buildFileTree, normalizePath } from "../utils/fileTree";
 import type { FileTreeNode } from "../utils/fileTree";
-import {
-    fetchGithubTree,
-    GITHUB_ENTRY_FOLDER,
-    GITHUB_ENTRY_SUBMODULE,
-    githubRawFileUrl,
-} from "./github";
+import { fetchGithubTree, githubRawFileUrl } from "./github";
 import { readStreamTextUpTo } from "../utils/bytes";
 import { fetchWithTimeout, requireOk } from "./http";
 import type { RequestSubject } from "./http";
-import { BYTES_PER_MB, MAX_FILE_TREE_ENTRIES, MAX_VIEWED_FILE_BYTES } from "../constants";
+import {
+    BYTES_PER_MB,
+    GITHUB_ENTRY_FOLDER,
+    GITHUB_ENTRY_SUBMODULE,
+    MAX_FILE_TREE_ENTRIES,
+    MAX_VIEWED_FILE_BYTES,
+} from "../constants";
 import { t } from "../i18n";
 import type { SourceTreeRef } from "../types";
 

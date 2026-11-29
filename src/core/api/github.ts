@@ -2,6 +2,9 @@ import { z } from "zod";
 import {
     GITHUB_ACCEPT_HEADER,
     GITHUB_API_URL,
+    GITHUB_ENTRY_FILE,
+    GITHUB_ENTRY_FOLDER,
+    GITHUB_ENTRY_SUBMODULE,
     GITHUB_RATE_LIMIT_URL,
     GITHUB_RAW_URL,
     HTTP_HEADER_AUTHORIZATION,
@@ -17,11 +20,6 @@ import {
     requireOk,
 } from "./http";
 import type { HttpHeaders, RequestSubject } from "./http";
-
-/** Git-trees entry types. A submodule is a pointer to another repo, with no content here. */
-export const GITHUB_ENTRY_FILE = "blob";
-export const GITHUB_ENTRY_FOLDER = "tree";
-export const GITHUB_ENTRY_SUBMODULE = "commit";
 
 const GithubRateLimitSchema = z.object({
     rate: z.object({ limit: z.number(), remaining: z.number() }),

@@ -1,4 +1,4 @@
-import { PACKAGE_JSON_FILE, PNPM_WORKSPACE_FILE } from "../constants";
+import { GITHUB_ENTRY_FILE, PACKAGE_JSON_FILE, PNPM_WORKSPACE_FILE } from "../constants";
 import { settle } from "../utils/settle";
 import {
     matchWorkspaceDirs,
@@ -7,7 +7,7 @@ import {
     WORKSPACE_ROOT,
 } from "../utils/workspaces";
 import type { RepoRef, WorkspaceContext } from "../utils/workspaces";
-import { fetchGithubTree, GITHUB_ENTRY_FILE, githubRawFileUrl } from "./github";
+import { fetchGithubTree, githubRawFileUrl } from "./github";
 import { fetchSourceTextIfFound } from "./http";
 
 /** Invalid JSON reads as "no package.json"; the loader reports the syntax error itself. */
