@@ -9,6 +9,7 @@ import {
     HTTP_STATUS,
     jsonResponse,
     statusResponse,
+    stubFetchDeferred,
     stubFetchWith,
     textResponse,
 } from "../../../helpers/fetchMock";
@@ -134,16 +135,7 @@ describe("loadFromUrlInput", () => {
     });
 
     it("clears previous error, flags loading until fetch settles", async () => {
-        let answer: (response: unknown) => void;
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(
-                () =>
-                    new Promise((resolve) => {
-                        answer = resolve;
-                    }),
-            ),
-        );
+        const answer = stubFetchDeferred();
         const { urlInput, loadFromUrlInput, loadError, isLoadingInput } = setup();
         loadError.value = "old error";
         urlInput.value = PACKAGE_JSON_URL;
@@ -152,7 +144,7 @@ describe("loadFromUrlInput", () => {
 
         expect(loadError.value).toBeNull();
         expect(isLoadingInput.value).toBe(true);
-        answer!(textResponse(PACKAGE_JSON));
+        answer("", textResponse(PACKAGE_JSON));
         await load;
         expect(isLoadingInput.value).toBe(false);
     });
@@ -299,16 +291,7 @@ describe("workspaces", () => {
     });
 
     it("drops slow workspace load once newer file load finished", async () => {
-        let resolveSlow: (response: unknown) => void;
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(
-                () =>
-                    new Promise((resolve) => {
-                        resolveSlow = resolve;
-                    }),
-            ),
-        );
+        const answerSlow = stubFetchDeferred();
         const { loadWorkspace, loadFromFile, loadPackageJsonText, loadError, isLoadingInput } =
             setup();
 
@@ -316,7 +299,7 @@ describe("workspaces", () => {
         await loadFromFile(
             changeEvent({ files: [new File(['{"name":"file"}'], "package.json")], value: "" }),
         );
-        resolveSlow!(statusResponse(HTTP_STATUS.notFound));
+        answerSlow("", statusResponse(HTTP_STATUS.notFound));
         await slowLoad;
 
         expect(loadPackageJsonText).toHaveBeenCalledTimes(1);
@@ -380,23 +363,14 @@ describe("load result", () => {
     });
 
     it("resolves false for load dropped by newer load", async () => {
-        let resolveSlow: (response: unknown) => void;
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(
-                () =>
-                    new Promise((resolve) => {
-                        resolveSlow = resolve;
-                    }),
-            ),
-        );
+        const answerSlow = stubFetchDeferred();
         const { loadUrl, loadFromFile } = setup();
 
         const slowLoad = loadUrl("https://slow.example/package.json");
         const fileLoad = loadFromFile(
             changeEvent({ files: [new File([PACKAGE_JSON], "package.json")], value: "" }),
         );
-        resolveSlow!(textResponse(PACKAGE_JSON));
+        answerSlow("", textResponse(PACKAGE_JSON));
 
         expect(await slowLoad).toBe(false);
         expect(await fileLoad).toBe(true);

@@ -10,6 +10,7 @@ import {
     fetchCallsTo,
     jsonResponse,
     statusResponse,
+    stubFetchDeferred,
     stubFetchWith,
 } from "../../../helpers/fetchMock";
 import { resetSettings } from "../../../helpers/settings";
@@ -277,24 +278,16 @@ describe("empty history", () => {
 });
 
 describe("async fetch ordering", () => {
-    type PendingRequest = { url: string; resolve: (response: unknown) => void };
-
     /** Fetch mock whose requests stay pending until released by URL fragment. */
     function deferredFetch() {
-        const pending: PendingRequest[] = [];
-        vi.stubGlobal(
-            "fetch",
-            vi.fn((url: string) => new Promise((resolve) => pending.push({ url, resolve }))),
-        );
+        const answer = stubFetchDeferred();
         return async function release(urlFragment: string, body: unknown) {
-            for (const request of pending.filter((p) => p.url.includes(urlFragment))) {
-                request.resolve(jsonResponse(body));
-            }
-            await flushPromises();
+            answer(urlFragment, jsonResponse(body));
+            await flushMicrotasks();
         };
     }
 
-    async function flushPromises() {
+    async function flushMicrotasks() {
         for (let i = 0; i < 20; i++) {
             await Promise.resolve();
         }
@@ -452,7 +445,7 @@ describe("async fetch ordering", () => {
 
         expect(countFetchCalls(vi.mocked(fetch), "/late")).toBe(0);
         goBack();
-        await flushPromises();
+        await flushMicrotasks();
         await release("/late", { downloads: 3 });
         expect(deps.value.map((d) => d.name)).toEqual(["early", "late"]);
     });
@@ -478,13 +471,13 @@ describe("async fetch ordering", () => {
         const visibleColumns = ref(new Set(["latestVersion"]));
         const { loadPackageJsonText, goBack, deps } = useHistory(visibleColumns);
         loadPackageJsonText(packageJsonWith("broken"));
-        await flushPromises();
+        await flushMicrotasks();
         loadPackageJsonText(packageJsonWith("other"));
-        await flushPromises();
+        await flushMicrotasks();
         const callsBeforeRevisit = fetchMock.mock.calls.length;
 
         goBack();
-        await flushPromises();
+        await flushMicrotasks();
 
         expect(deps.value[0]).toMatchObject({ name: "broken", error: "Failed to fetch" });
         expect(fetchMock.mock.calls.length).toBe(callsBeforeRevisit + 1);
@@ -509,12 +502,12 @@ describe("async fetch ordering", () => {
         );
         const { loadPackageJsonText, goBack, deps, isLoadingDeps } = useHistory(visibleColumns);
         loadPackageJsonText(packageJsonWith("broken"));
-        await flushPromises();
+        await flushMicrotasks();
         loadPackageJsonText(packageJsonWith("other"));
-        await flushPromises();
+        await flushMicrotasks();
         isFailing = false;
         goBack();
-        await flushPromises();
+        await flushMicrotasks();
 
         visibleColumns.value = new Set(["latestVersion"]);
         await nextTick();
@@ -524,7 +517,7 @@ describe("async fetch ordering", () => {
         for (const resolve of pending) {
             resolve();
         }
-        await flushPromises();
+        await flushMicrotasks();
         expect(deps.value[0]).toMatchObject({ name: "broken", latestVersion: "1.0.0" });
         expect(isLoadingDeps.value).toBe(false);
     });
@@ -580,7 +573,7 @@ describe("async fetch ordering", () => {
             const downloadCalls = countFetchCalls(vi.mocked(fetch), "api.npmjs.org/downloads");
 
             const result = fetchRowsWithColumns("deps", COLUMNS_WITH_VULNERABILITIES);
-            await flushPromises();
+            await flushMicrotasks();
             expect(isLoadingDeps.value).toBe(false);
             expect(pendingColumns.value).toEqual(new Set());
             await release("api.osv.dev", { vulns: [] });
@@ -602,7 +595,7 @@ describe("async fetch ordering", () => {
             await release("/first", { downloads: 1 });
 
             const result = fetchRowsWithColumns("deps", COLUMNS_WITH_VULNERABILITIES);
-            await flushPromises();
+            await flushMicrotasks();
             loadPackageJsonText(packageJsonWith("second"));
             await release("api.osv.dev", { vulns: [] });
 
@@ -747,33 +740,12 @@ describe("settings refetch", () => {
 describe("retryFailedRows", () => {
     const DOWNLOADS_URL = "last-week/pkg";
 
-    type PendingRequest = {
-        url: string;
-        resolve: (response: unknown) => void;
-        reject: (error: Error) => void;
-    };
-
     /** Fetch mock whose requests stay pending until answered by URL fragment. */
     function pendingFetch() {
-        const pending: PendingRequest[] = [];
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(
-                (url: string) =>
-                    new Promise((resolve, reject) => pending.push({ url, resolve, reject })),
-            ),
-        );
+        const answerPending = stubFetchDeferred();
         /** Answers pending requests matching `urlFragment` with `body`; an Error body fails them. */
         return async function answer(urlFragment: string, body: unknown) {
-            const matching = pending.filter((p) => p.url.includes(urlFragment));
-            for (const request of matching) {
-                pending.splice(pending.indexOf(request), 1);
-                if (body instanceof Error) {
-                    request.reject(body);
-                } else {
-                    request.resolve(jsonResponse(body));
-                }
-            }
+            answerPending(urlFragment, body instanceof Error ? body : jsonResponse(body));
             await flushPromises();
         };
     }

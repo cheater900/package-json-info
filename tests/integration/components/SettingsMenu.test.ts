@@ -11,6 +11,7 @@ import {
     jsonResponse,
     statusResponse,
     stubFetchByUrl,
+    stubFetchDeferred,
     stubFetchWith,
 } from "../../helpers/fetchMock";
 import { resetSettings } from "../../helpers/settings";
@@ -219,23 +220,14 @@ describe("SettingsMenu token", () => {
     });
 
     it("drops verify result arriving after purge", async () => {
-        let answerVerify = () => {};
-        vi.stubGlobal(
-            "fetch",
-            vi.fn(
-                () =>
-                    new Promise((resolve) => {
-                        answerVerify = () => resolve(jsonResponse(githubRateLimitBody));
-                    }),
-            ),
-        );
+        const answerFetch = stubFetchDeferred();
         const wrapper = mountMenu();
         await saveToken(wrapper, TOKEN);
 
         await buttonWithText(wrapper, "Verify").trigger("click");
         await buttonWithText(wrapper, "Purge").trigger("click");
         await vi.waitFor(() => expect(wrapper.text()).toContain("Token purged."));
-        answerVerify();
+        answerFetch("", jsonResponse(githubRateLimitBody));
         await flushPromises();
 
         expect(wrapper.text()).toContain("Token purged.");

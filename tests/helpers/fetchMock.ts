@@ -91,6 +91,29 @@ export async function expectBodyCancelled(cancelSource: Mock) {
     });
 }
 
+/**
+ * Stubs global `fetch` so every request stays pending. Returns `answer(urlFragment, response)`,
+ * which settles pending requests whose URL contains `urlFragment` ("" = all) with `response`;
+ * an Error response fails them.
+ */
+export function stubFetchDeferred() {
+    const pending: { url: string; resolve: (v: unknown) => void; reject: (e: Error) => void }[] =
+        [];
+    stubFetchWith(
+        (url) => new Promise((resolve, reject) => pending.push({ url, resolve, reject })),
+    );
+    return function answer(urlFragment: string, response: unknown) {
+        for (const request of pending.filter((p) => p.url.includes(urlFragment))) {
+            pending.splice(pending.indexOf(request), 1);
+            if (response instanceof Error) {
+                request.reject(response);
+            } else {
+                request.resolve(response);
+            }
+        }
+    };
+}
+
 /** Stubs global `fetch` with requests that never settle, to hold a load in flight. */
 export function stubFetchPending() {
     stubFetchWith(() => new Promise(() => {}));
