@@ -2,8 +2,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
-import { lookupKey, StoredLookupSchema } from "../core/utils/memoizeLookup";
-import type { LookupKind, LookupStore, StoredLookup } from "../core/utils/memoizeLookup";
+import { lookupKey, parseStoredLookup, storedLookupOf } from "../core/utils/memoizeLookup";
+import type { LookupKind, LookupStore } from "../core/utils/memoizeLookup";
 import { settle } from "../core/utils/settle";
 
 export const CACHE_DIR_NAME = "package-json-info";
@@ -41,11 +41,10 @@ export function createFileLookupStore(dir: string): LookupStore {
             const read = await settle(async () =>
                 JSON.parse(await readFile(fileOf(kind, key), "utf8")),
             );
-            const parsed = StoredLookupSchema.safeParse(read.ok ? read.value : undefined);
-            return parsed.success ? (parsed.data as StoredLookup<T>) : undefined;
+            return parseStoredLookup<T>(read.ok ? read.value : undefined);
         },
         async save(kind, key, value) {
-            const record = { value, savedAt: new Date().toISOString() };
+            const record = storedLookupOf(value);
             const file = fileOf(kind, key);
             const tmp = `${file}.${randomUUID()}.tmp`;
             const written = await settle(async () => {

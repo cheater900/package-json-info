@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { z } from "zod";
 import { configureCore } from "../../../../src/core/runtime";
-import { memoizeLookup, StoredLookupSchema } from "../../../../src/core/utils/memoizeLookup";
+import { memoizeLookup, parseStoredLookup } from "../../../../src/core/utils/memoizeLookup";
 import type { Lookup, LookupStore } from "../../../../src/core/utils/memoizeLookup";
 
 const LIVE_ERROR = new Error("offline");
@@ -54,11 +54,11 @@ describe("memoizeLookup with rejecting store", () => {
     });
 });
 
-describe("StoredLookupSchema", () => {
+describe("parseStoredLookup", () => {
     it("accepts UTC ISO savedAt with any value", () => {
         const stored = { value: { a: 1 }, savedAt: "2025-01-02T03:04:05.000Z" };
 
-        expect(StoredLookupSchema.parse(stored)).toEqual(stored);
+        expect(parseStoredLookup(stored)).toEqual(stored);
     });
 
     it.each([
@@ -68,6 +68,6 @@ describe("StoredLookupSchema", () => {
         ["missing time", { value: 1 }],
         ["non-object", "text"],
     ])("rejects %s", (_label, stored) => {
-        expect(StoredLookupSchema.safeParse(stored).success).toBe(false);
+        expect(parseStoredLookup(stored)).toBeUndefined();
     });
 });

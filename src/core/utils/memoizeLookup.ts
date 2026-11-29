@@ -5,7 +5,7 @@ import { memoizeAsync } from "./memoizeAsync";
 import { settle } from "./settle";
 
 /** Shape of one stored lookup; `savedAt` is ISO in UTC, since staleSince picks the oldest by text order. */
-export const StoredLookupSchema = z.object({
+const StoredLookupSchema = z.object({
     value: z.unknown(),
     savedAt: z.iso.datetime(),
 });
@@ -38,6 +38,17 @@ export type LookupStore = {
     save: (kind: LookupKind, key: string, value: unknown, generation: number) => Promise<void>;
     generation: () => number;
 };
+
+/** `value` stamped with the current time, as a store keeps it. */
+export function storedLookupOf<T>(value: T): StoredLookup<T> {
+    return { value, savedAt: new Date().toISOString() };
+}
+
+/** `raw` as a stored lookup when it has the stored shape, else undefined. The caller names `T`. */
+export function parseStoredLookup<T>(raw: unknown): StoredLookup<T> | undefined {
+    const parsed = StoredLookupSchema.safeParse(raw);
+    return parsed.success ? (parsed.data as StoredLookup<T>) : undefined;
+}
 
 /** One lookup's answer. `staleSince` is the save time of a stored value used after the live fetch failed, else null. */
 export type Lookup<T> = {

@@ -1,6 +1,6 @@
 import { LOOKUP_DB_NAME, LOOKUP_DB_STORE, LOOKUP_READ_TIMEOUT_MS } from "../constants";
 import { delay } from "../../core/utils/delay";
-import { lookupKey, StoredLookupSchema } from "../../core/utils/memoizeLookup";
+import { lookupKey, parseStoredLookup, storedLookupOf } from "../../core/utils/memoizeLookup";
 import type { LookupKind, LookupStore, StoredLookup } from "../../core/utils/memoizeLookup";
 import { settle } from "../../core/utils/settle";
 import { withObjectStore } from "./indexedDb";
@@ -15,6 +15,13 @@ export function lookupStoreGeneration(): number {
 
 function isLookupStoreAvailable(): boolean {
     return typeof indexedDB !== "undefined";
+}
+
+function withLookupStore<T>(
+    mode: IDBTransactionMode,
+    use: (store: IDBObjectStore) => IDBRequest<T>,
+): Promise<T> {
+    return withObjectStore(LOOKUP_DB_NAME, LOOKUP_DB_STORE, mode, use);
 }
 
 /**
@@ -33,11 +40,9 @@ export async function saveLookup(
     if (!isLookupStoreAvailable() || generation !== storeGeneration) {
         return;
     }
-    const record = { value, savedAt: new Date().toISOString() };
+    const record = storedLookupOf(value);
     await settle(() =>
-        withObjectStore(LOOKUP_DB_NAME, LOOKUP_DB_STORE, "readwrite", (store) =>
-            store.put(record, lookupKey(kind, key)),
-        ),
+        withLookupStore("readwrite", (store) => store.put(record, lookupKey(kind, key))),
     );
 }
 
@@ -50,9 +55,7 @@ export async function clearLookups(): Promise<void> {
     if (!isLookupStoreAvailable()) {
         return;
     }
-    await settle(() =>
-        withObjectStore(LOOKUP_DB_NAME, LOOKUP_DB_STORE, "readwrite", (store) => store.clear()),
-    );
+    await settle(() => withLookupStore("readwrite", (store) => store.clear()));
 }
 
 /**
@@ -69,14 +72,11 @@ export async function loadLookup<T>(
     }
     const result = await settle(() =>
         Promise.race([
-            withObjectStore(LOOKUP_DB_NAME, LOOKUP_DB_STORE, "readonly", (store) =>
-                store.get(lookupKey(kind, key)),
-            ),
+            withLookupStore("readonly", (store) => store.get(lookupKey(kind, key))),
             delay(LOOKUP_READ_TIMEOUT_MS),
         ]),
     );
-    const parsed = StoredLookupSchema.safeParse(result.ok ? result.value : undefined);
-    return parsed.success ? (parsed.data as StoredLookup<T>) : undefined;
+    return parseStoredLookup<T>(result.ok ? result.value : undefined);
 }
 
 /** IndexedDB copy of last good lookups, plugged into core by bindCore. */
