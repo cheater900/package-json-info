@@ -3,6 +3,7 @@ import { z } from "zod";
 import { configureCore } from "../../../../src/core/runtime";
 import { memoizeLookup, parseStoredLookup } from "../../../../src/core/utils/memoizeLookup";
 import type { Lookup, LookupStore } from "../../../../src/core/utils/memoizeLookup";
+import { nextTask } from "../../../helpers/timers";
 
 const LIVE_ERROR = new Error("offline");
 
@@ -48,7 +49,7 @@ describe("memoizeLookup with rejecting store", () => {
 
         expect(lookup).toEqual({ value: 5, staleSince: null });
         expect(calls).toEqual([["save", "repoStars", "o/r", 5, 0]]);
-        await new Promise((resolve) => setTimeout(resolve));
+        await nextTask();
         process.off("unhandledRejection", unhandled);
         expect(unhandled).not.toHaveBeenCalled();
     });

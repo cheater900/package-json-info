@@ -18,6 +18,7 @@ import {
     stubFetchWith,
 } from "../../../helpers/fetchMock";
 import { fakeLookupStore } from "../../../helpers/lookupStore";
+import { nextTask } from "../../../helpers/timers";
 import type { FakeLookupStore } from "../../../helpers/lookupStore";
 import { minimalRegistryDoc, registryDocWith } from "../../../fixtures/dependencies";
 import { recordRequests, subjectOf, subjectsOf } from "../../../helpers/requests";
@@ -1321,7 +1322,7 @@ describe("fetchPackagesInfo", () => {
             { name: "one", version: "1.0.0" },
             { name: "two", version: "1.0.0" },
         ]);
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await nextTask();
 
         expect(countFetchCalls(fetchMock, "registry.npmjs.org/one")).toBe(1);
         expect(countFetchCalls(fetchMock, "registry.npmjs.org/two")).toBe(0);
