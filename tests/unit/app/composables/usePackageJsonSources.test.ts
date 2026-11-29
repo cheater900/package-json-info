@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { ref, nextTick, effectScope } from "vue";
+import { ref, nextTick, getCurrentScope } from "vue";
+import type { EffectScope } from "vue";
+import { runInTestScope } from "../../../helpers/scope";
 import { usePackageJsonSources } from "../../../../src/app/composables/usePackageJsonSources";
 import { URL_SYNC_DEBOUNCE_MS } from "../../../../src/app/constants";
 import { MAX_SOURCE_TEXT_BYTES } from "../../../../src/core/constants";
@@ -30,9 +32,12 @@ function changeEvent(target: object) {
 function setup() {
     const loadPackageJsonText = vi.fn<(text: string, ...rest: unknown[]) => boolean>(() => true);
     const loadError = ref<string | null>(null);
-    const scope = effectScope();
-    const sources = scope.run(() => usePackageJsonSources(loadPackageJsonText, loadError))!;
-    return { ...sources, loadPackageJsonText, loadError, scope };
+    let scope: EffectScope | undefined;
+    const sources = runInTestScope(() => {
+        scope = getCurrentScope();
+        return usePackageJsonSources(loadPackageJsonText, loadError);
+    });
+    return { ...sources, loadPackageJsonText, loadError, scope: scope! };
 }
 
 afterEach(() => {

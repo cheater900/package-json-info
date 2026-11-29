@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { effectScope, ref, nextTick } from "vue";
+import { ref, nextTick } from "vue";
 import type { Ref } from "vue";
 import { flushPromises } from "@vue/test-utils";
 import { usePackageJsonHistory } from "../../../../src/app/composables/usePackageJsonHistory";
@@ -17,6 +17,7 @@ import { GITHUB_API_URL, NPM_REGISTRY_URL } from "../../../../src/core/constants
 import type { PackageInfo } from "../../../../src/core/types";
 import { minimalRegistryDoc } from "../../../fixtures/dependencies";
 import { rootWorkspaceContext } from "../../../fixtures/workspaces";
+import { runInTestScope } from "../../../helpers/scope";
 import { recordRequests } from "../../../helpers/requests";
 
 /** Every fetch resolves with an empty-ish, valid-shaped response - enough
@@ -31,16 +32,11 @@ const validPackageJson = JSON.stringify({
     devDependencies: {},
 });
 
-// Watchers on the global token and settings outlive a test unless stopped.
-let scope = effectScope();
-
 function useHistory(visibleColumns: Ref<ReadonlySet<string>>) {
-    return scope.run(() => usePackageJsonHistory(visibleColumns))!;
+    return runInTestScope(() => usePackageJsonHistory(visibleColumns));
 }
 
 afterEach(() => {
-    scope.stop();
-    scope = effectScope();
     resetSettings();
 });
 

@@ -1,5 +1,6 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
-import { effectScope, nextTick, ref } from "vue";
+import { describe, it, expect, vi } from "vitest";
+import { nextTick, ref } from "vue";
+import { runInTestScope } from "../../../helpers/scope";
 import { useShareState } from "../../../../src/app/composables/useShareState";
 import { createHistoryEntry } from "../../../../src/app/utils/packageJsonHistory";
 import type { EntrySource, HistoryEntry } from "../../../../src/app/utils/packageJsonHistory";
@@ -9,8 +10,6 @@ import { openShareLink, shareSteps } from "../../../helpers/shareLink";
 
 const STEP_URL = "url:https://github.com/o/r";
 const SOURCE_URL: EntrySource = { kind: "url", url: "https://github.com/o/r" };
-
-let scope = effectScope();
 
 /** Share state over fake loaders: each load pushes an entry, as the real ones do. */
 function setup(urlWorkspace: WorkspaceContext | null = rootWorkspaceContext) {
@@ -30,14 +29,9 @@ function setup(urlWorkspace: WorkspaceContext | null = rootWorkspaceContext) {
             push({ ...context, current: path }, { kind: "workspace", path }),
         ),
     };
-    const share = scope.run(() => useShareState(history, historyIndex, loaders))!;
+    const share = runInTestScope(() => useShareState(history, historyIndex, loaders));
     return { ...share, ...loaders, history, historyIndex };
 }
-
-afterEach(() => {
-    scope.stop();
-    scope = effectScope();
-});
 
 describe("replaySteps", () => {
     it("loads steps in order, workspace step with current entry context", async () => {
