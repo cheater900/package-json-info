@@ -46,11 +46,6 @@ function failedLogEntry(packageName: string, replay = vi.fn(async () => new Resp
 
 beforeEach(() => {
     stubFetchWith(() => jsonResponse(minimalRegistryDoc));
-    // Column toggles persist; the next mount must start from default columns.
-    localStorage.clear();
-    document.body.innerHTML = "";
-    // A loaded source leaves share steps in the address bar; the next mount would replay them.
-    window.history.replaceState(null, "", "/");
     networkLogEntries.splice(0);
     networkLogBatch.splice(0);
 });

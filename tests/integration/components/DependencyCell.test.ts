@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import { mount } from "@vue/test-utils";
 import DependencyCell from "../../../src/app/components/DependencyCell.vue";
 import { DEPENDENCY_TABLE_COLUMNS } from "../../../src/core/utils/tableColumns";
@@ -12,10 +12,6 @@ function mountHealthCell(dependency: object) {
         props: { column: healthColumn, dependency },
     });
 }
-
-afterEach(() => {
-    document.body.innerHTML = "";
-});
 
 describe("DependencyCell health score", () => {
     it.each([

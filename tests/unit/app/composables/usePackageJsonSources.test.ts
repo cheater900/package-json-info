@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { ref, nextTick, effectScope } from "vue";
 import { usePackageJsonSources } from "../../../../src/app/composables/usePackageJsonSources";
 import { URL_SYNC_DEBOUNCE_MS } from "../../../../src/app/constants";
@@ -34,10 +34,6 @@ function setup() {
     const sources = scope.run(() => usePackageJsonSources(loadPackageJsonText, loadError))!;
     return { ...sources, loadPackageJsonText, loadError, scope };
 }
-
-beforeEach(() => {
-    window.history.replaceState(null, "", "/");
-});
 
 afterEach(() => {
     vi.useRealTimers();
@@ -330,9 +326,7 @@ describe("workspaces", () => {
 
         await loadWorkspace(rootWorkspaceContext, "packages/gone");
 
-        expect(loadError.value).toBe(
-            'Could not find a package.json in workspace "packages/gone".',
-        );
+        expect(loadError.value).toBe('Could not find a package.json in workspace "packages/gone".');
         expect(loadPackageJsonText).not.toHaveBeenCalled();
     });
 

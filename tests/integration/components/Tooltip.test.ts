@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import { mount } from "@vue/test-utils";
 import Tooltip from "../../../src/app/components/Tooltip.vue";
 import { TOOLTIP_OFFSET_PX } from "../../../src/app/constants";
@@ -19,10 +19,6 @@ function mountTooltip(props: Record<string, string>) {
     wrapper.find(".tooltip").element.getBoundingClientRect = () => TRIGGER_RECT as DOMRect;
     return wrapper;
 }
-
-afterEach(() => {
-    document.body.innerHTML = "";
-});
 
 describe("Tooltip", () => {
     it("shows bubble on mouseenter, hides on mouseleave", async () => {

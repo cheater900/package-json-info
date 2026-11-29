@@ -13,7 +13,6 @@ import { githubTokenFixture as TOKEN } from "../../../fixtures/github";
 
 beforeEach(() => {
     stubIndexedDb();
-    localStorage.clear();
 });
 
 describe("githubTokenStorage", () => {

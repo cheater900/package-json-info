@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import { mount } from "@vue/test-utils";
 import FiltersPanel from "../../../src/app/components/FiltersPanel.vue";
 import type { HealthFilters } from "../../../src/core/utils/healthFilters";
@@ -19,10 +19,6 @@ function radio(wrapper: ReturnType<typeof mountPanel>, legend: string, label: st
 function emittedModels(wrapper: ReturnType<typeof mountPanel>) {
     return wrapper.emitted("update:modelValue")?.map(([value]) => value);
 }
-
-afterEach(() => {
-    document.body.innerHTML = "";
-});
 
 describe("FiltersPanel sections", () => {
     it("lists sections with Any checked first", () => {

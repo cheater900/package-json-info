@@ -75,7 +75,6 @@ describe("settings", () => {
 describe("settings saved in other tab", () => {
     afterEach(() => {
         resetSettings();
-        localStorage.clear();
     });
 
     it("takes over stored settings on storage event", () => {

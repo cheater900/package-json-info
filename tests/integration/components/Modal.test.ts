@@ -1,19 +1,16 @@
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import { mount, DOMWrapper } from "@vue/test-utils";
 import Modal from "../../../src/app/components/Modal.vue";
 
 // Teleport moves the modal's DOM out to document.body, detached from
 // wrapper.element's own subtree - wrapper.find()/text() can't see it, so
 // tests mount with attachTo: document.body and query the real DOM instead.
-let wrapper: ReturnType<typeof mount> | null = null;
-
 function mountModal() {
-    wrapper = mount(Modal, {
+    return mount(Modal, {
         attachTo: document.body,
         props: { title: "Panel title" },
         slots: { default: "<p>panel content</p>" },
     });
-    return wrapper;
 }
 
 /** Wraps a real-DOM query result in VTU's DOMWrapper for .trigger()/.text() convenience. */
@@ -21,13 +18,6 @@ function bodyFind(selector: string): DOMWrapper<Element> | null {
     const el = document.body.querySelector(selector);
     return el ? new DOMWrapper(el) : null;
 }
-
-afterEach(() => {
-    wrapper?.unmount();
-    wrapper = null;
-    document.body.innerHTML = "";
-    document.body.style.overflow = "";
-});
 
 describe("Modal", () => {
     it("renders slot content", () => {
@@ -52,7 +42,6 @@ describe("Modal", () => {
         expect(document.body.style.overflow).toBe("hidden");
 
         w.unmount();
-        wrapper = null;
 
         expect(document.body.style.overflow).toBe("");
     });
@@ -103,7 +92,6 @@ describe("Modal", () => {
     it("stops listening for Escape after unmount", async () => {
         const w = mountModal();
         w.unmount();
-        wrapper = null;
 
         await new DOMWrapper(document.body).trigger("keydown", { key: "Escape" });
 

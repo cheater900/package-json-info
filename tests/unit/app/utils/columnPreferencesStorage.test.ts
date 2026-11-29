@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
     loadVisibleColumns,
     saveVisibleColumns,
@@ -17,10 +17,6 @@ import {
     STORAGE_KEY_COLUMN_ORDER,
     STORAGE_KEY_SHRINK_LABELS,
 } from "../../../../src/app/constants";
-
-beforeEach(() => {
-    localStorage.clear();
-});
 
 const LOADERS = [
     {

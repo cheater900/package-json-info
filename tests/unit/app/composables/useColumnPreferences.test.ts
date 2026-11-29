@@ -11,10 +11,6 @@ import {
     STORAGE_KEY_SHRINK_LABELS,
 } from "../../../../src/app/constants";
 
-beforeEach(() => {
-    localStorage.clear();
-});
-
 describe("preferences saved in other tab", () => {
     it.each([
         ["visibleColumns", STORAGE_KEY_VISIBLE_COLUMNS],

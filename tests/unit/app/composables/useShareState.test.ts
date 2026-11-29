@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import { effectScope, nextTick, ref } from "vue";
 import { useShareState } from "../../../../src/app/composables/useShareState";
 import { createHistoryEntry } from "../../../../src/app/utils/packageJsonHistory";
@@ -33,10 +33,6 @@ function setup(urlWorkspace: WorkspaceContext | null = rootWorkspaceContext) {
     const share = scope.run(() => useShareState(history, historyIndex, loaders))!;
     return { ...share, ...loaders, history, historyIndex };
 }
-
-beforeEach(() => {
-    window.history.replaceState(null, "", "/");
-});
 
 afterEach(() => {
     scope.stop();

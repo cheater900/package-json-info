@@ -35,12 +35,10 @@ async function saveToken(wrapper: ReturnType<typeof mountMenu>, token: string) {
 
 beforeEach(() => {
     stubIndexedDb();
-    localStorage.clear();
 });
 
 afterEach(() => {
     resetSettings();
-    document.body.innerHTML = "";
 });
 
 describe("SettingsMenu dropdown", () => {
