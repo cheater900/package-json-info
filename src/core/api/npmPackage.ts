@@ -19,7 +19,7 @@ import { normaliseRepoUrl, parseRepoSlug, repoSlugKey, repoWebUrl } from "../uti
 import type { RepoSlug } from "../utils/repoUrl";
 import { coreRuntime } from "../runtime";
 import { fetchBundleGzipSize } from "./bundlephobia";
-import type { HttpHeaders } from "./http";
+import type { HttpHeaders, RequestSubject } from "./http";
 import { findGithubReleaseTag, githubHeaders } from "./github";
 import {
     fetchRegistryData,
@@ -38,9 +38,8 @@ import {
     fetchRepoIssueCounts,
     fetchRepoStars,
 } from "./repoMetadata";
-import type { RepoCommitActivity, RepoIssueCounts } from "./repoMetadata";
 import { defineLookup, StoredCountSchema, trackedLookup, withFallback } from "./trackedLookup";
-import type { OptionalLookup, Requester } from "./trackedLookup";
+import type { LookupDefinition, OptionalLookup, Requester } from "./trackedLookup";
 
 /** Shape checks of repo values read back from the offline store (see memoizeLookup). */
 const StoredCommitActivitySchema = z.object({
@@ -64,6 +63,16 @@ type FetchPackageOptions = {
     /** Name of the package.json whose dependencies these are; tags their requests. */
     rootPackage?: string | null;
 };
+
+/** One repo lookup's target: the repo, the GitHub headers to send, and who asks. */
+type RepoRequest = {
+    slug: RepoSlug;
+    headers: HttpHeaders;
+    requester: Requester;
+};
+
+/** Live fetch of one repo value. */
+type RepoFetcher<T> = (slug: RepoSlug, headers: HttpHeaders, subject: RequestSubject) => Promise<T>;
 
 type FetchPackagesOptions = FetchPackageOptions & {
     /** Maximum number of packages fetched in parallel. */
@@ -96,6 +105,9 @@ const COLUMNS_FROM_REGISTRY = [
 
 /** Columns backed by the PR/issue-count search against the repo host. */
 const COLUMNS_FROM_ISSUE_SEARCH = ["openPRs", "closedPRs", "openIssues", "closedIssues"];
+const COLUMNS_FROM_REPO_STARS = ["gitStars"];
+const COLUMNS_FROM_REPO_COMMITS = ["lastCommitDate"];
+const COLUMNS_FROM_SOURCE_TREE = ["sourceCodeTree"];
 
 const LOOKUP_REPO_STARS = defineLookup("repoStars", StoredCountSchema);
 const LOOKUP_REPO_COMMITS = defineLookup("repoCommits", StoredCommitActivitySchema);
@@ -147,23 +159,31 @@ export async function fetchPackageInfo(
     const slug = parseRepoSlug(repositoryUrl(npmData) ?? "");
     // Read after the registry answer: a token purged or saved meanwhile must apply to repo lookups.
     const headers = githubHeaders();
+    const repo = slug && { slug, headers, requester };
+    const lookupRepo = <T>(
+        lookup: LookupDefinition<T>,
+        columns: readonly string[],
+        fetchLive: RepoFetcher<T>,
+        fallback: T,
+    ) =>
+        repo && columns.some(isVisible)
+            ? withFallback(() => trackedRepoLookup(lookup, columns, fetchLive, repo), fallback)
+            : fresh(fallback);
     const [gitStars, commitActivity, issueCounts, sourceTree] = await Promise.all([
-        slug != null && isVisible("gitStars")
-            ? withFallback(() => fetchCachedRepoStars(slug, headers, requester), null)
-            : noData,
-        slug != null && isVisible("lastCommitDate")
-            ? withFallback(
-                  () => fetchCachedRepoCommits(slug, headers, requester),
-                  EMPTY_COMMIT_ACTIVITY,
-              )
-            : fresh(EMPTY_COMMIT_ACTIVITY),
-        slug != null && COLUMNS_FROM_ISSUE_SEARCH.some(isVisible)
-            ? withFallback(
-                  () => fetchCachedIssueCounts(slug, headers, requester),
-                  EMPTY_ISSUE_COUNTS,
-              )
-            : fresh(EMPTY_ISSUE_COUNTS),
-        isVisible("sourceCodeTree")
+        lookupRepo(LOOKUP_REPO_STARS, COLUMNS_FROM_REPO_STARS, fetchRepoStars, null),
+        lookupRepo(
+            LOOKUP_REPO_COMMITS,
+            COLUMNS_FROM_REPO_COMMITS,
+            fetchRepoCommitActivity,
+            EMPTY_COMMIT_ACTIVITY,
+        ),
+        lookupRepo(
+            LOOKUP_REPO_ISSUE_COUNTS,
+            COLUMNS_FROM_ISSUE_SEARCH,
+            fetchRepoIssueCounts,
+            EMPTY_ISSUE_COUNTS,
+        ),
+        COLUMNS_FROM_SOURCE_TREE.some(isVisible)
             ? withFallback(
                   () => resolveSourceTree(versionData, slug, range, headers, requester),
                   null,
@@ -227,10 +247,10 @@ export async function fetchPackageInfo(
             [weeklyDownloads, ["weeklyDownloads"]],
             [vulnerabilityCount, ["vulnerabilityCount"]],
             [bundleSizeGzip, ["bundleSizeGzip"]],
-            [gitStars, ["gitStars"]],
-            [commitActivity, ["lastCommitDate"]],
+            [gitStars, COLUMNS_FROM_REPO_STARS],
+            [commitActivity, COLUMNS_FROM_REPO_COMMITS],
             [issueCounts, COLUMNS_FROM_ISSUE_SEARCH],
-            [sourceTree, ["sourceCodeTree"]],
+            [sourceTree, COLUMNS_FROM_SOURCE_TREE],
         ]),
     };
 }
@@ -270,41 +290,15 @@ export async function fetchPackagesInfo(
     return wasCancelled ? null : results;
 }
 
-function fetchCachedRepoStars(
-    slug: RepoSlug,
-    headers: HttpHeaders,
-    requester: Requester,
-): Promise<Lookup<number | null>> {
-    return trackedLookup(LOOKUP_REPO_STARS, repoSlugKey(slug), requester, ["gitStars"], (subject) =>
-        fetchRepoStars(slug, headers, subject),
-    );
-}
-
-function fetchCachedRepoCommits(
-    slug: RepoSlug,
-    headers: HttpHeaders,
-    requester: Requester,
-): Promise<Lookup<RepoCommitActivity>> {
-    return trackedLookup(
-        LOOKUP_REPO_COMMITS,
-        repoSlugKey(slug),
-        requester,
-        ["lastCommitDate"],
-        (subject) => fetchRepoCommitActivity(slug, headers, subject),
-    );
-}
-
-function fetchCachedIssueCounts(
-    slug: RepoSlug,
-    headers: HttpHeaders,
-    requester: Requester,
-): Promise<Lookup<RepoIssueCounts>> {
-    return trackedLookup(
-        LOOKUP_REPO_ISSUE_COUNTS,
-        repoSlugKey(slug),
-        requester,
-        COLUMNS_FROM_ISSUE_SEARCH,
-        (subject) => fetchRepoIssueCounts(slug, headers, subject),
+/** Memoized `lookup` of one repo, keyed by its slug, tagged with `columns` (see trackedLookup). */
+function trackedRepoLookup<T>(
+    lookup: LookupDefinition<T>,
+    columns: readonly string[],
+    fetchLive: RepoFetcher<T>,
+    { slug, headers, requester }: RepoRequest,
+): Promise<Lookup<T>> {
+    return trackedLookup(lookup, repoSlugKey(slug), requester, columns, (subject) =>
+        fetchLive(slug, headers, subject),
     );
 }
 
@@ -334,7 +328,7 @@ async function resolveSourceTree(
         LOOKUP_GITHUB_RELEASE_TAG,
         key,
         requester,
-        ["sourceCodeTree"],
+        COLUMNS_FROM_SOURCE_TREE,
         (subject) => findGithubReleaseTag(slug.owner, slug.repo, pinnedVersion, headers, subject),
     );
     if (!tag) {
