@@ -2,11 +2,12 @@ import { describe, it, expect } from "vitest";
 import { mount } from "@vue/test-utils";
 import ColumnVisibilityPanel from "../../../src/app/components/ColumnVisibilityPanel.vue";
 import { TOGGLEABLE_COLUMNS } from "../../../src/core/utils/tableColumns";
+import { COLUMN_KEYS, columnKeysExcept } from "../../helpers/columns";
 
 describe("ColumnVisibilityPanel", () => {
     it("renders one checkbox per toggleable column, none for Name", () => {
         const wrapper = mount(ColumnVisibilityPanel, {
-            props: { visibleColumns: new Set(TOGGLEABLE_COLUMNS.map((c) => c.key)) },
+            props: { visibleColumns: new Set(COLUMN_KEYS) },
         });
 
         const checkboxes = wrapper.findAll('input[type="checkbox"]');
@@ -15,9 +16,7 @@ describe("ColumnVisibilityPanel", () => {
     });
 
     it("checks box for visible column, unchecks for hidden", () => {
-        const visible = new Set(
-            TOGGLEABLE_COLUMNS.map((c) => c.key).filter((k) => k !== "license"),
-        );
+        const visible = new Set(columnKeysExcept("license"));
         const wrapper = mount(ColumnVisibilityPanel, {
             props: { visibleColumns: visible },
         });
@@ -32,7 +31,7 @@ describe("ColumnVisibilityPanel", () => {
 
     it("emits toggle-column with column key on checkbox change", async () => {
         const wrapper = mount(ColumnVisibilityPanel, {
-            props: { visibleColumns: new Set(TOGGLEABLE_COLUMNS.map((c) => c.key)) },
+            props: { visibleColumns: new Set(COLUMN_KEYS) },
         });
 
         const licenseCheckbox = wrapper
@@ -61,9 +60,7 @@ describe("ColumnVisibilityPanel", () => {
     });
 
     it("keeps checkboxes enabled for hidden columns", () => {
-        const visible = new Set(
-            TOGGLEABLE_COLUMNS.map((c) => c.key).filter((k) => k !== "license"),
-        );
+        const visible = new Set(columnKeysExcept("license"));
         const wrapper = mount(ColumnVisibilityPanel, {
             props: { visibleColumns: visible },
         });
@@ -77,7 +74,7 @@ describe("ColumnVisibilityPanel", () => {
     });
 
     it("renders checkboxes in columnOrder, hidden columns included", () => {
-        const reversedOrder = TOGGLEABLE_COLUMNS.map((c) => c.key).reverse();
+        const reversedOrder = COLUMN_KEYS.toReversed();
         const wrapper = mount(ColumnVisibilityPanel, {
             props: { visibleColumns: new Set<string>(), columnOrder: reversedOrder },
         });

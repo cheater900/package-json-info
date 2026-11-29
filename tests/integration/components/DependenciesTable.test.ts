@@ -7,8 +7,8 @@ import DependenciesTable from "../../../src/app/components/DependenciesTable.vue
 import Tooltip from "../../../src/app/components/Tooltip.vue";
 import { TOGGLEABLE_COLUMNS } from "../../../src/core/utils/tableColumns";
 import type { DependencyRow } from "../../../src/core/types";
-import { columnKeysExcept } from "../../helpers/columns";
 import { fullDependency, npmSourceTree, sparseDependency } from "../../fixtures/dependencies";
+import { COLUMN_KEYS, columnKeysExcept } from "../../helpers/columns";
 
 /** Labels of Name and the data columns; the Actions header is left out. */
 function headerLabels(wrapper: VueWrapper) {
@@ -284,7 +284,7 @@ describe("DependenciesTable column visibility", () => {
 });
 
 describe("DependenciesTable column order", () => {
-    const reversedOrder = TOGGLEABLE_COLUMNS.map((c) => c.key).reverse();
+    const reversedOrder = COLUMN_KEYS.toReversed();
 
     it("renders visible columns in columns order", () => {
         const wrapper = mount(DependenciesTable, {

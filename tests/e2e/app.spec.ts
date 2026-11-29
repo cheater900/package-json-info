@@ -24,6 +24,7 @@ import { SHARE_STEP_QUERY_PARAM } from "../../src/app/constants";
 import { minimalRegistryDoc } from "../fixtures/dependencies";
 import { githubTreeBody } from "../fixtures/workspaces";
 import { buildNpmTarball } from "../fixtures/tarball";
+import { COLUMN_KEYS } from "../helpers/columns";
 
 test.beforeEach(async ({ page }) => {
     await mockExternalApis(page);
@@ -952,7 +953,7 @@ test("header reflects column order seeded in localStorage", async ({ page }) => 
     // A full permutation of every toggleable column, reversed from
     // declaration order - also doubles as "everything visible" so the test
     // isolates ordering from the separate visibility feature.
-    const order = TOGGLEABLE_COLUMNS.map((c) => c.key).reverse();
+    const order = COLUMN_KEYS.toReversed();
     await page.addInitScript(
         ({ order }) => {
             localStorage.setItem("package-json-info:columnOrder", JSON.stringify(order));

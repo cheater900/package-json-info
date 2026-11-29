@@ -17,6 +17,7 @@ import {
     STORAGE_KEY_COLUMN_ORDER,
     STORAGE_KEY_SHRINK_LABELS,
 } from "../../../../src/app/constants";
+import { COLUMN_KEYS } from "../../../helpers/columns";
 
 const LOADERS = [
     {
@@ -135,14 +136,14 @@ describe("saveVisibleColumns", () => {
 
 describe("loadColumnOrder", () => {
     it("returns saved full permutation unchanged", () => {
-        const order = TOGGLEABLE_COLUMNS.map((c) => c.key).reverse();
+        const order = COLUMN_KEYS.toReversed();
         localStorage.setItem(STORAGE_KEY_COLUMN_ORDER, JSON.stringify(order));
 
         expect(loadColumnOrder()).toEqual(order);
     });
 
     it("drops keys of removed toggleable columns", () => {
-        const validOrder = TOGGLEABLE_COLUMNS.map((c) => c.key).reverse();
+        const validOrder = COLUMN_KEYS.toReversed();
         const order = [validOrder[0], "some-removed-column", ...validOrder.slice(1)];
         localStorage.setItem(STORAGE_KEY_COLUMN_ORDER, JSON.stringify(order));
 
@@ -166,7 +167,7 @@ describe("saveColumnOrder", () => {
     });
 
     it("round-trips full permutation through loadColumnOrder", () => {
-        const order = TOGGLEABLE_COLUMNS.map((c) => c.key).reverse();
+        const order = COLUMN_KEYS.toReversed();
         saveColumnOrder(order);
 
         expect(loadColumnOrder()).toEqual(order);

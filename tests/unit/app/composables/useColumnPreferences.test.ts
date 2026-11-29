@@ -10,6 +10,7 @@ import {
     STORAGE_KEY_COLUMN_ORDER,
     STORAGE_KEY_SHRINK_LABELS,
 } from "../../../../src/app/constants";
+import { COLUMN_KEYS } from "../../../helpers/columns";
 
 describe("preferences saved in other tab", () => {
     it.each([
@@ -20,7 +21,7 @@ describe("preferences saved in other tab", () => {
     ])("takes over %s", (_label, key) => {
         const preferences = useColumnPreferences();
         const visible = [...DEFAULT_VISIBLE_COLUMNS, "vulnerabilityCount"];
-        const order = TOGGLEABLE_COLUMNS.map((c) => c.key).reverse();
+        const order = COLUMN_KEYS.toReversed();
         localStorage.setItem(STORAGE_KEY_VISIBLE_COLUMNS, JSON.stringify(visible));
         localStorage.setItem(STORAGE_KEY_COLUMN_ORDER, JSON.stringify(order));
         localStorage.setItem(STORAGE_KEY_SHRINK_LABELS, "true");
@@ -54,16 +55,14 @@ describe("initial state", () => {
         const { visibleColumns, columnOrder, shrinkColumnLabels } = useColumnPreferences();
 
         expect(visibleColumns.value).toEqual(new Set(DEFAULT_VISIBLE_COLUMNS));
-        expect(columnOrder.value).toEqual(TOGGLEABLE_COLUMNS.map((c) => c.key));
+        expect(columnOrder.value).toEqual(COLUMN_KEYS);
         expect(shrinkColumnLabels.value).toBe(false);
     });
 });
 
 describe("preferences saved before healthScore column", () => {
     beforeEach(() => {
-        const keysBeforeHealth = TOGGLEABLE_COLUMNS.map((c) => c.key).filter(
-            (key) => key !== "healthScore",
-        );
+        const keysBeforeHealth = COLUMN_KEYS.filter((key) => key !== "healthScore");
         localStorage.setItem(STORAGE_KEY_VISIBLE_COLUMNS, JSON.stringify(keysBeforeHealth));
         localStorage.setItem(STORAGE_KEY_COLUMN_ORDER, JSON.stringify(keysBeforeHealth));
     });
@@ -139,7 +138,7 @@ describe("reorderColumns", () => {
             reversedVisible,
         );
         expect(columnOrder.value.filter((key) => !DEFAULT_VISIBLE_COLUMNS.has(key))).toEqual(
-            TOGGLEABLE_COLUMNS.map((c) => c.key).filter((key) => !DEFAULT_VISIBLE_COLUMNS.has(key)),
+            COLUMN_KEYS.filter((key) => !DEFAULT_VISIBLE_COLUMNS.has(key)),
         );
     });
 
@@ -163,7 +162,7 @@ describe("visibleColumnKeys", () => {
         const { visibleColumnKeys } = useColumnPreferences();
 
         expect(visibleColumnKeys.value).toEqual(
-            TOGGLEABLE_COLUMNS.map((c) => c.key).filter((key) => DEFAULT_VISIBLE_COLUMNS.has(key)),
+            COLUMN_KEYS.filter((key) => DEFAULT_VISIBLE_COLUMNS.has(key)),
         );
     });
 
