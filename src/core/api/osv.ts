@@ -52,12 +52,14 @@ export function fetchVulnerabilityCount(
                 const data = OsvQuerySchema.parse(answer);
                 count += data.vulns?.length ?? 0;
                 pageToken = data.next_page_token;
+
                 // A token seen before (A -> B -> A) would loop forever; treat it as the last page.
                 if (!pageToken || seenPageTokens.has(pageToken)) {
                     return count;
                 }
                 seenPageTokens.add(pageToken);
             }
+
             // Still paging after OSV_MAX_PAGES: the total is unknown, not `count`.
             return null;
         },

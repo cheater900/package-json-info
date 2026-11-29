@@ -9,17 +9,23 @@ export type NetworkLogState = "pending" | "success" | "failure";
 export type NetworkLogEntry = {
     id: number;
     method: string;
+
     /** Target URL, never the proxied one. */
     url: string;
+
     /** Epoch milliseconds. */
     startedAt: number;
     state: NetworkLogState;
+
     /** HTTP status; null while pending or when no response arrived. */
     status: number | null;
+
     /** Decoded body size; null until the app reads the whole body, or when it never does. */
     sizeBytes: number | null;
+
     /** Network error or timeout message, also when the body breaks off; null otherwise. */
     error: string | null;
+
     /** Subject's root package when sent: later callers of a shared lookup change the subject's. */
     package: string | null;
     subject: RequestSubject | null;

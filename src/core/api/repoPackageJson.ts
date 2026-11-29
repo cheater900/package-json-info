@@ -18,6 +18,7 @@ import { fetchSourceTextIfFound, findFirstFound, readSourceText } from "./http";
 type RepoPackageJson = {
     text: string;
     slug: RepoSlug;
+
     /** Ref whose root package.json this is; null when the file may sit deeper in the repo. */
     branch: string | null;
 };
@@ -26,6 +27,7 @@ type RepoPackageJson = {
 type GithubFileTarget = {
     /** Ref and file path segments, unsplit: raw.githubusercontent.com resolves which is which. */
     refPath: string[];
+
     /** The ref when the file is surely the repo-root package.json, else null. */
     rootRef: string | null;
 };
@@ -114,6 +116,7 @@ export async function fetchPackageJsonFromRepo(repoUrl: string): Promise<RepoPac
             t("errors.unsupportedRepoHost", { host, hosts: SUPPORTED_REPO_HOSTS.join(", ") }),
         );
     }
+
     // Slug from this host's path only: one in the query, hash or naming
     // another host would load a different repo than the URL shows.
     const slug = parseRepoSlug(`${origin}${pathname}`);

@@ -21,6 +21,7 @@
                     <input v-model="selectedColumnKeys" type="checkbox" :value="column.key" />
                     <component :is="COLUMN_ICONS[column.key]" />
                     {{ column.label }}
+
                     <!-- Same spinner as a table cell waiting for its column. -->
                     <span
                         v-if="isColumnLoading(column.key)"

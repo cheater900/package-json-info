@@ -100,6 +100,7 @@ export default defineComponent({
     },
     setup() {
         const fileInputRef = ref<HTMLInputElement | null>(null);
+
         // One search box filters both tables.
         const searchInputId = useId();
         const searchQuery = ref("");
@@ -112,6 +113,7 @@ export default defineComponent({
             showColumns,
             reorderColumns,
         } = useColumnPreferences();
+
         // Session only: neither persisted nor in the share link.
         const healthFilters = ref<HealthFilters>({});
         const activeFilterCount = computed(() => activeHealthFilterCount(healthFilters.value));
@@ -139,8 +141,10 @@ export default defineComponent({
             scrollFiltersPanelBelowSearchRow();
         }
         const filtersPanelId = useId();
+
         // A filter on a hidden column shows that column, which fetches its missing data.
         watch(healthFilters, (filters) => showColumns(columnsForHealthFilters(filters)));
+
         // Hiding a column a filter reads drops that filter: later fetches skip the column's data.
         watch(visibleColumns, (visible) => {
             healthFilters.value = healthFiltersWithoutColumns(
@@ -185,6 +189,7 @@ export default defineComponent({
             loadWorkspace,
         });
         const workspaceSelectId = useId();
+
         // Workspaces are listed only for a GitHub repo URL; other sources get a hint.
         const hasUnlistedWorkspaces = computed(
             () => workspace.value === null && workspacePatternsOf(pkg.value).length > 0,
@@ -224,6 +229,7 @@ export default defineComponent({
         ]);
 
         const exportTitle = computed(() => packageTitle(pkg.value));
+
         // Export waits for tables and pending columns: the dialog reuses the rows they cache.
         const isLoadingTables = computed(
             () => pendingColumns.value.size > 0 || tableSections.value.some((s) => s.isLoading),

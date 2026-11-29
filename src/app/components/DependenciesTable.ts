@@ -48,6 +48,7 @@ export default defineComponent({
             type: Array as PropType<DependencyRow[]>,
             required: true,
         },
+
         /** Visible column keys in display order. Labels and cell rendering stay in this component. */
         columns: {
             type: Array as PropType<readonly string[]>,
@@ -61,11 +62,13 @@ export default defineComponent({
             type: Object as PropType<HealthFilters>,
             default: () => ({}),
         },
+
         /** Which list the rows come from; dev dependencies skip the bundle size filter. */
         listId: {
             type: String as PropType<DependencyListId>,
             default: "deps",
         },
+
         /** Abbreviate multi-word labels ("Version Date" -> "VD"); the full label shows as a tooltip. */
         shrinkLabels: {
             type: Boolean,
@@ -75,11 +78,13 @@ export default defineComponent({
             type: Boolean,
             default: false,
         },
+
         /** True while a retry runs; disables every row's reload button. */
         isRetrying: {
             type: Boolean,
             default: false,
         },
+
         /** Column keys whose data is loading; their cells show a loading icon over the old rows. */
         pendingColumns: {
             type: Set as PropType<ReadonlySet<string>>,
@@ -91,6 +96,7 @@ export default defineComponent({
         const nameMatchedDependencies = computed(() =>
             filterRowsByName(props.dependencies, props.searchQuery),
         );
+
         // Rows still lack a pending column's data, so filters reading it wait for the fetch.
         const appliedHealthFilters = computed(() =>
             healthFiltersWithoutColumns(props.healthFilters, (key) =>
@@ -105,6 +111,7 @@ export default defineComponent({
                 props.listId,
             ),
         );
+
         // Health filters, not the search, emptied the table.
         const isEmptiedByHealthFilters = computed(
             () =>

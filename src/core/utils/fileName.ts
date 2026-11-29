@@ -4,6 +4,7 @@
  */
 const FILE_NAME_UNSAFE_RUNS = /[^a-z0-9]+/g;
 const FILE_NAME_EDGE_DASHES = /^-|-$/g;
+
 /** Slug length cap: slug, suffix and extension stay under the 255-byte file name limit. */
 const FILE_NAME_SLUG_MAX_LENGTH = 200;
 

@@ -44,6 +44,7 @@ export function createFileLookupStore(dir: string): LookupStore {
             const tmp = `${file}.${randomUUID()}.tmp`;
             const written = await settle(async () => {
                 await mkdir(dir, { recursive: true, mode: CACHE_DIR_MODE });
+
                 // "wx" refuses an existing path, so a planted symlink is never followed.
                 await writeFile(tmp, JSON.stringify(record), { mode: CACHE_FILE_MODE, flag: "wx" });
                 await rename(tmp, file);
@@ -51,6 +52,7 @@ export function createFileLookupStore(dir: string): LookupStore {
             if (written.ok) {
                 return;
             }
+
             // Disk full or failed rename: drop the partial tmp file so failures never pile up.
             await settle(() => rm(tmp, { force: true }));
         },

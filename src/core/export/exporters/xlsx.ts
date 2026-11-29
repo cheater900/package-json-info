@@ -5,8 +5,10 @@ import type { ExportDocument, ExportFormat } from "../types";
 /** Excel rejects sheet names over 31 characters or holding any of `\ / ? * [ ] :`. */
 const SHEET_NAME_MAX_LENGTH = 31;
 const SHEET_NAME_FORBIDDEN = /[\\/?*[\]:]/g;
+
 /** Excel refuses to open a file with a longer cell, offering repair instead. */
 const CELL_MAX_LENGTH = 32_767;
+
 /** Column width bounds, in characters. */
 const COLUMN_WIDTH_MIN = 8;
 const COLUMN_WIDTH_MAX = 60;

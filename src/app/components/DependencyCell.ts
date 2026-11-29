@@ -25,6 +25,7 @@ export default defineComponent({
             type: Object as PropType<ColumnDef>,
             required: true,
         },
+
         /** Error rows pass too: every field but name and version reads as missing. */
         dependency: {
             type: Object as PropType<Partial<PackageInfo>>,

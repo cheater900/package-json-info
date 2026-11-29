@@ -29,6 +29,7 @@ export default defineComponent({
         const selectedContent = ref<string | null>(null);
         const loadingContent = ref(false);
         const contentError = ref<string | null>(null);
+
         // Not reactive state - just a closure held for the currently-open
         // tree's lazy per-file content lookup.
         let readFile: SourceTree["readFile"] | null = null;
@@ -75,6 +76,7 @@ export default defineComponent({
                 truncated.value = result.value.truncated;
                 readFile = result.value.readFile;
             },
+
             // Fires on mount too - the parent only mounts this component once
             // there's a dependency to show, so sourceTree is already set.
             { immediate: true },

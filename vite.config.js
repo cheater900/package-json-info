@@ -4,6 +4,7 @@ import vue from "@vitejs/plugin-vue";
 // https://vite.dev/config/
 export default defineConfig({
     plugins: [vue()],
+
     // Pre-bundling vue-json-pretty's ESM build alongside vuedraggable (which
     // is UMD-only, so it enters the scan through a different "vue"
     // resolution condition) makes esbuild's dependency optimizer split
@@ -18,6 +19,7 @@ export default defineConfig({
     optimizeDeps: {
         exclude: ["vue-json-pretty"],
     },
+
     // SSR build = CLI bundle (npm run build:cli): web app icons do not belong in it.
     environments: {
         ssr: { build: { copyPublicDir: false } },

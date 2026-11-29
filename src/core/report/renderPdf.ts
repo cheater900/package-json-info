@@ -9,6 +9,7 @@ const PDF_BLOCK_GAP = 3;
 const PDF_LIST_INDENT = 4;
 const PDF_LIST_MARK = "-";
 const MM_PER_POINT = 25.4 / 72;
+
 /** Font sizes in points, indexed by heading level. */
 const PDF_HEADING_FONT_SIZES = { 1: 18, 2: 14, 3: 11 };
 const PDF_TEXT_FONT_SIZE = 9;
@@ -64,6 +65,7 @@ export function renderReportPdf(report: Report): Blob {
                     startY: y,
                     margin: PDF_MARGIN,
                     styles: { fontSize: PDF_TABLE_FONT_SIZE },
+
                     // Last call runs on the table's last page, cursor under its last row.
                     didDrawPage: ({ cursor }) => {
                         y = cursor?.y ?? y;

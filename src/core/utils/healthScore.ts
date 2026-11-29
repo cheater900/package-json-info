@@ -34,6 +34,7 @@ export type HealthSignals = Pick<
 type HealthScore = {
     /** 0-100 integer, higher = healthier. */
     score: number;
+
     /** Keys of the signals that were available and used. */
     signals: string[];
 };
@@ -43,6 +44,7 @@ type HealthBand = "good" | "fair" | "poor";
 type SignalSpec = {
     key: string;
     weight: number;
+
     /** 0 (worst) to 1 (best), or null when the signal is unavailable. */
     rate: (signals: HealthSignals, now: Date) => number | null;
 };

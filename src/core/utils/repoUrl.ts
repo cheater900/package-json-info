@@ -51,6 +51,7 @@ const FLAT_SLUG_PATTERN = `(${NAME_PATTERN})/(${NAME_PATTERN}?)(?:\\.git)?(?=[/?
 
 const HOST_SLUG_PATTERNS = SUPPORTED_REPO_HOSTS.map((host) => ({
     host,
+
     // Host must start the string or follow "/", "@" or "." so "notgithub.com" never matches.
     // The name limits keep registry data from injecting query params or "../"
     // into API URLs built from owner and repo.

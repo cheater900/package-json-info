@@ -17,6 +17,7 @@ export default defineComponent({
         const rootRef = ref<HTMLElement | null>(null);
         const isExpanded = ref(false);
         const isOverflowing = ref(false);
+
         // Inline, so only while collapsed: expanded content drops the cap.
         const clipStyle = computed(() =>
             props.maxLength == null || isExpanded.value

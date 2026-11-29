@@ -40,6 +40,7 @@ const GithubTreeSchema = z.object({
 
 type GithubTree = {
     entries: GithubTreeEntry[];
+
     /** True when GitHub cut the listing short; it caps very large repos. */
     truncated: boolean;
 };

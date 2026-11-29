@@ -16,6 +16,7 @@ export type CoreSettingsInput = {
     proxyUrl?: string;
     timeout?: string;
     concurrency?: string;
+
     /** False (`--no-cache`) plugs no offline lookup store. */
     cache?: boolean;
 };

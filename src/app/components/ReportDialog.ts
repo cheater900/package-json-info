@@ -28,6 +28,7 @@ export default defineComponent({
             type: Object as PropType<Report>,
             required: true,
         },
+
         /** File name without extension. */
         fileBaseName: {
             type: String,

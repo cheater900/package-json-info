@@ -1,4 +1,5 @@
 const MARKDOWN_LINE_BREAKS = /\r\n|\r|\n/g;
+
 /**
  * Backslash-escaped so untrusted cell text renders literally: no raw HTML
  * (`<`), link or image (`[`), entity (`&`), emphasis or code span, math

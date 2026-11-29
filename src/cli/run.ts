@@ -147,6 +147,7 @@ async function fetchTables(
             rootPackage: pkg.name ?? null,
             visibleColumns,
         });
+
         // Null only once `isCancelled` stops a fetch; none is passed.
         tables.push({ id, title: dependencyListTitle(id), dependencies: rows! });
     }

@@ -155,6 +155,7 @@ export async function fetchRepoCommitActivity(
         return failedCommitActivity(response.status);
     }
     const commits = parseGithubAnswer(GithubCommitsSchema, await response.json());
+
     // Newest first; a commit without committer date still counts.
     const dates = commits.flatMap(({ commit }) => commit.committer?.date ?? []);
     return {

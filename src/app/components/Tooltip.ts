@@ -10,6 +10,7 @@ export default defineComponent({
             type: String,
             default: "",
         },
+
         // Bubble is teleported to <body> and positioned in fixed coordinates
         // computed from the trigger's own rect - a plain CSS-anchored bubble
         // would get clipped by any ancestor with overflow-x set (e.g. the

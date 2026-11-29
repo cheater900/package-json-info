@@ -3,15 +3,18 @@ import { hasMessage, t } from "../i18n";
 export type ColumnDef = {
     key: string;
     label: string;
+
     /** Short header label for the "shrink columns by abbreviation" preference. */
     abbreviation: string;
     sortable: boolean;
+
     /**
      * How this column's cell content renders. Omitted means plain formatted
      * text (see formatCell). DependenciesTable dispatches on this instead of
      * hardcoding column keys in its template.
      */
     render?: "link" | "button" | "health" | "license";
+
     /**
      * Whether this column's text can run long enough to need ellipsis
      * truncation with click-to-expand (e.g. dependency/maintainer lists,

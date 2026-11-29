@@ -28,8 +28,10 @@ export const TAR_TYPEFLAG = {
     legacyFile: "\0",
     directory: "5",
     paxHeader: "x",
+
     /** Applies to every later entry, so it never names the next one. */
     paxGlobalHeader: "g",
+
     /** Pre-POSIX per-file extended header, same record format as "x". */
     solarisExtendedHeader: "X",
     gnuLongName: "L",
@@ -37,6 +39,7 @@ export const TAR_TYPEFLAG = {
 
 const BYTE_SPACE = 0x20;
 const BYTE_EQUALS = 0x3d;
+
 /** Every PAX record ends in "\n", which isn't part of its value. */
 const PAX_RECORD_TERMINATOR_LENGTH = 1;
 
@@ -106,6 +109,7 @@ function parsePaxRecords(bytes: Uint8Array): Record<string, string> {
         if (!(recordLength > spaceIndex - offset) || recordEnd > bytes.length) {
             break;
         }
+
         // Search within this record only: scanning to the block's end for
         // every record lacking "=" would make parsing O(n²).
         const keyValue = bytes.subarray(spaceIndex + 1, recordEnd - PAX_RECORD_TERMINATOR_LENGTH);

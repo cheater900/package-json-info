@@ -21,6 +21,7 @@ export default defineComponent({
     emits: ["open"],
     setup() {
         const isVisible = ref(networkLogBatch.length > 0);
+
         /** Dismissed by the user during the current batch. */
         let isDismissed = false;
         const summary = networkLogBatchSummary;

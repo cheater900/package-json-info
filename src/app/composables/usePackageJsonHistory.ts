@@ -40,6 +40,7 @@ export function usePackageJsonHistory(visibleColumns: Ref<ReadonlySet<string>>) 
     const devDeps = ref<DependencyRow[]>([]);
     const isLoadingDeps = ref(false);
     const isLoadingDevDeps = ref(false);
+
     // Columns shown with the previous rows while their data loads.
     const pendingColumns = ref<ReadonlySet<string>>(new Set());
     const loadError = ref<string | null>(null);
@@ -47,10 +48,12 @@ export function usePackageJsonHistory(visibleColumns: Ref<ReadonlySet<string>>) 
     const historyIndex = ref(-1);
     const canGoBack = computed(() => canGoBackPure(historyIndex.value));
     const canGoForward = computed(() => canGoForwardPure(history.value, historyIndex.value));
+
     // Latest fetch started per entry. A slower, older fetch for the same entry
     // (e.g. columns toggled mid-fetch) finishes later and must not win.
     const latestFetchByEntry = new WeakMap<HistoryEntry, symbol>();
     const isRetrying = ref(false);
+
     // A full fetch in flight (revisit retrying failed rows) must outlive a column toggle.
     const isFullFetchRunning = computed(() => isLoadingDeps.value || isLoadingDevDeps.value);
 
@@ -231,6 +234,7 @@ export function usePackageJsonHistory(visibleColumns: Ref<ReadonlySet<string>>) 
         const isStillWanted = () =>
             isCurrentEntry(entry) && latestFetchByEntry.get(toRaw(entry)) === fetchToken;
         isRetrying.value = true;
+
         // The entry's snapshot may hold hidden columns too; retried rows must keep them.
         const retried = await fetchPackagesInfo(inputs, {
             visibleColumns: new Set(entry.visibleColumnsSnapshot ?? visibleColumns.value),

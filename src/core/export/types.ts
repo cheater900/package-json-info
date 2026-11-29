@@ -11,6 +11,7 @@ export type ExportSection = {
  */
 export type ExportDocument = {
     title: string;
+
     /** Header of the column naming each row's section, for formats that merge sections into one table. */
     sectionHeader: string;
     sections: ExportSection[];
@@ -19,6 +20,7 @@ export type ExportDocument = {
 /** One file format. Add a format by adding an exporter to the registry. */
 export type Exporter = {
     id: string;
+
     /** Button text, already translated; the registry sets it so format files stay free of i18n. */
     label: string;
     extension: string;

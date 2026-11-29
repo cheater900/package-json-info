@@ -33,6 +33,7 @@ export function useShareState(
             window.location.href,
             encodeSteps(history.value, historyIndex.value),
         );
+
         // Browsers throttle replaceState; skip writes that change nothing.
         if (href !== window.location.href) {
             window.history.replaceState(null, "", href);

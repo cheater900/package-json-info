@@ -5,6 +5,7 @@
     --bg: #010401;
     --border: #1e5c2e;
     --code-bg: #0a1a0d;
+
     /* Page and wide modals: 10% side margin on big screens, full width below 1024px. */
     --content-width: 80vw;
     --error: #ff5555;
@@ -15,6 +16,7 @@
     --modal-content-padding: calc(16px * var(--space-scale));
     --modal-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
     --mono: "Courier New", ui-monospace, Consolas, monospace;
+
     /* Monospace for <pre>, distinct from Courier New of --mono body text.
        No Liberation Mono: Linux aliases Courier New to it. */
     --mono-code:
@@ -26,6 +28,7 @@
     --space-scale: 1;
     --text: #33ff66;
     --text-h: #66ffa0;
+
     /* Halfway between accent and error, so it follows both themes. */
     --warning: color-mix(in srgb, var(--accent), var(--error));
     -moz-osx-font-smoothing: grayscale;
@@ -178,6 +181,7 @@ code {
     flex-wrap: wrap;
     gap: 8px;
     padding: calc(8px * var(--space-scale)) calc(12px * var(--space-scale));
+
     /* Anchors the settings panel on phones, see SettingsMenu.css. */
     position: relative;
     text-align: left;

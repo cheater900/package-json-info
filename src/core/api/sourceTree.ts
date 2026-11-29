@@ -17,8 +17,10 @@ import type { SourceTreeRef } from "../types";
 
 export type SourceTree = {
     tree: FileTreeNode[];
+
     /** True when part of the tree is missing: GitHub caps large repos, and the app lists at most MAX_FILE_TREE_ENTRIES. */
     truncated: boolean;
+
     /** Reads one file's content as text. GitHub fetches lazily, one file per call. */
     readFile: (path: string) => Promise<string>;
 };
@@ -75,6 +77,7 @@ async function fetchNpmSourceTree(
         await fetchWithTimeout(tarballUrl, { signal }, subject),
         (status) => new Error(t("errors.tarballDownload", { status })),
     );
+
     // 204/205 answers and some proxies succeed without a body.
     if (!response.body) {
         throw new Error(t("errors.tarballCorrupt"));

@@ -18,10 +18,13 @@ import { t } from "../core/i18n";
 export type CliOptions = CoreSettingsInput & {
     source: string;
     includeDev: boolean;
+
     /** Export to a file instead of printing. */
     exporter?: Exporter;
+
     /** Report kind. */
     report?: string;
+
     /** Target file of `exporter` or a pdf `report`. */
     output?: string;
 };

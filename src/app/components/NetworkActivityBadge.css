@@ -8,6 +8,7 @@
     max-width: calc(100vw - 32px);
     position: fixed;
     right: 16px;
+
     /* Above body::before scanlines, below Modal. */
     z-index: 1000;
 }

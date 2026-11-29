@@ -111,6 +111,7 @@ export function memoizeLookup<T>(
             }
             return { value: parsed.data, staleSince: stored.savedAt };
         }
+
         // Not awaited: a slow or hanging store must not delay the row.
         if (store) {
             void settle(() => store.save(kind, key, value, generation));

@@ -8,10 +8,12 @@ const PDF_MARGIN = 10;
 const PDF_TITLE_Y = 15;
 const PDF_HEADING_GAP = 8;
 const PDF_TABLE_GAP = 4;
+
 /** Font sizes in points; table text stays small so many columns fit a landscape page. */
 const PDF_TITLE_FONT_SIZE = 16;
 const PDF_HEADING_FONT_SIZE = 12;
 const PDF_TABLE_FONT_SIZE = 7;
+
 /**
  * Landscape PDF: title, then a heading and table per section, each section
  * on its own page. Columns past the page width continue on the next page,

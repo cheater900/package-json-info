@@ -52,6 +52,7 @@ export type ReportInput = {
     /** Package name of the loaded package.json. */
     title: string;
     tables: DependencyTable[];
+
     /** Name search applied to every table, as the tables apply it. */
     searchQuery: string;
     healthFilters: HealthFilters;

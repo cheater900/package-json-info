@@ -12,6 +12,7 @@ export function bindCore(): void {
             fetchConcurrency: settings.fetchConcurrency,
             githubToken: githubToken.value,
         }),
+
         // Subjects hold no refs, so reactive() unwrapping changes no type.
         trackSubject: (subject) => reactive(subject) as typeof subject,
         lookupStore: indexedDbLookupStore,

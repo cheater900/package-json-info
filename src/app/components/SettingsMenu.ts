@@ -47,6 +47,7 @@ export default defineComponent({
         const tokenInputRef = ref<HTMLInputElement | null>(null);
         const tokenDraft = ref("");
         const tokenMessage = ref("");
+
         // Save and purge each write key + ciphertext in several steps; overlapping
         // runs (double submit, purge mid-save) could leave a key paired with
         // another run's ciphertext, or a saved token after its purge.
@@ -100,6 +101,7 @@ export default defineComponent({
 
         async function verifyToken() {
             const token = githubToken.value;
+
             // Verify button is disabled without a token.
             if (!token) {
                 return;

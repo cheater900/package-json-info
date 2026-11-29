@@ -13,6 +13,7 @@ export default defineConfig({
         baseURL: DEV_SERVER_URL,
         trace: "on-first-retry",
     },
+
     // Two projects, two test directories, so `playwright test` (no
     // --project flag) doesn't run both by default: `npm run test:e2e`
     // targets chromium/e2e explicitly, `npm run screenshots` targets

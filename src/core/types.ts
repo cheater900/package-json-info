@@ -20,8 +20,10 @@ export type PackageInfo = {
     weeklyDownloads: number | null;
     sourceCode: string | null;
     gitStars: number | null;
+
     /** ISO time of the newest default-branch commit within the commit window; null when unknown or none in window. */
     lastCommitDate: string | null;
+
     /** Commits within the commit window, capped at the sample size; null when unknown. */
     commitsLastYear: number | null;
     openPRs: number | null;
@@ -31,18 +33,23 @@ export type PackageInfo = {
     dependencies: string[] | null;
     license: string | null;
     isOutdated: boolean | null;
+
     /** 0-100, higher = healthier; null when no signal was available. */
     healthScore: number | null;
+
     /** Keys of the signals healthScore was computed from. */
     healthSignals: string[] | null;
     deprecated: string | null;
     vulnerabilityCount: number | null;
     bundleSizeGzip: number | null;
     maintainers: string[] | null;
+
     /** How to fetch this version's browsable source tree, or null if neither npm nor a supported host has one available. */
     sourceTree: SourceTreeRef | null;
+
     /** ISO time of the oldest stored value used after a failed live lookup; null when every lookup was live. */
     staleSince: string | null;
+
     /** Column key -> error message, per column whose live lookup failed with no stored value; null when none failed. */
     failedLookups: FailedLookups | null;
 };

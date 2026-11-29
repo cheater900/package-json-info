@@ -13,8 +13,10 @@ type NameAndRange = {
 };
 
 const NPM_ALIAS_PREFIX = "npm:";
+
 /** Version "@" search starts past a scope's leading "@" (@scope/pkg@^1.0.0). */
 const SCOPE_MARKER_LENGTH = "@".length;
+
 /** Empty, "." or "..": URL resolution turns these into an API root, whose answer is not about a package. */
 const ROOT_PATH_NAME = /^\.{0,2}$/;
 

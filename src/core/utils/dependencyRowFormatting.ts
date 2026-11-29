@@ -15,8 +15,10 @@ type CellSource = { [K in keyof PackageInfo]?: PackageInfo[K] | null };
 type CellFormatter = (dependency: CellSource) => string;
 
 const LICENSE_WARNING_MARK = "⚠";
+
 /** Drops the weekday from `Date#toDateString` ("Mon Jan 01 2024" -> "Jan 01 2024"). */
 const WEEKDAY_PREFIX_LENGTH = 4;
+
 /** Length of `YYYY-MM-DD` at the start of `Date#toISOString`. */
 const ISO_DATE_LENGTH = 10;
 

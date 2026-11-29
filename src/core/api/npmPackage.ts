@@ -60,6 +60,7 @@ type FetchPackageOptions = {
      * hidden columns are skipped. Omit to fetch everything.
      */
     visibleColumns?: ReadonlySet<string>;
+
     /** Name of the package.json whose dependencies these are; tags their requests. */
     rootPackage?: string | null;
 };
@@ -77,6 +78,7 @@ type RepoFetcher<T> = (slug: RepoSlug, headers: HttpHeaders, subject: RequestSub
 type FetchPackagesOptions = FetchPackageOptions & {
     /** Maximum number of packages fetched in parallel. */
     concurrency?: number;
+
     /** Once true, no further package starts; the caller drops the result. */
     isCancelled?: () => boolean;
 };
@@ -157,6 +159,7 @@ export async function fetchPackageInfo(
     const latestVersion = npmData?.["dist-tags"]?.latest ?? null;
     const versionData = versionDataOf(npmData, range);
     const slug = parseRepoSlug(repositoryUrl(npmData) ?? "");
+
     // Read after the registry answer: a token purged or saved meanwhile must apply to repo lookups.
     const headers = githubHeaders();
     const repo = slug && { slug, headers, requester };
@@ -201,6 +204,7 @@ export async function fetchPackageInfo(
     const health = computeHealthScore(
         {
             latestReleaseDate,
+
             // Without a registry document the deprecation state is unknown, not "not deprecated".
             deprecated: npmData ? deprecated : undefined,
             isOutdated,

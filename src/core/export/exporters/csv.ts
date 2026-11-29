@@ -5,6 +5,7 @@ const CSV_UTF8_BOM = "\uFEFF";
 const CSV_MIME_TYPE = "text/csv;charset=utf-8";
 const CSV_LINE_END = "\r\n";
 const CSV_NEEDS_QUOTES = /[",\r\n]/;
+
 /**
  * Spreadsheets run a cell starting with one of these as a formula; cell text
  * comes from package metadata anyone can publish. A lone "-" (MISSING_VALUE)

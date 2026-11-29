@@ -30,12 +30,16 @@ export type RepoRef = {
 /** The workspaces of a monorepo, and which one a loaded package.json belongs to. */
 export type WorkspaceContext = {
     repo: RepoRef;
+
     /** Workspace folders, relative to the repo root. */
     paths: string[];
+
     /** Folder of the loaded package.json; WORKSPACE_ROOT for the repo root. */
     current: string;
+
     /** True when the repo tree was cut short, so `paths` may be incomplete. */
     truncated: boolean;
+
     /** True when the workspaces could not be listed. */
     failed: boolean;
 };
@@ -43,6 +47,7 @@ export type WorkspaceContext = {
 /** Workspace folders found in a repo tree. */
 type WorkspaceDirs = {
     dirs: string[];
+
     /** True when a cap stopped the matching, so `dirs` may be incomplete. */
     truncated: boolean;
 };
@@ -93,6 +98,7 @@ export function parsePnpmWorkspacePatterns(yaml: string): string[] {
     if (inlineValue.startsWith("[")) {
         const flow = lines.slice(keyIndex).join(" ");
         const closing = flow.indexOf("]");
+
         // An unclosed list is invalid YAML; reading on would take text of later keys.
         if (closing === -1) {
             return [];
@@ -134,6 +140,7 @@ function matchesWildcard<P, I>(
     let inputIndex = 0;
     let starIndex = -1;
     let starInputIndex = 0;
+
     // The call itself costs one step, so matching empty input is not free.
     budget.steps--;
     while (inputIndex < input.length) {

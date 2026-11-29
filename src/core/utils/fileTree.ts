@@ -89,6 +89,7 @@ export function buildFileTree(entries: readonly FileTreeEntry[]): FileTreeNode[]
         if (!path) {
             continue;
         }
+
         // ensureDir and sortTree recurse once per level; a crafted path with
         // tens of thousands of segments would overflow the call stack.
         if (path.split("/").length > MAX_FILE_TREE_DEPTH) {

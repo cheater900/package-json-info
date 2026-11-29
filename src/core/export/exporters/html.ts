@@ -12,6 +12,7 @@ const HTML_MIME_TYPE = "text/html;charset=utf-8";
 
 /** Blocks scripts and remote loads should cell text ever slip past escaping. */
 const HTML_CSP = "default-src 'none'; style-src 'unsafe-inline'";
+
 /** Inline so the file opens offline with no external request. */
 const HTML_STYLE = `
 body { color: #1a1a1a; font-family: system-ui, sans-serif; margin: 24px; }

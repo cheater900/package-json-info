@@ -24,21 +24,25 @@ export default defineComponent({
             type: Array as PropType<TableRef[]>,
             required: true,
         },
+
         /** Tables checked when the dialog opens. */
         initialTableIds: {
             type: Array as PropType<readonly DependencyListId[]>,
             required: true,
         },
+
         /** Full persisted column order, hidden columns included. */
         columnOrder: {
             type: Array as PropType<readonly string[]>,
             required: true,
         },
+
         /** Columns checked when the dialog opens. */
         initialColumns: {
             type: Array as PropType<readonly string[]>,
             required: true,
         },
+
         /** Columns the tables already hold data for. */
         fetchedColumns: {
             type: Set as PropType<ReadonlySet<string>>,
@@ -48,6 +52,7 @@ export default defineComponent({
             type: String,
             required: true,
         },
+
         /** Rows of one table holding every column in `columns`; null when stale. */
         loadRows: {
             type: Function as PropType<LoadRows>,
@@ -70,10 +75,12 @@ export default defineComponent({
             columnOptions.value.filter((c) => selectedColumnKeys.value.includes(c.key)),
         );
         const formatId = ref(EXPORTERS[0].id);
+
         // Selected tables with rows for the selected columns; null until loaded.
         const loadedTables = shallowRef<DependencyTable[] | null>(null);
         const isLoading = ref(false);
         const { isExporting, hasFailed, exportFile } = useExportLock();
+
         // Latest load started. A slower, older load must not overwrite a newer selection.
         let latestLoad = Symbol();
         const canDownload = computed(

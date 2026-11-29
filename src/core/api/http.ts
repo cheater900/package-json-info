@@ -39,8 +39,10 @@ export type ObservedRequest = {
 /** Observer callbacks for one request's outcome. */
 export type RequestHandle = {
     respond: (response: Response) => void;
+
     /** Called when no response arrives, or when its body breaks off after `respond`. */
     fail: (error: Error) => void;
+
     /** Called once the caller has read the whole body; never when it cancels or stops reading. */
     measure: (sizeBytes: number) => void;
 };

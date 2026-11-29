@@ -43,11 +43,13 @@ export function usePackageJsonSources(
     loadError: Ref<string | null>,
 ) {
     const isLoadingInput = ref(false);
+
     // Mirrors ?inputUrl= so the URL input can be shared and reloaded.
     // replaceState keeps typing out of browser history; debounced because
     // browsers throw once a page calls it ~100 times in a few seconds.
     const urlInput = ref(readInputUrlParam(window.location.search));
     let urlSyncTimer: ReturnType<typeof setTimeout> | undefined;
+
     // Only the most recent load may apply; an older, slower one is dropped.
     let latestLoadToken: symbol | undefined;
 
@@ -89,6 +91,7 @@ export function usePackageJsonSources(
             loadError.value = emptyMessage;
             return false;
         }
+
         // Pasted text skips the read caps; refused here before JSON parse and history copy.
         if (new Blob([result.value.text]).size > MAX_SOURCE_TEXT_BYTES) {
             loadError.value = sourceTooLargeMessage();
@@ -110,8 +113,10 @@ export function usePackageJsonSources(
         if (!file) {
             return false;
         }
+
         // Reset so choosing the same file again still fires `change`.
         input.value = "";
+
         // Checked before loadFromSource, like a bad URL: reading a huge file would fill tab memory.
         if (file.size > MAX_SOURCE_TEXT_BYTES) {
             loadError.value = sourceTooLargeMessage();
@@ -130,6 +135,7 @@ export function usePackageJsonSources(
             loadError.value = t("errors.urlEmpty");
             return false;
         }
+
         // Checked before loadFromSource, so a bad URL leaves a running load alone.
         if (!isHttpUrl(url)) {
             loadError.value = t("errors.urlInvalid");
