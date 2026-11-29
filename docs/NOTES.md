@@ -82,6 +82,18 @@ Gaps and decisions audits left open. Not planned yet; item moves to
   closing sequence. Report headings come from i18n text, so no current
   heading hits it.
 
+- **Column keys typed `string`**: a `ColumnKey` union would catch typos
+  in column lists, filters and stored preferences, but touches most of
+  core and app. Left for own change.
+- **`rootPackage: pkg.name ?? null`** repeats in 3 history fetches and
+  CLI run. Kept: one short expression per call site, no shared caller.
+- **`LookupKind` lives in `memoizeLookup.ts`**, not `src/core/types.ts`:
+  only lookup store code uses it.
+- **Health filter thresholds** stay literal numbers inside preset data:
+  each preset is its own named row, so constants would only rename them.
+- **Registry host literals in tests** (`registry.npmjs.org` and others,
+  about 100 uses): URLs stay readable where each test stubs them.
+
 ## Verification
 
 - **Untested on purpose**: `isStillCached` check in `memoizeLookup` and
