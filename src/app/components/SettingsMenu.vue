@@ -33,18 +33,10 @@
                         </option>
                     </select>
                 </div>
-                <div class="settings-menu__item">
-                    <label :for="`${panelId}-font`">{{ t("settings.display.fontSize") }}</label>
-                    <select :id="`${panelId}-font`" v-model="settings.fontScale">
-                        <option v-for="scale in fontScales" :key="scale" :value="scale">
-                            {{ formatPercent(scale) }}
-                        </option>
-                    </select>
-                </div>
-                <div class="settings-menu__item">
-                    <label :for="`${panelId}-space`">{{ t("settings.display.padding") }}</label>
-                    <select :id="`${panelId}-space`" v-model="settings.spaceScale">
-                        <option v-for="scale in spaceScales" :key="scale" :value="scale">
+                <div v-for="field in scaleFields" :key="field.key" class="settings-menu__item">
+                    <label :for="`${panelId}-${field.idSuffix}`">{{ t(field.labelKey) }}</label>
+                    <select :id="`${panelId}-${field.idSuffix}`" v-model="settings[field.key]">
+                        <option v-for="scale in field.options" :key="scale" :value="scale">
                             {{ formatPercent(scale) }}
                         </option>
                     </select>
@@ -68,30 +60,16 @@
                     />
                     <p class="settings-menu__hint">{{ t("settings.network.proxyHint") }}</p>
                 </div>
-                <div class="settings-menu__item">
-                    <label :for="`${panelId}-timeout`">{{ t("settings.network.timeout") }}</label>
+                <div v-for="field in intFields" :key="field.key" class="settings-menu__item">
+                    <label :for="`${panelId}-${field.idSuffix}`">{{ t(field.labelKey) }}</label>
                     <input
-                        :id="`${panelId}-timeout`"
+                        :id="`${panelId}-${field.idSuffix}`"
                         type="number"
                         min="1"
                         step="1"
-                        :value="settings.fetchTimeoutMs"
-                        :aria-invalid="!!networkErrors.fetchTimeoutMs"
-                        @change="commitInt('fetchTimeoutMs', $event)"
-                    />
-                </div>
-                <div class="settings-menu__item">
-                    <label :for="`${panelId}-concurrency`">
-                        {{ t("settings.network.concurrency") }}
-                    </label>
-                    <input
-                        :id="`${panelId}-concurrency`"
-                        type="number"
-                        min="1"
-                        step="1"
-                        :value="settings.fetchConcurrency"
-                        :aria-invalid="!!networkErrors.fetchConcurrency"
-                        @change="commitInt('fetchConcurrency', $event)"
+                        :value="settings[field.key]"
+                        :aria-invalid="!!networkErrors[field.key]"
+                        @change="commitInt(field.key, $event)"
                     />
                 </div>
                 <p

@@ -31,6 +31,36 @@ import IconTrash from "./IconTrash.vue";
 
 type SettingsIntKey = "fetchTimeoutMs" | "fetchConcurrency";
 
+type SettingsScaleKey = "fontScale" | "spaceScale";
+
+/** One settings input: the setting it edits, its label message and its element id suffix. */
+type SettingsField<Key> = {
+    key: Key;
+    labelKey: string;
+    idSuffix: string;
+};
+
+const SETTINGS_SCALE_FIELDS: (SettingsField<SettingsScaleKey> & { options: readonly number[] })[] =
+    [
+        {
+            key: "fontScale",
+            labelKey: "settings.display.fontSize",
+            idSuffix: "font",
+            options: SETTINGS_FONT_SCALES,
+        },
+        {
+            key: "spaceScale",
+            labelKey: "settings.display.padding",
+            idSuffix: "space",
+            options: SETTINGS_SPACE_SCALES,
+        },
+    ];
+
+const SETTINGS_INT_FIELDS: SettingsField<SettingsIntKey>[] = [
+    { key: "fetchTimeoutMs", labelKey: "settings.network.timeout", idSuffix: "timeout" },
+    { key: "fetchConcurrency", labelKey: "settings.network.concurrency", idSuffix: "concurrency" },
+];
+
 /**
  * Gear button opening a dropdown with the GitHub token, network and
  * display settings. Escape closes it and refocuses the gear; a click
@@ -171,8 +201,8 @@ export default defineComponent({
             isTokenBusy,
             networkErrors,
             themes: SETTINGS_THEMES,
-            fontScales: SETTINGS_FONT_SCALES,
-            spaceScales: SETTINGS_SPACE_SCALES,
+            scaleFields: SETTINGS_SCALE_FIELDS,
+            intFields: SETTINGS_INT_FIELDS,
             formatPercent,
             saveToken,
             verifyToken,
