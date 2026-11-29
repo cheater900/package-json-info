@@ -1,3 +1,4 @@
+import { onTestFinished } from "vitest";
 import { observeRequests } from "../../src/core/api/http";
 import type { ObservedRequest, RequestSubject } from "../../src/core/api/http";
 
@@ -7,13 +8,14 @@ export const REQUEST_URL = "https://a.test/x";
 /** Plain package.json URL, on no repo host, of source loading tests. */
 export const PACKAGE_JSON_URL = "https://example.com/package.json";
 
-/** Records every request sent through fetchWithTimeout until `stop` runs. */
+/** Records every request sent through fetchWithTimeout until `stop` runs or the test ends. */
 export function recordRequests() {
     const requests: ObservedRequest[] = [];
     const stop = observeRequests((request) => {
         requests.push(request);
         return { respond: () => {}, fail: () => {}, measure: () => {} };
     });
+    onTestFinished(stop);
     return { requests, stop };
 }
 

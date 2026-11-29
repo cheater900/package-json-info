@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { fetchPackageInfo, fetchPackagesInfo } from "../../../../src/core/api/npmPackage";
 import { fetchPackageJsonForVersion } from "../../../../src/core/api/npmRegistry";
 import { clearPackageInfoCache } from "../../../../src/core/api/trackedLookup";
@@ -794,14 +794,10 @@ describe("fetchPackageInfo caching", () => {
 
 describe("fetchPackageInfo request subjects", () => {
     const SHARED_REPO_URL = "git+https://github.com/shared-org/shared-repo.git";
-    let recorder = recordRequests();
+    let recorder: ReturnType<typeof recordRequests>;
 
     beforeEach(() => {
         recorder = recordRequests();
-    });
-
-    afterEach(() => {
-        recorder.stop();
     });
 
     it("sends requests with subject returned by runtime trackSubject", async () => {
@@ -1181,7 +1177,6 @@ describe("fetchPackageJsonForVersion", () => {
         const recorder = recordRequests();
 
         await fetchPackageJsonForVersion("alias-pkg", "npm:real-pkg@1.0.0");
-        recorder.stop();
 
         expect(subjectsOf(recorder.requests, "registry.npmjs.org")).toEqual([
             subjectOf(["alias-pkg"], []),

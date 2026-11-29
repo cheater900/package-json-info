@@ -371,7 +371,6 @@ describe("fetchSourceTree request subjects", () => {
         const recorder = recordRequests();
 
         await fetchSourceTree(NPM_TREE_REF, SUBJECT);
-        recorder.stop();
 
         expect(subjectsOf(recorder.requests, NPM_TREE_REF.tarballUrl)).toEqual([SUBJECT]);
     });
@@ -382,7 +381,6 @@ describe("fetchSourceTree request subjects", () => {
 
         const { readFile } = await fetchSourceTree(GITHUB_TREE_REF, SUBJECT);
         await readFile("index.js");
-        recorder.stop();
 
         expect(subjectsOf(recorder.requests, "api.github.com")).toEqual([SUBJECT]);
         expect(subjectsOf(recorder.requests, "raw.githubusercontent.com")).toEqual([SUBJECT]);
