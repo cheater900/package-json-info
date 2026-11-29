@@ -434,6 +434,31 @@ Condensed from git history. Newest month first.
 
 #### Code structure
 
+- **HTTP helpers**: `requireOk` (non-2xx -> discard body + throw) shared by
+  `fetchText`, `fetchIfFound`, GitHub rate limit + tree, npm tarball and
+  GitHub file reads. `fetchSourceTextIfFound` serves repo file + workspace
+  package.json + pnpm-workspace.yaml reads; `readStreamTextUpTo` caps
+  source and viewed file text. `githubRawFileUrl` encodes ref itself.
+- **Repo lookups**: `trackedRepoLookup` + `lookupRepo` replace 3
+  near-identical wrappers; star, commit and source tree column lists named
+  once. Issue count + commit activity types derive from `PackageInfo`.
+  `parseVersionPair` shared by `isVersionOutdated` + `majorVersionsBehind`.
+- **Label helpers**: `columnLabel`, `healthFilterSectionLabel`,
+  `healthFilterPresetLabel`, `dependencyListTitle`, `packageTitle` replace
+  message key templates repeated across core, CLI and app. Report tables
+  built via `table()` block helper.
+- **Offline store**: `storedLookupOf` + `parseStoredLookup` shared by
+  IndexedDB and file stores; `StoredLookupSchema` unexported.
+- **CLI**: exit codes, env names, cache dir and report kinds in
+  `src/cli/constants.ts`; `execute` split into `executeReport` +
+  `executeExport`.
+- **App**: `useExportLock().exportFile` holds lock, failure flag, render
+  and download for export + report dialogs; Markdown report save locks too.
+  `loadTablesWithRows` moved to `src/app/utils/tableRows.ts`. Settings
+  menu scale + number inputs and workspace notes render from lists. App
+  table sections built via `tableSection`.
+- **Constants**: GitHub git-trees entry types in `src/core/constants.ts`.
+- **Comments**: empty line before each comment that follows code.
 - **`npmPackage.ts`** split into `npmRegistry.ts`, `osv.ts`,
   `bundlephobia.ts` and `trackedLookup.ts`; `defineLookup` registers each
   cache for `clearPackageInfoCache`, and api layer no longer imports
