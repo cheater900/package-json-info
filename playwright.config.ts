@@ -9,6 +9,7 @@ export default defineConfig({
     forbidOnly: !!process.env.CI,
     retries: process.env.CI ? 2 : 0,
     reporter: "list",
+    outputDir: "tests/results",
     use: {
         baseURL: DEV_SERVER_URL,
         trace: "on-first-retry",

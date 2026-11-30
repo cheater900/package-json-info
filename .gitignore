@@ -21,7 +21,7 @@ dist-cli
 /tests/coverage/
 
 # Playwright
-/test-results/
+/tests/results/
 /playwright-report/
 /blob-report/
 /playwright/.cache/

@@ -258,6 +258,9 @@ npm run test:coverage
 
 ### End-to-end
 
+Playwright writes failure artifacts (traces, screenshots) to untracked
+`tests/results/`.
+
 Run end-to-end tests (needs `npx playwright install chromium` once):
 
 ```sh
