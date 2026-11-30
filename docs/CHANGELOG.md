@@ -434,6 +434,9 @@ Condensed from git history. Newest month first.
 
 #### Code structure
 
+- **Folders**: icon components + icon maps -> `src/app/components/icons/`;
+  app utils -> `storage/`, `pageUrl/`, `dom/`; core utils -> `async/`,
+  `format/`, `health/`, `package/`.
 - **HTTP helpers**: `requireOk` (non-2xx -> discard body + throw) shared by
   `fetchText`, `fetchIfFound`, GitHub rate limit + tree, npm tarball and
   GitHub file reads. `fetchSourceTextIfFound` serves repo file + workspace
@@ -611,6 +614,13 @@ Condensed from git history. Newest month first.
 
 #### Tooling
 
+- **Test lifecycle in shared setup**: `recordRequests` stops on test end,
+  app setup auto-unmounts wrappers and resets `localStorage`, body DOM and
+  address bar; `runInTestScope` stops effect scopes.
+- **Shared test helpers**: `stubFetchDeferred`, `stubFailingFetch`,
+  `stubHealthyFetch`, `fetchNetworkError`, `COLUMN_KEYS`,
+  `writeTempPackageJson`, `nextTask`; e2e `fulfillJson`. Column gating,
+  search and null field tests table-driven.
 - **Shared test helpers**: IndexedDB stub, settings reset, token and rate
   limit fixtures, `stubFetchByUrl`, `fetchCallsTo`, minimal registry
   document. In-memory `fakeLookupStore`, so core offline-fallback tests

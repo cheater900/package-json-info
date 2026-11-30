@@ -2,38 +2,46 @@
 
 ## Code layout
 
-| Path                                | Purpose                                                                                                  |
-| ----------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `src/core/`                         | Framework-free logic shared by web app and CLI. No Vue, no DOM, no `src/app` imports.                    |
-| `src/core/runtime.ts`               | `configureCore()` seam: settings, request subject wrapper, offline lookup store.                         |
-| `src/core/api/`                     | Network code: npm registry, repo hosts, OSV, Bundlephobia, source trees, package.json sources.           |
-| `src/core/utils/`                   | Data helpers: formatting, columns, health score and filters, semver, license, tar, URLs, Markdown, PDF.  |
-| `src/core/export/`                  | Table export: row-to-text builder, format registry.                                                      |
-| `src/core/export/exporters/`        | One file per export format: CSV, XLSX, Markdown, HTML, PDF.                                              |
-| `src/core/report/`                  | Dependency report: builder over filter sections, Markdown and PDF renderers.                             |
-| `src/core/i18n/`                    | `t()` message lookup. All text lives in `locales/en.json`.                                               |
-| `src/core/constants.ts`             | API base URLs, repo hosts, limits, health weights, display constants core uses.                          |
-| `src/core/types.ts`                 | Shared domain types: package input, info, error, row, source tree ref.                                   |
-| `src/app/`                          | Vue web app.                                                                                             |
-| `src/app/main.js`                   | App entry point. Binds core, decrypts GitHub token, then mounts `App.vue`.                               |
-| `src/app/coreBinding.ts`            | `bindCore()`: feeds app settings, Vue `reactive` and IndexedDB store to core.                            |
-| `src/app/App.vue`, `src/app/App.ts` | Root component: input controls, tables, history controls, shared modal.                                  |
-| `src/app/constants.ts`              | Storage keys, IndexedDB names, settings options, share link limits, UI timings.                          |
-| `src/app/config.ts`                 | Developer settings read from `.env` (see Configuration below).                                           |
-| `src/app/settings.ts`               | User settings store (Zod-validated, in `localStorage`), in-memory token.                                 |
-| `src/app/composables/`              | Vue state: column preferences, package.json history, input sources, popovers, export lock.               |
-| `src/app/components/`               | Vue components. Each has own `.vue`, `.ts` and `.css` file.                                              |
-| `src/app/utils/`                    | Browser helpers: storage, IndexedDB, token storage, network log, share state, download.                  |
-| `src/cli/`                          | Node CLI: `main.ts` entry, `options.ts` args, `run.ts` output, `coreBinding.ts`, file lookup store.      |
-| `public/`                           | Static assets served as-is.                                                                              |
-| `tests/unit/core/`                  | Vitest unit tests of `src/core`, run in Node.                                                            |
-| `tests/unit/cli/`                   | Vitest unit tests of `src/cli`, run in Node.                                                             |
-| `tests/unit/app/`                   | Vitest unit tests of `src/app`, run in jsdom.                                                            |
-| `tests/integration/`                | Vitest component tests mounted with `@vue/test-utils`, run in jsdom.                                     |
-| `tests/e2e/`                        | Playwright end-to-end tests. `visual/` holds screenshot run.                                             |
-| `tests/helpers/`                    | Fetch, requests, columns, IndexedDB, lookups, settings, core, CLI, share links, PDF, download, wrapper.  |
-| `tests/fixtures/`                   | Shared test data: dependency rows, registry docs, tarballs, GitHub token, export doc, network log entry. |
-| `docs/`                             | Project docs: intent, features, roadmap, notes, known issues, changelog.                                 |
+| Path                                | Purpose                                                                                                       |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `src/core/`                         | Framework-free logic shared by web app and CLI. No Vue, no DOM, no `src/app` imports.                         |
+| `src/core/runtime.ts`               | `configureCore()` seam: settings, request subject wrapper, offline lookup store.                              |
+| `src/core/api/`                     | Network code: npm registry, repo hosts, OSV, Bundlephobia, source trees, package.json sources.                |
+| `src/core/utils/`                   | Data helpers: columns, URLs, repo URLs, bytes, file tree, config ints, lenient parse.                         |
+| `src/core/utils/async/`             | Delay, settle, memoized lookups with offline store.                                                           |
+| `src/core/utils/format/`            | Dates, percents, cell text, file names, Markdown, PDF.                                                        |
+| `src/core/utils/health/`            | Health score and health filters.                                                                              |
+| `src/core/utils/package/`           | package.json parse, npm specs, semver, license, tar, workspaces.                                              |
+| `src/core/export/`                  | Table export: row-to-text builder, format registry.                                                           |
+| `src/core/export/exporters/`        | One file per export format: CSV, XLSX, Markdown, HTML, PDF.                                                   |
+| `src/core/report/`                  | Dependency report: builder over filter sections, Markdown and PDF renderers.                                  |
+| `src/core/i18n/`                    | `t()` message lookup. All text lives in `locales/en.json`.                                                    |
+| `src/core/constants.ts`             | API base URLs, repo hosts, limits, health weights, display constants core uses.                               |
+| `src/core/types.ts`                 | Shared domain types: package input, info, error, row, source tree ref.                                        |
+| `src/app/`                          | Vue web app.                                                                                                  |
+| `src/app/main.js`                   | App entry point. Binds core, decrypts GitHub token, then mounts `App.vue`.                                    |
+| `src/app/coreBinding.ts`            | `bindCore()`: feeds app settings, Vue `reactive` and IndexedDB store to core.                                 |
+| `src/app/App.vue`, `src/app/App.ts` | Root component: input controls, tables, history controls, shared modal.                                       |
+| `src/app/constants.ts`              | Storage keys, IndexedDB names, settings options, share link limits, UI timings.                               |
+| `src/app/config.ts`                 | Developer settings read from `.env` (see Configuration below).                                                |
+| `src/app/settings.ts`               | User settings store (Zod-validated, in `localStorage`), in-memory token.                                      |
+| `src/app/composables/`              | Vue state: column preferences, package.json history, input sources, popovers, export lock.                    |
+| `src/app/components/`               | Vue components. Each has own `.vue`, `.ts` and `.css` file.                                                   |
+| `src/app/components/icons/`         | Lucide icon components, column and network state icon maps.                                                   |
+| `src/app/utils/`                    | Browser helpers: network log, package.json history, table rows.                                               |
+| `src/app/utils/storage/`            | localStorage, IndexedDB, column preferences, token storage, lookup store.                                     |
+| `src/app/utils/pageUrl/`            | Share link state, URL input sync with address bar.                                                            |
+| `src/app/utils/dom/`                | File download, body scroll lock.                                                                              |
+| `src/cli/`                          | Node CLI: `main.ts` entry, `options.ts` args, `run.ts` output, `coreBinding.ts`, file lookup store.           |
+| `public/`                           | Static assets served as-is.                                                                                   |
+| `tests/unit/core/`                  | Vitest unit tests of `src/core`, run in Node.                                                                 |
+| `tests/unit/cli/`                   | Vitest unit tests of `src/cli`, run in Node.                                                                  |
+| `tests/unit/app/`                   | Vitest unit tests of `src/app`, run in jsdom.                                                                 |
+| `tests/integration/`                | Vitest component tests mounted with `@vue/test-utils`, run in jsdom.                                          |
+| `tests/e2e/`                        | Playwright end-to-end tests. `visual/` holds screenshot run.                                                  |
+| `tests/helpers/`                    | Fetch, requests, columns, IndexedDB, lookups, settings, core, CLI, share links, PDF, download, scope, timers. |
+| `tests/fixtures/`                   | Shared test data: dependency rows, registry docs, tarballs, GitHub token, export doc, network log entry.      |
+| `docs/`                             | Project docs: intent, features, roadmap, notes, known issues, changelog.                                      |
 
 ## Core and app
 
@@ -114,13 +122,13 @@ settings. App stores them in `localStorage`. `src/app/settings.ts` also stores
 there: CORS proxy, fetch timeout, concurrency, theme, font size and padding.
 `.env` values only seed defaults for timeout and concurrency.
 
-`src/app/utils/githubTokenStorage.ts` keeps GitHub token AES-GCM encrypted: IV
+`src/app/utils/storage/githubTokenStorage.ts` keeps GitHub token AES-GCM encrypted: IV
 and ciphertext in `localStorage`, non-extractable key in IndexedDB database
 `package-json-info`. `main.js` decrypts token into memory before mounting
 app. Wait is at most `TOKEN_LOAD_TIMEOUT_MS`, since IndexedDB can hang.
 Late token refetches tables.
 
-`src/app/utils/lookupStore.ts` keeps last good answer of each metadata lookup
+`src/app/utils/storage/lookupStore.ts` keeps last good answer of each metadata lookup
 in second IndexedDB database, `package-json-info:lookups`.
 `withFallback` in `src/core/api/trackedLookup.ts` reads it only after live
 lookup fails. Token purge clears it.
