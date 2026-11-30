@@ -296,3 +296,27 @@ Check formatting without writing:
 ```sh
 npm run format:check
 ```
+
+## Deploy
+
+`.github/workflows/ci.yml` runs on every push to `main` and every PR.
+Jobs `check` and `e2e` run lint, format check, typecheck, unit tests,
+both builds and e2e tests. Job `pages` starts on push to `main` only
+after both pass. It deploys to GitHub Pages with build flag
+`--base=/<repo name>/`, so site works at
+`https://<user>.github.io/<repo name>/`. Node version comes from `.nvmrc`.
+
+### Vercel setup
+
+Vercel Git integration builds and deploys on its own, without waiting for
+CI: preview per PR, production on push to `main`.
+
+1. In Vercel dashboard, choose Add New > Project and import this GitHub
+   repository. Vercel detects Vite: build `npm run build`, output `dist`.
+2. Optional: set `VITE_*` variables (see [Configuration](#configuration))
+   in Vercel project settings.
+
+### GitHub Pages setup
+
+In GitHub Settings > Pages, set Source to "GitHub Actions". Pages build
+uses no `.env`, so `VITE_*` settings keep defaults.

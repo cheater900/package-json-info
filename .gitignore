@@ -39,3 +39,6 @@ dist-cli
 *.njsproj
 *.sln
 *.sw?
+
+# Vercel CLI project link (vercel link / vercel pull)
+.vercel
