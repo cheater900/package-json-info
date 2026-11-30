@@ -22,6 +22,15 @@ function rowNames(wrapper: VueWrapper) {
     return wrapper.findAll("tbody tr td:first-child .deps-table__name-text").map((td) => td.text());
 }
 
+/** Sort button of the column header starting with `label`. */
+function sortButton(wrapper: VueWrapper, label: string) {
+    const button = wrapper.findAll("th button").find((b) => b.text().startsWith(label));
+    if (!button) {
+        throw new Error(`No sort button found for column "${label}"`);
+    }
+    return button;
+}
+
 describe("DependenciesTable", () => {
     it("every header column has matching data cell per row", () => {
         const wrapper = mount(DependenciesTable, {
@@ -468,14 +477,6 @@ describe("DependenciesTable sorting", () => {
     const pkgB = { ...sparseDependency, name: "bbb", weeklyDownloads: 300, gitStars: null };
     const pkgC = { ...sparseDependency, name: "ccc", weeklyDownloads: 200, gitStars: 15 };
 
-    function sortButton(wrapper: VueWrapper, label: string) {
-        const button = wrapper.findAll("th button").find((b) => b.text().startsWith(label));
-        if (!button) {
-            throw new Error(`No sort button found for column "${label}"`);
-        }
-        return button;
-    }
-
     /** Which direction's arrow icon is currently highlighted as active, if any. */
     function activeSortDirection(button: DOMWrapper<Element>) {
         const active = button.find(".sort-indicator__arrow--active");
@@ -614,36 +615,17 @@ describe("DependenciesTable search", () => {
         expect(wrapper.find('input[type="text"]').exists()).toBe(false);
     });
 
-    it("shows every row without searchQuery", () => {
+    it.each([
+        ["shows every row without query", undefined, ["react", "react-dom", "vue"]],
+        ["filters by name containing query, case-insensitive", "REACT", ["react", "react-dom"]],
+        ["matches substring anywhere in name, not only prefix", "dom", ["react-dom"]],
+        ["treats whitespace-only query as empty", "   ", ["react", "react-dom", "vue"]],
+    ])("%s", (_title, searchQuery, expectedNames) => {
         const wrapper = mount(DependenciesTable, {
-            props: { dependencies: [react, reactDom, vue] },
+            props: { dependencies: [react, reactDom, vue], searchQuery },
         });
 
-        expect(rowNames(wrapper)).toEqual(["react", "react-dom", "vue"]);
-    });
-
-    it("filters rows by name containing query, case-insensitive", () => {
-        const wrapper = mount(DependenciesTable, {
-            props: { dependencies: [react, reactDom, vue], searchQuery: "REACT" },
-        });
-
-        expect(rowNames(wrapper)).toEqual(["react", "react-dom"]);
-    });
-
-    it("matches substring anywhere in name, not only prefix", () => {
-        const wrapper = mount(DependenciesTable, {
-            props: { dependencies: [react, reactDom, vue], searchQuery: "dom" },
-        });
-
-        expect(rowNames(wrapper)).toEqual(["react-dom"]);
-    });
-
-    it("treats whitespace-only query as empty", () => {
-        const wrapper = mount(DependenciesTable, {
-            props: { dependencies: [react, reactDom, vue], searchQuery: "   " },
-        });
-
-        expect(rowNames(wrapper)).toEqual(["react", "react-dom", "vue"]);
+        expect(rowNames(wrapper)).toEqual(expectedNames);
     });
 
     it("re-filters on searchQuery prop change", async () => {
@@ -661,10 +643,7 @@ describe("DependenciesTable search", () => {
             props: { dependencies: [reactDom, react], searchQuery: "react" },
         });
 
-        await wrapper
-            .findAll("th button")
-            .find((b) => b.text().startsWith("Name"))!
-            .trigger("click");
+        await sortButton(wrapper, "Name").trigger("click");
 
         expect(rowNames(wrapper)).toEqual(["react", "react-dom"]);
     });

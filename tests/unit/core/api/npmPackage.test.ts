@@ -131,18 +131,20 @@ describe("fetchPackageInfo", () => {
 
         const info = await fetchPackageInfo("no-repo", "1.0.0");
 
-        expect(info.sourceCode).toBeNull();
-        expect(info.gitStars).toBeNull();
-        expect(info.openPRs).toBeNull();
-        expect(info.closedPRs).toBeNull();
-        expect(info.openIssues).toBeNull();
-        expect(info.closedIssues).toBeNull();
-        expect(info.dependencies).toBeNull();
-        expect(info.license).toBeNull();
-        expect(info.deprecated).toBeNull();
-        expect(info.vulnerabilityCount).toBeNull();
-        expect(info.bundleSizeGzip).toBeNull();
-        expect(info.maintainers).toBeNull();
+        expect(info).toMatchObject({
+            sourceCode: null,
+            gitStars: null,
+            openPRs: null,
+            closedPRs: null,
+            openIssues: null,
+            closedIssues: null,
+            dependencies: null,
+            license: null,
+            deprecated: null,
+            vulnerabilityCount: null,
+            bundleSizeGzip: null,
+            maintainers: null,
+        });
     });
 
     it("resolves stars from GitLab, leaves PR/issue counts null", async () => {
@@ -980,48 +982,41 @@ describe("fetchPackageInfo request subjects", () => {
 });
 
 describe("fetchPackageInfo column gating", () => {
-    it("skips security-advisory request with Vulnerabilities column hidden", async () => {
+    it.each([
+        [
+            "security-advisory request",
+            "Vulnerabilities",
+            "vulnerabilityCount",
+            "api.osv.dev",
+            { "api.osv.dev/v1/query": { vulns: [{ id: "GHSA-should-not-be-fetched" }] } },
+        ],
+        [
+            "Bundlephobia request",
+            "Bundle size",
+            "bundleSizeGzip",
+            "bundlephobia.com",
+            { "bundlephobia.com/api/size": { gzip: 4096 } },
+        ],
+        [
+            "npm downloads request",
+            "Weekly downloads",
+            "weeklyDownloads",
+            "api.npmjs.org/downloads",
+            {},
+        ],
+    ] as const)("skips %s with %s column hidden", async (_request, _label, column, host, extra) => {
         const fetchMock = stubFetchByUrl({
-            "registry.npmjs.org/no-vuln-check": minimalRegistryDoc,
-            "api.npmjs.org/downloads": { downloads: 1 },
-            "api.osv.dev/v1/query": { vulns: [{ id: "GHSA-should-not-be-fetched" }] },
-        });
-
-        const info = await fetchPackageInfo("no-vuln-check", "1.0.0", {
-            visibleColumns: visibleColumnsExcept("vulnerabilityCount"),
-        });
-
-        expect(info.vulnerabilityCount).toBeNull();
-        expect(countFetchCalls(fetchMock, "api.osv.dev")).toBe(0);
-    });
-
-    it("skips Bundlephobia request with Bundle size column hidden", async () => {
-        const fetchMock = stubFetchByUrl({
-            "registry.npmjs.org/no-bundle-check": minimalRegistryDoc,
-            "api.npmjs.org/downloads": { downloads: 1 },
-            "bundlephobia.com/api/size": { gzip: 4096 },
-        });
-
-        const info = await fetchPackageInfo("no-bundle-check", "1.0.0", {
-            visibleColumns: visibleColumnsExcept("bundleSizeGzip"),
-        });
-
-        expect(info.bundleSizeGzip).toBeNull();
-        expect(countFetchCalls(fetchMock, "bundlephobia.com")).toBe(0);
-    });
-
-    it("skips npm downloads request with Weekly downloads column hidden", async () => {
-        const fetchMock = stubFetchByUrl({
-            "registry.npmjs.org/no-downloads-check": minimalRegistryDoc,
+            "registry.npmjs.org/gated-pkg": minimalRegistryDoc,
             "api.npmjs.org/downloads": { downloads: 99999 },
+            ...extra,
         });
 
-        const info = await fetchPackageInfo("no-downloads-check", "1.0.0", {
-            visibleColumns: visibleColumnsExcept("weeklyDownloads"),
+        const info = await fetchPackageInfo("gated-pkg", "1.0.0", {
+            visibleColumns: visibleColumnsExcept(column),
         });
 
-        expect(info.weeklyDownloads).toBeNull();
-        expect(countFetchCalls(fetchMock, "api.npmjs.org/downloads")).toBe(0);
+        expect(info[column]).toBeNull();
+        expect(countFetchCalls(fetchMock, host)).toBe(0);
     });
 
     it("skips repo metadata request with repo columns hidden, License visible", async () => {
