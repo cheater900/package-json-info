@@ -667,6 +667,11 @@ Condensed from git history. Newest month first.
 
 #### Docs
 
+- **`README.md` WEBUI section** shows screenshots of dependency tables,
+  dependency info, source tree, report, network logs and settings.
+  `screenshots/` now tracked; screenshot run adds **summary**, **source
+  tree**, **report** and **network logs** shots, waits for loaded data and
+  finished modal transitions.
 - `DEVELOPMENT.md` documents **core and app split**: layout,
   `configureCore()` seam, boundary checks, two Vitest projects.
   `ROADMAP.md` plans **CLI** in `src/cli`.

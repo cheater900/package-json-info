@@ -267,7 +267,8 @@ Run end-to-end tests (needs `npx playwright install chromium` once):
 npm run test:e2e
 ```
 
-Capture UI screenshots into `screenshots/`:
+Capture UI screenshots into tracked `screenshots/`. `README.md` shows
+some of them, so rerun after UI changes:
 
 ```sh
 npm run screenshots

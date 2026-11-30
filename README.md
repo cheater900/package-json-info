@@ -3,6 +3,32 @@
 A web app that reads a `package.json` and produces a rich, browsable summary
 table of its dependencies and devDependencies.
 
+## WEBUI
+
+### Dependency tables of loaded package.json
+
+![Default view with Deps and Dev Deps tables](screenshots/01-default.png)
+
+### Dependency info modal
+
+![Package summary modal opened by View button](screenshots/12-package-summary.png)
+
+### Source code tree of published package
+
+![Source tree modal browsing npm tarball files](screenshots/13-source-tree.png)
+
+### Dependency report preview
+
+![Report modal with Markdown and PDF export](screenshots/14-report.png)
+
+### Network logs
+
+![Network logs modal listing each request](screenshots/15-network-logs.png)
+
+### Settings menu
+
+![Settings menu with display and network options](screenshots/09-settings-menu.png)
+
 ## Goal
 
 Let a user bring in a `package.json` from wherever they have it, and get back
