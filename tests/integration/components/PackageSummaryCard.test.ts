@@ -3,6 +3,7 @@ import { mount } from "@vue/test-utils";
 import PackageSummaryCard from "../../../src/app/components/PackageSummaryCard.vue";
 import { TOGGLEABLE_COLUMNS } from "../../../src/core/utils/tableColumns";
 import { fullDependency, npmSourceTree, sparseDependency } from "../../fixtures/dependencies";
+import { FETCH_FAILED_MESSAGE } from "../../helpers/fetchMock";
 
 const dependencyWithTree = { ...fullDependency, sourceTree: npmSourceTree };
 
@@ -90,7 +91,7 @@ describe("PackageSummaryCard failed package", () => {
 });
 
 describe("PackageSummaryCard failed row", () => {
-    const failed = { ...fullDependency, failedLookups: { gitStars: "Failed to fetch" } };
+    const failed = { ...fullDependency, failedLookups: { gitStars: FETCH_FAILED_MESSAGE } };
 
     it("shows no retry button for failed row", () => {
         const wrapper = mount(PackageSummaryCard, { props: { dependency: failed } });

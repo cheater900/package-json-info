@@ -16,6 +16,8 @@ import {
     statusResponse,
     stubFetchByUrl,
     stubFetchWith,
+    FETCH_FAILED_MESSAGE,
+    fetchNetworkError,
 } from "../../../helpers/fetchMock";
 import { fakeLookupStore } from "../../../helpers/lookupStore";
 import { nextTask } from "../../../helpers/timers";
@@ -1357,7 +1359,7 @@ describe("fetchPackageInfo failures", () => {
         return stubFetchWith((url) => {
             if (url.includes(failPattern)) {
                 if (failure === "network") {
-                    throw new TypeError("Failed to fetch");
+                    throw fetchNetworkError();
                 }
                 return statusResponse(status);
             }
@@ -1459,10 +1461,10 @@ describe("fetchPackageInfo failures", () => {
         const info = await fetchPackageInfo("pkg", "1.0.0");
 
         expect(info.failedLookups).toEqual({
-            openPRs: "Failed to fetch",
-            closedPRs: "Failed to fetch",
-            openIssues: "Failed to fetch",
-            closedIssues: "Failed to fetch",
+            openPRs: FETCH_FAILED_MESSAGE,
+            closedPRs: FETCH_FAILED_MESSAGE,
+            openIssues: FETCH_FAILED_MESSAGE,
+            closedIssues: FETCH_FAILED_MESSAGE,
         });
     });
 

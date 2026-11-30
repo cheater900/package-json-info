@@ -9,6 +9,7 @@ import {
     rowMatchesHealthFilters,
     type HealthFilters,
 } from "../../../../src/core/utils/healthFilters";
+import { BYTES_PER_KB } from "../../../../src/core/constants";
 import type { DependencyRow, PackageError, PackageInfo } from "../../../../src/core/types";
 import { fullDependency, sparseDependency } from "../../../fixtures/dependencies";
 
@@ -222,11 +223,11 @@ describe("vulnerabilities presets", () => {
 
 describe("bundleSize presets", () => {
     it.each([
-        ["under5Kb", 5 * 1024 - 1, 5 * 1024],
-        ["over25Kb", 25 * 1024 + 1, 25 * 1024],
-        ["over50Kb", 50 * 1024 + 1, 50 * 1024],
-        ["over100Kb", 100 * 1024 + 1, 100 * 1024],
-        ["over250Kb", 250 * 1024 + 1, 250 * 1024],
+        ["under5Kb", 5 * BYTES_PER_KB - 1, 5 * BYTES_PER_KB],
+        ["over25Kb", 25 * BYTES_PER_KB + 1, 25 * BYTES_PER_KB],
+        ["over50Kb", 50 * BYTES_PER_KB + 1, 50 * BYTES_PER_KB],
+        ["over100Kb", 100 * BYTES_PER_KB + 1, 100 * BYTES_PER_KB],
+        ["over250Kb", 250 * BYTES_PER_KB + 1, 250 * BYTES_PER_KB],
     ])("%s matches inside threshold only", (presetId, inside, outside) => {
         expect(matchesPreset("bundleSize", presetId, fullRow({ bundleSizeGzip: inside }))).toBe(
             true,

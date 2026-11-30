@@ -12,6 +12,7 @@ import {
     stubFetchSized,
     stubFetchWith,
     textResponse,
+    fetchNetworkError,
 } from "../../../helpers/fetchMock";
 import {
     githubTreeBody,
@@ -121,7 +122,7 @@ describe("fetchWorkspaceContext", () => {
 
     it("flags failed for network error", async () => {
         stubFetchWith(() => {
-            throw new TypeError("Failed to fetch");
+            throw fetchNetworkError();
         });
 
         const context = await fetchWorkspaceContext(monorepoRef, monorepoRootJson);

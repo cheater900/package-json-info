@@ -13,7 +13,15 @@ export const HTTP_STATUS = {
     serviceUnavailable: 503,
 } as const;
 
+/** Message of the network failure `fetchNetworkError` raises, as the browser words it. */
+export const FETCH_FAILED_MESSAGE = "Failed to fetch";
+
 const BYTE_LETTER_A = 0x61;
+
+/** Error fetch rejects with when the network fails. */
+export function fetchNetworkError() {
+    return new TypeError(FETCH_FAILED_MESSAGE);
+}
 
 /** Minimal `Response` stand-in: `ok` true -> 200, false -> 404. */
 export function jsonResponse(body: unknown, ok = true) {

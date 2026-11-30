@@ -16,6 +16,8 @@ import {
     stubFetchPending,
     stubFetchWith,
     textResponse,
+    FETCH_FAILED_MESSAGE,
+    fetchNetworkError,
 } from "../helpers/fetchMock";
 import { fullDependency, minimalRegistryDoc, npmSourceTree } from "../fixtures/dependencies";
 import { githubTreeBody, monorepoRootJson } from "../fixtures/workspaces";
@@ -38,7 +40,7 @@ function failedLogEntry(packageName: string, replay = vi.fn(async () => new Resp
         state: "failure",
         status: null,
         sizeBytes: null,
-        error: "Failed to fetch",
+        error: FETCH_FAILED_MESSAGE,
         subject: subjectOf([packageName], []),
         replay,
     });
@@ -440,7 +442,7 @@ describe("App", () => {
             let isZodDown = true;
             stubFetchWith((url) => {
                 if (isZodDown && url === `${NPM_REGISTRY_URL}/zod`) {
-                    throw new TypeError("Failed to fetch");
+                    throw fetchNetworkError();
                 }
                 return jsonResponse(minimalRegistryDoc);
             });
@@ -470,7 +472,7 @@ describe("App", () => {
         it("retry failed fetches button replaces failed row, then hides", async () => {
             const recover = stubZodRegistryDown();
             const wrapper = await mountApp();
-            expect(zodRow(wrapper)).toMatchObject({ error: "Failed to fetch" });
+            expect(zodRow(wrapper)).toMatchObject({ error: FETCH_FAILED_MESSAGE });
             recover();
 
             await wrapper.find(".table-actions__retry").trigger("click");

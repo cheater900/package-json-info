@@ -12,6 +12,8 @@ import {
     statusResponse,
     stubFetchDeferred,
     stubFetchWith,
+    FETCH_FAILED_MESSAGE,
+    fetchNetworkError,
 } from "../../../helpers/fetchMock";
 import { resetSettings } from "../../../helpers/settings";
 import { GITHUB_API_URL, NPM_REGISTRY_URL } from "../../../../src/core/constants";
@@ -466,7 +468,7 @@ describe("async fetch ordering", () => {
 
     it("refetches entry with failed rows on revisit", async () => {
         const fetchMock = stubFetchWith(() => {
-            throw new TypeError("Failed to fetch");
+            throw fetchNetworkError();
         });
         const visibleColumns = ref(new Set(["latestVersion"]));
         const { loadPackageJsonText, goBack, deps } = useHistory(visibleColumns);
@@ -479,7 +481,7 @@ describe("async fetch ordering", () => {
         goBack();
         await flushMicrotasks();
 
-        expect(deps.value[0]).toMatchObject({ name: "broken", error: "Failed to fetch" });
+        expect(deps.value[0]).toMatchObject({ name: "broken", error: FETCH_FAILED_MESSAGE });
         expect(fetchMock.mock.calls.length).toBe(callsBeforeRevisit + 1);
     });
 
@@ -490,7 +492,7 @@ describe("async fetch ordering", () => {
             "fetch",
             vi.fn(() => {
                 if (isFailing) {
-                    return Promise.reject(new TypeError("Failed to fetch"));
+                    return Promise.reject(fetchNetworkError());
                 }
                 return new Promise((resolve) => {
                     pending.push(() => resolve(jsonResponse(minimalRegistryDoc)));
@@ -759,7 +761,7 @@ describe("retryFailedRows", () => {
         const history = useHistory(visibleColumns);
         history.loadPackageJsonText(JSON.stringify(packageJson));
         await answer("registry.npmjs.org", minimalRegistryDoc);
-        await answer(DOWNLOADS_URL, new TypeError("Failed to fetch"));
+        await answer(DOWNLOADS_URL, fetchNetworkError());
         return { ...history, answer };
     }
 
@@ -769,7 +771,7 @@ describe("retryFailedRows", () => {
             devDependencies: { pkg: "1.0.0" },
         });
         expect(deps.value[0]).toMatchObject({
-            failedLookups: { weeklyDownloads: "Failed to fetch" },
+            failedLookups: { weeklyDownloads: FETCH_FAILED_MESSAGE },
         });
 
         const retry = retryFailedRows(deps.value);
@@ -858,7 +860,7 @@ describe("retryFailedRows", () => {
         );
         loadPackageJsonText(JSON.stringify({ dependencies: { first: "1.0.0", second: "1.0.0" } }));
         await answer("registry.npmjs.org", minimalRegistryDoc);
-        await answer("last-week/", new TypeError("Failed to fetch"));
+        await answer("last-week/", fetchNetworkError());
         settings.fetchConcurrency = 1;
 
         const retry = retryFailedRows(deps.value);
@@ -942,7 +944,7 @@ describe("retryFailedRows", () => {
         );
         loadPackageJsonText(JSON.stringify({ dependencies: { pkg: "1.0.0" } }));
 
-        await retryFailedRows([{ name: "pkg", version: "1.0.0", error: "Failed to fetch" }]);
+        await retryFailedRows([{ name: "pkg", version: "1.0.0", error: FETCH_FAILED_MESSAGE }]);
 
         expect(isRetrying.value).toBe(false);
         expect(vi.mocked(fetch).mock.calls).toHaveLength(1);

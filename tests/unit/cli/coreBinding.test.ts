@@ -4,9 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { bindCore } from "../../../src/cli/coreBinding";
 import { EXIT_BAD_ARGUMENTS, EXIT_OK } from "../../../src/cli/constants";
 import { CORE_SETTINGS_DEFAULTS, coreRuntime } from "../../../src/core/runtime";
+import { githubTokenFixture as TOKEN } from "../../fixtures/github";
 import { createTempDir, runCli } from "../../helpers/cli";
 
-const TOKEN = "ghp_secretToken123";
 const PROXY_URL_WITH_CREDENTIALS = "https://u:p@p.test/";
 
 describe("bindCore", () => {

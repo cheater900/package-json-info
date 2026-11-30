@@ -9,6 +9,7 @@ import { TOGGLEABLE_COLUMNS } from "../../../src/core/utils/tableColumns";
 import type { DependencyRow } from "../../../src/core/types";
 import { fullDependency, npmSourceTree, sparseDependency } from "../../fixtures/dependencies";
 import { COLUMN_KEYS, columnKeysExcept } from "../../helpers/columns";
+import { FETCH_FAILED_MESSAGE } from "../../helpers/fetchMock";
 
 /** Labels of Name and the data columns; the Actions header is left out. */
 function headerLabels(wrapper: VueWrapper) {
@@ -183,7 +184,7 @@ describe("DependenciesTable actions column", () => {
     });
 
     it("reload button emits retry-row for row with failed lookup", async () => {
-        const failed = { ...fullDependency, failedLookups: { version: "Failed to fetch" } };
+        const failed = { ...fullDependency, failedLookups: { version: FETCH_FAILED_MESSAGE } };
         const wrapper = mountRow({ dependencies: [failed] });
 
         await actionButton(wrapper, "Retry failed lookups of left-pad").trigger("click");
@@ -198,7 +199,7 @@ describe("DependenciesTable actions column", () => {
     });
 
     it("disables reload while retry runs", () => {
-        const failed = { ...fullDependency, failedLookups: { version: "Failed to fetch" } };
+        const failed = { ...fullDependency, failedLookups: { version: FETCH_FAILED_MESSAGE } };
         const wrapper = mountRow({ dependencies: [failed], isRetrying: true });
 
         expect(

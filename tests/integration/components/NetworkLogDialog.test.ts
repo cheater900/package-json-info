@@ -7,7 +7,7 @@ import { networkLogEntries, startNetworkLog } from "../../../src/app/utils/netwo
 import type { NetworkLogEntry } from "../../../src/app/utils/networkLog";
 import { minimalRegistryDoc } from "../../fixtures/dependencies";
 import { LOG_ENTRY_STARTED_AT, networkLogEntry } from "../../fixtures/networkLog";
-import { stubFetchByUrl } from "../../helpers/fetchMock";
+import { stubFetchByUrl, FETCH_FAILED_MESSAGE } from "../../helpers/fetchMock";
 
 const successEntry = networkLogEntry({ id: 1 });
 const failureEntry = networkLogEntry({
@@ -17,7 +17,7 @@ const failureEntry = networkLogEntry({
     state: "failure",
     status: null,
     sizeBytes: null,
-    error: "Failed to fetch",
+    error: FETCH_FAILED_MESSAGE,
     package: null,
     subject: null,
 });
@@ -97,7 +97,7 @@ describe("NetworkLogDialog", () => {
         const cells = rowCells(wrapper, 0);
         expect(cells[2].find(".network-log__badge").text()).toBe("POST");
         expect(cells.slice(3, 8).map((cell) => cell.text())).toEqual(["-", "-", "-", "-", "-"]);
-        expect(cells[6].attributes("title")).toBe("Failed to fetch");
+        expect(cells[6].attributes("title")).toBe(FETCH_FAILED_MESSAGE);
     });
 
     it("shows 404 status badge on failed row", () => {
