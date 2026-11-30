@@ -648,7 +648,8 @@ Condensed from git history. Newest month first.
 
 - **CI/CD workflow** `.github/workflows/ci.yml`: lint, format check,
   typecheck, unit tests, web + CLI builds and e2e tests on every push and
-  PR. Green run on `main` deploys to **GitHub Pages** under `/<repo name>/`.
+  PR. Green run on `main` deploys to **GitHub Pages** at
+  **`package-json-info.js.org`**.
   `.nvmrc` pins Node 26. **Vercel** setup steps in `docs/DEVELOPMENT.md`.
 - **oxlint `curly: all`** enforces braces on every block.
 - **`npm run test:coverage`** reports coverage with `@vitest/coverage-v8`

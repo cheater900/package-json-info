@@ -42,7 +42,8 @@ jobs:
             - run: npx playwright install --with-deps chromium
             - run: npm run test:e2e
 
-    # Push to main -> GitHub Pages project site under /<repo name>/.
+    # Push to main -> GitHub Pages at custom domain package-json-info.js.org,
+    # set in repo Settings > Pages, so site lives at root path.
     pages:
         needs: [check, e2e]
         if: github.event_name == 'push'
@@ -61,7 +62,7 @@ jobs:
                   node-version-file: .nvmrc
                   cache: npm
             - run: npm ci
-            - run: npm run build -- --base="/${{ github.event.repository.name }}/"
+            - run: npm run build
             - uses: actions/configure-pages@v6
             - uses: actions/upload-pages-artifact@v5
               with:

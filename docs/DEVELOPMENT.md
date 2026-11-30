@@ -302,9 +302,9 @@ npm run format:check
 `.github/workflows/ci.yml` runs on every push to `main` and every PR.
 Jobs `check` and `e2e` run lint, format check, typecheck, unit tests,
 both builds and e2e tests. Job `pages` starts on push to `main` only
-after both pass. It deploys to GitHub Pages with build flag
-`--base=/<repo name>/`, so site works at
-`https://<user>.github.io/<repo name>/`. Node version comes from `.nvmrc`.
+after both pass. It deploys to GitHub Pages at custom domain
+`https://package-json-info.js.org/`, so build keeps default base `/`.
+Node version comes from `.nvmrc`.
 
 ### Vercel setup
 
@@ -318,5 +318,9 @@ CI: preview per PR, production on push to `main`.
 
 ### GitHub Pages setup
 
-In GitHub Settings > Pages, set Source to "GitHub Actions". Pages build
-uses no `.env`, so `VITE_*` settings keep defaults.
+In GitHub Settings > Pages, set Source to "GitHub Actions" and Custom
+domain to `package-json-info.js.org`. Workflow deploys ignore `CNAME`
+files, so domain lives only in this setting. `cnames_active.js` in
+[js-org/js.org](https://github.com/js-org/js.org) points subdomain to
+`cheater900.github.io/package-json-info`. Pages build uses no `.env`, so
+`VITE_*` settings keep defaults.
