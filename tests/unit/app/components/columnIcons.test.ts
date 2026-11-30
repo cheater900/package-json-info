@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { COLUMN_ICONS } from "../../../../src/app/components/columnIcons";
+import { COLUMN_ICONS } from "../../../../src/app/components/icons/columnIcons";
 import { DEPENDENCY_TABLE_COLUMNS } from "../../../../src/core/utils/tableColumns";
 
 describe("COLUMN_ICONS", () => {

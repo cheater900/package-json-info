@@ -1,7 +1,7 @@
 import { ref, shallowRef, computed, watch, defineComponent } from "vue";
 import type { PropType } from "vue";
 import { t } from "../../core/i18n";
-import { COLUMN_ICONS } from "./columnIcons";
+import { COLUMN_ICONS } from "./icons/columnIcons";
 import { EXPORTERS } from "../../core/export";
 import { buildExportDocument, exportFileBaseName } from "../../core/export/buildExportDocument";
 import { useExportLock } from "../composables/useExportLock";
@@ -9,7 +9,7 @@ import { loadTablesWithRows } from "../utils/tableRows";
 import type { LoadRows, TableRef } from "../utils/tableRows";
 import { TOGGLEABLE_COLUMNS, isDataColumn, orderColumns } from "../../core/utils/tableColumns";
 import type { DependencyListId, DependencyTable } from "../../core/types";
-import IconDownload from "./IconDownload.vue";
+import IconDownload from "./icons/IconDownload.vue";
 
 /**
  * Export form: pick tables, columns and format, then download. Each pick

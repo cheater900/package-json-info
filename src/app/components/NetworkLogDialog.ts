@@ -7,8 +7,8 @@ import { fmtList } from "../../core/utils/dependencyRowFormatting";
 import { columnLabel } from "../../core/utils/tableColumns";
 import { networkLogEntries, networkLogSummary } from "../utils/networkLog";
 import type { NetworkLogEntry } from "../utils/networkLog";
-import { STATE_ICONS } from "./networkStateIcons";
-import IconReload from "./IconReload.vue";
+import { STATE_ICONS } from "./icons/networkStateIcons";
+import IconReload from "./icons/IconReload.vue";
 import TextWrapped from "./TextWrapped.vue";
 
 const HEADERS = [

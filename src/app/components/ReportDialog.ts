@@ -6,7 +6,7 @@ import { renderReportMarkdown } from "../../core/report/renderMarkdown";
 import { renderReportPdf } from "../../core/report/renderPdf";
 import type { Report } from "../../core/report/types";
 import { useExportLock } from "../composables/useExportLock";
-import IconDownload from "./IconDownload.vue";
+import IconDownload from "./icons/IconDownload.vue";
 
 /** Report level 1 renders as h2: the page title holds the only h1. */
 const HEADING_LEVEL_OFFSET = 1;

@@ -21,13 +21,13 @@ import {
 import { clearLookups } from "../utils/lookupStore";
 import { formatPercent } from "../../core/utils/percent";
 import { settle } from "../../core/utils/settle";
-import IconCheck from "./IconCheck.vue";
-import IconGear from "./IconGear.vue";
-import IconGlobe from "./IconGlobe.vue";
-import IconKey from "./IconKey.vue";
-import IconMonitor from "./IconMonitor.vue";
-import IconScrollText from "./IconScrollText.vue";
-import IconTrash from "./IconTrash.vue";
+import IconCheck from "./icons/IconCheck.vue";
+import IconGear from "./icons/IconGear.vue";
+import IconGlobe from "./icons/IconGlobe.vue";
+import IconKey from "./icons/IconKey.vue";
+import IconMonitor from "./icons/IconMonitor.vue";
+import IconScrollText from "./icons/IconScrollText.vue";
+import IconTrash from "./icons/IconTrash.vue";
 
 type SettingsIntKey = "fetchTimeoutMs" | "fetchConcurrency";
 

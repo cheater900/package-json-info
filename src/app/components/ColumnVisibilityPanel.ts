@@ -1,7 +1,7 @@
 import { computed, defineComponent } from "vue";
 import type { PropType } from "vue";
 import { t } from "../../core/i18n";
-import { COLUMN_ICONS } from "./columnIcons";
+import { COLUMN_ICONS } from "./icons/columnIcons";
 import {
     TOGGLEABLE_COLUMNS,
     DEFAULT_COLUMN_ORDER,

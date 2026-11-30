@@ -3,8 +3,8 @@ import { t } from "../../core/i18n";
 import { NETWORK_BADGE_HIDE_DELAY_MS } from "../constants";
 import { networkLogBatch, networkLogBatchCount, networkLogBatchSummary } from "../utils/networkLog";
 import type { NetworkLogState } from "../utils/networkLog";
-import IconCross from "./IconCross.vue";
-import { STATE_ICONS } from "./networkStateIcons";
+import IconCross from "./icons/IconCross.vue";
+import { STATE_ICONS } from "./icons/networkStateIcons";
 
 /** Order of bar segments and counts. */
 const BADGE_STATES: NetworkLogState[] = ["success", "failure", "pending"];

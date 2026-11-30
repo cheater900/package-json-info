@@ -21,11 +21,11 @@ import { isRowRetryable } from "../utils/packageJsonHistory";
 import Tooltip from "./Tooltip.vue";
 import SortIndicator from "./SortIndicator.vue";
 import DependencyCell from "./DependencyCell.vue";
-import { COLUMN_ICONS } from "./columnIcons";
-import IconArrowDown from "./IconArrowDown.vue";
-import IconEye from "./IconEye.vue";
-import IconGrip from "./IconGrip.vue";
-import IconReload from "./IconReload.vue";
+import { COLUMN_ICONS } from "./icons/columnIcons";
+import IconArrowDown from "./icons/IconArrowDown.vue";
+import IconEye from "./icons/IconEye.vue";
+import IconGrip from "./icons/IconGrip.vue";
+import IconReload from "./icons/IconReload.vue";
 import TextWrapped from "./TextWrapped.vue";
 
 /** Name and actions columns lead every row, ahead of the draggable data columns. */

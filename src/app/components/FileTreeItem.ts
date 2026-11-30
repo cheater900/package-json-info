@@ -1,10 +1,10 @@
 import { ref, defineComponent } from "vue";
 import type { PropType } from "vue";
 import type { FileTreeNode } from "../../core/utils/fileTree";
-import IconChevronRight from "./IconChevronRight.vue";
-import IconFile from "./IconFile.vue";
-import IconFolder from "./IconFolder.vue";
-import IconFolderOpen from "./IconFolderOpen.vue";
+import IconChevronRight from "./icons/IconChevronRight.vue";
+import IconFile from "./icons/IconFile.vue";
+import IconFolder from "./icons/IconFolder.vue";
+import IconFolderOpen from "./icons/IconFolderOpen.vue";
 
 export default defineComponent({
     // Required for the template's self-reference (<file-tree-item> nested

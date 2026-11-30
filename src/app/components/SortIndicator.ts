@@ -1,5 +1,5 @@
 import { defineComponent } from "vue";
-import IconCaretUp from "./IconCaretUp.vue";
+import IconCaretUp from "./icons/IconCaretUp.vue";
 
 export default defineComponent({
     components: { IconCaretUp },

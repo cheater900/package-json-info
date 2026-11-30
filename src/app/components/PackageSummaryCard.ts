@@ -1,7 +1,7 @@
 import { defineComponent } from "vue";
 import type { PropType } from "vue";
 import { t } from "../../core/i18n";
-import { COLUMN_ICONS } from "./columnIcons";
+import { COLUMN_ICONS } from "./icons/columnIcons";
 import { fmtStaleNote } from "../../core/utils/dependencyRowFormatting";
 import { TOGGLEABLE_COLUMNS } from "../../core/utils/tableColumns";
 import { isPackageError } from "../../core/types";
