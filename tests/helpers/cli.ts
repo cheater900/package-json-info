@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { onTestFinished } from "vitest";
@@ -25,4 +25,15 @@ export async function createTempDir(): Promise<string> {
     const dir = await mkdtemp(join(tmpdir(), "package-json-info-test-"));
     onTestFinished(() => rm(dir, { recursive: true, force: true }));
     return dir;
+}
+
+/** Writes `json` (raw text, or an object as JSON) to `fileName` in `dir`; returns the file path. */
+export async function writeTempPackageJson(
+    dir: string,
+    json: string | object,
+    fileName = "package.json",
+) {
+    const path = join(dir, fileName);
+    await writeFile(path, typeof json === "string" ? json : JSON.stringify(json));
+    return path;
 }

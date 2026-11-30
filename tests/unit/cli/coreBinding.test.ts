@@ -1,11 +1,9 @@
-import { writeFile } from "node:fs/promises";
-import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { bindCore } from "../../../src/cli/coreBinding";
 import { EXIT_BAD_ARGUMENTS, EXIT_OK } from "../../../src/cli/constants";
 import { CORE_SETTINGS_DEFAULTS, coreRuntime } from "../../../src/core/runtime";
 import { githubTokenFixture as TOKEN } from "../../fixtures/github";
-import { createTempDir, runCli } from "../../helpers/cli";
+import { createTempDir, runCli, writeTempPackageJson } from "../../helpers/cli";
 
 const PROXY_URL_WITH_CREDENTIALS = "https://u:p@p.test/";
 
@@ -97,8 +95,7 @@ describe("run binding", () => {
     let source: string;
 
     beforeEach(async () => {
-        source = join(await createTempDir(), "package.json");
-        await writeFile(source, JSON.stringify({ name: "empty" }));
+        source = await writeTempPackageJson(await createTempDir(), { name: "empty" });
     });
 
     it("exits 2 for proxy URL with user:pass@", async () => {

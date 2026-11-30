@@ -37,37 +37,37 @@ describe("Modal", () => {
     });
 
     it("locks body scroll while mounted, unlocks on unmount", () => {
-        const w = mountModal();
+        const wrapper = mountModal();
 
         expect(document.body.style.overflow).toBe("hidden");
 
-        w.unmount();
+        wrapper.unmount();
 
         expect(document.body.style.overflow).toBe("");
     });
 
     it("emits close on close button click", async () => {
-        const w = mountModal();
+        const wrapper = mountModal();
 
         await bodyFind(".modal__close")!.trigger("click");
 
-        expect(w.emitted("close")).toBeTruthy();
+        expect(wrapper.emitted("close")).toBeTruthy();
     });
 
     it("emits close on backdrop click, not panel", async () => {
-        const w = mountModal();
+        const wrapper = mountModal();
 
         await bodyFind(".modal")!.trigger("click");
 
-        expect(w.emitted("close")).toBeTruthy();
+        expect(wrapper.emitted("close")).toBeTruthy();
     });
 
     it("skips close on click inside panel", async () => {
-        const w = mountModal();
+        const wrapper = mountModal();
 
         await bodyFind(".modal__panel")!.trigger("click");
 
-        expect(w.emitted("close")).toBeFalsy();
+        expect(wrapper.emitted("close")).toBeFalsy();
     });
 
     it("keeps body scroll locked until last of two modals unmounts", () => {
@@ -82,27 +82,27 @@ describe("Modal", () => {
     });
 
     it("ignores keys other than Escape", async () => {
-        const w = mountModal();
+        const wrapper = mountModal();
 
         await new DOMWrapper(document.body).trigger("keydown", { key: "Enter" });
 
-        expect(w.emitted("close")).toBeFalsy();
+        expect(wrapper.emitted("close")).toBeFalsy();
     });
 
     it("stops listening for Escape after unmount", async () => {
-        const w = mountModal();
-        w.unmount();
+        const wrapper = mountModal();
+        wrapper.unmount();
 
         await new DOMWrapper(document.body).trigger("keydown", { key: "Escape" });
 
-        expect(w.emitted("close")).toBeFalsy();
+        expect(wrapper.emitted("close")).toBeFalsy();
     });
 
     it("emits close on Escape", async () => {
-        const w = mountModal();
+        const wrapper = mountModal();
 
         await new DOMWrapper(document.body).trigger("keydown", { key: "Escape" });
 
-        expect(w.emitted("close")).toBeTruthy();
+        expect(wrapper.emitted("close")).toBeTruthy();
     });
 });

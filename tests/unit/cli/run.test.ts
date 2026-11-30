@@ -9,17 +9,11 @@ import { clearPackageInfoCache } from "../../../src/core/api/trackedLookup";
 import { MAX_SOURCE_TEXT_BYTES } from "../../../src/core/constants";
 import { coreRuntime } from "../../../src/core/runtime";
 import { leftPadRegistryRoute } from "../../fixtures/dependencies";
-import { createTempDir, runCli } from "../../helpers/cli";
+import { createTempDir, runCli, writeTempPackageJson } from "../../helpers/cli";
 import { countFetchCalls, stubFetchByUrl } from "../../helpers/fetchMock";
 import { PACKAGE_JSON_URL } from "../../helpers/requests";
 
 let tempDir: string;
-
-async function writePackageJson(content: string) {
-    const path = join(tempDir, "package.json");
-    await writeFile(path, content);
-    return path;
-}
 
 beforeEach(async () => {
     tempDir = await createTempDir();
@@ -57,7 +51,7 @@ describe("arguments", () => {
 describe("source dispatch", () => {
     it("reads file path", async () => {
         const fetchMock = stubFetchByUrl({});
-        const path = await writePackageJson('{"name":"local-app"}');
+        const path = await writeTempPackageJson(tempDir, '{"name":"local-app"}');
 
         const result = await runCli([path]);
 
@@ -68,7 +62,7 @@ describe("source dispatch", () => {
 
     it("reads file with UTF-8 BOM", async () => {
         stubFetchByUrl({});
-        const path = await writePackageJson('\uFEFF{"name":"bom-app"}');
+        const path = await writeTempPackageJson(tempDir, '\uFEFF{"name":"bom-app"}');
 
         const result = await runCli([path]);
 
@@ -78,7 +72,7 @@ describe("source dispatch", () => {
 
     it("reads package.json of dir path", async () => {
         const fetchMock = stubFetchByUrl({});
-        await writePackageJson('{"name":"dir-app"}');
+        await writeTempPackageJson(tempDir, '{"name":"dir-app"}');
 
         const result = await runCli([tempDir]);
 
@@ -182,7 +176,7 @@ describe("load failures", () => {
     });
 
     it("exits 1 for invalid JSON", async () => {
-        const path = await writePackageJson("{not json");
+        const path = await writeTempPackageJson(tempDir, "{not json");
 
         const result = await runCli([path]);
 
@@ -191,7 +185,7 @@ describe("load failures", () => {
     });
 
     it("exits 1 for schema failure", async () => {
-        const path = await writePackageJson('{"dependencies":["left-pad"]}');
+        const path = await writeTempPackageJson(tempDir, '{"dependencies":["left-pad"]}');
 
         const result = await runCli([path]);
 
@@ -229,7 +223,7 @@ describe("load failures", () => {
 
     it("reads file of MAX_SOURCE_TEXT_BYTES", async () => {
         const json = '{"name":"big-app"}';
-        const path = await writePackageJson(json.padEnd(MAX_SOURCE_TEXT_BYTES));
+        const path = await writeTempPackageJson(tempDir, json.padEnd(MAX_SOURCE_TEXT_BYTES));
 
         const result = await runCli([path]);
 
@@ -247,7 +241,7 @@ describe("table output", () => {
 
     it("prints Deps + Dev Deps tables as Markdown", async () => {
         stubFetchByUrl(leftPadRegistryRoute);
-        const path = await writePackageJson(PACKAGE_JSON);
+        const path = await writeTempPackageJson(tempDir, PACKAGE_JSON);
 
         const { code, stdout } = await runCli([path]);
         const lines = stdout.split("\n");
@@ -262,7 +256,7 @@ describe("table output", () => {
 
     it("skips devDependencies for --no-dev", async () => {
         const fetchMock = stubFetchByUrl(leftPadRegistryRoute);
-        const path = await writePackageJson(PACKAGE_JSON);
+        const path = await writeTempPackageJson(tempDir, PACKAGE_JSON);
 
         const { stdout } = await runCli([path, "--no-dev"]);
 
@@ -272,7 +266,8 @@ describe("table output", () => {
 
     it("strips terminal control chars from untrusted text", async () => {
         stubFetchByUrl(leftPadRegistryRoute);
-        const path = await writePackageJson(
+        const path = await writeTempPackageJson(
+            tempDir,
             JSON.stringify({ name: "a\u001b]52;c;cHduZWQ=\u0007b\u009bc\rd", dependencies: {} }),
         );
 
@@ -283,7 +278,8 @@ describe("table output", () => {
 
     it("keeps tab + newline, strips DEL + C1 chars", async () => {
         stubFetchByUrl({});
-        const path = await writePackageJson(
+        const path = await writeTempPackageJson(
+            tempDir,
             JSON.stringify({ name: "a\tb\u007fc\u0085d\u009fe", dependencies: {} }),
         );
 
@@ -294,7 +290,8 @@ describe("table output", () => {
 
     it("strips bidi controls + keeps RTL letters", async () => {
         stubFetchByUrl({});
-        const path = await writePackageJson(
+        const path = await writeTempPackageJson(
+            tempDir,
             JSON.stringify({
                 name: "a\u202eb\u2066c\u2069d\u200ee\u200ff\u061cg\u05d0",
                 dependencies: {},
@@ -317,7 +314,7 @@ describe("table output", () => {
 
     it("prints default columns only + skips hidden column requests", async () => {
         const fetchMock = stubFetchByUrl(leftPadRegistryRoute);
-        const path = await writePackageJson(PACKAGE_JSON);
+        const path = await writeTempPackageJson(tempDir, PACKAGE_JSON);
 
         const { stdout } = await runCli([path]);
 
@@ -338,7 +335,7 @@ describe("lookup cache", () => {
 
     it("stores lookups in XDG cache dir", async () => {
         stubFetchByUrl(leftPadRegistryRoute);
-        const path = await writePackageJson(PACKAGE_JSON);
+        const path = await writeTempPackageJson(tempDir, PACKAGE_JSON);
 
         await runCli([path]);
 
@@ -347,7 +344,7 @@ describe("lookup cache", () => {
 
     it("plugs no lookup store for --no-cache", async () => {
         stubFetchByUrl(leftPadRegistryRoute);
-        const path = await writePackageJson(PACKAGE_JSON);
+        const path = await writeTempPackageJson(tempDir, PACKAGE_JSON);
 
         await runCli([path, "--no-cache"]);
 
@@ -356,7 +353,7 @@ describe("lookup cache", () => {
 
     it("serves stored lookup when network fails", async () => {
         stubFetchByUrl(leftPadRegistryRoute);
-        const path = await writePackageJson(PACKAGE_JSON);
+        const path = await writeTempPackageJson(tempDir, PACKAGE_JSON);
         await runCli([path]);
         await waitForStoredLookups();
         clearPackageInfoCache();

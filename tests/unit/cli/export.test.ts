@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { EXIT_BAD_ARGUMENTS, EXIT_LOAD_FAILURE, EXIT_OK } from "../../../src/cli/constants";
 import { EXPORTERS } from "../../../src/core/export";
 import { leftPadRegistryRoute } from "../../fixtures/dependencies";
-import { createTempDir, runCli } from "../../helpers/cli";
+import { createTempDir, runCli, writeTempPackageJson } from "../../helpers/cli";
 import { stubFetchByUrl } from "../../helpers/fetchMock";
 
 const PACKAGE = { name: "app", dependencies: { "left-pad": "1.3.0" } };
@@ -18,8 +18,7 @@ const originalCwd = process.cwd();
 beforeEach(async () => {
     stubFetchByUrl(leftPadRegistryRoute);
     tempDir = await createTempDir();
-    sourcePath = join(tempDir, "source.json");
-    await writeFile(sourcePath, JSON.stringify(PACKAGE));
+    sourcePath = await writeTempPackageJson(tempDir, PACKAGE);
     process.chdir(tempDir);
 });
 
@@ -80,7 +79,7 @@ describe("--format", () => {
     });
 
     it("keeps hostile package name inside cwd", async () => {
-        await writeFile(sourcePath, JSON.stringify({ name: "../../evil/name", dependencies: {} }));
+        await writeTempPackageJson(tempDir, { name: "../../evil/name", dependencies: {} });
 
         const result = await runCli([sourcePath, "--format", "csv"]);
 
@@ -93,7 +92,7 @@ describe("--format", () => {
     });
 
     it("names default file by package.json for unnamed package", async () => {
-        await writeFile(sourcePath, JSON.stringify({ dependencies: {} }));
+        await writeTempPackageJson(tempDir, { dependencies: {} });
 
         const result = await runCli([sourcePath, "--format", "csv"]);
 
@@ -101,7 +100,7 @@ describe("--format", () => {
     });
 
     it("skips devDependencies for --no-dev", async () => {
-        await writeFile(sourcePath, JSON.stringify(PACKAGE_WITH_DEV_DEPS));
+        await writeTempPackageJson(tempDir, PACKAGE_WITH_DEV_DEPS);
         const withDev = join(tempDir, "with.csv");
         const withoutDev = join(tempDir, "without.csv");
 
@@ -160,7 +159,7 @@ describe("--report", () => {
     });
 
     it("skips devDependencies of Markdown report for --no-dev", async () => {
-        await writeFile(sourcePath, JSON.stringify(PACKAGE_WITH_DEV_DEPS));
+        await writeTempPackageJson(tempDir, PACKAGE_WITH_DEV_DEPS);
 
         const withDev = await runCli([sourcePath, "--report", "md"]);
         const withoutDev = await runCli([sourcePath, "--report", "md", "--no-dev"]);

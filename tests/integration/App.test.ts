@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, onTestFinished } from "vitest";
 import { mount, flushPromises } from "@vue/test-utils";
+import type { VueWrapper } from "@vue/test-utils";
 import App from "../../src/app/App.vue";
 import ColumnVisibilityPanel from "../../src/app/components/ColumnVisibilityPanel.vue";
 import DependenciesTable from "../../src/app/components/DependenciesTable.vue";
@@ -58,18 +59,18 @@ async function mountApp() {
     return wrapper;
 }
 
-async function openNetworkLog(wrapper: Awaited<ReturnType<typeof mountApp>>) {
+async function openNetworkLog(wrapper: VueWrapper) {
     await wrapper.find(".settings-menu__gear").trigger("click");
     await wrapper.find(".settings-menu__logs").trigger("click");
 }
 
 /** Package name in the "Showing dependencies for" line. */
-function shownPackageName(wrapper: Awaited<ReturnType<typeof mountApp>>) {
+function shownPackageName(wrapper: VueWrapper) {
     return wrapper.find(".package-name .inline-pre").text();
 }
 
 /** Clicks Generate report, waits for its lookups, returns the report dialog. */
-async function generateReport(wrapper: Awaited<ReturnType<typeof mountApp>>) {
+async function generateReport(wrapper: VueWrapper) {
     await wrapper.find("button.table-actions__report").trigger("click");
     await flushPromises();
     return wrapper.findComponent(ReportDialog);
@@ -451,7 +452,7 @@ describe("App", () => {
             };
         }
 
-        function zodRow(wrapper: Awaited<ReturnType<typeof mountApp>>) {
+        function zodRow(wrapper: VueWrapper) {
             return wrapper
                 .findAllComponents(DependenciesTable)[0]
                 .props("dependencies")
@@ -609,7 +610,7 @@ describe("App", () => {
             });
         }
 
-        async function loadMonorepo(wrapper: Awaited<ReturnType<typeof mountApp>>) {
+        async function loadMonorepo(wrapper: VueWrapper) {
             await wrapper.find("#url-input").setValue("https://github.com/o/r");
             await wrapper.find("form.input-methods__url-form").trigger("submit");
             await flushPromises();
