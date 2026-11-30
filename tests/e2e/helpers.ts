@@ -13,6 +13,13 @@ import { LOOKUP_DB_NAME, LOOKUP_DB_STORE } from "../../src/app/constants";
 /** Narrowest phone viewport the layout supports. */
 export const VIEWPORT_PHONE_SMALL = { width: 360, height: 740 };
 
+/** Answers requests to `url` with `json` as a 200 response. */
+export async function fulfillJson(page: Page, url: string, json: unknown) {
+    await page.route(url, async (route) => {
+        await route.fulfill({ json });
+    });
+}
+
 /**
  * The app talks to the real npm registry, npm downloads API, and GitHub API.
  * Route every one of those through canned responses so tests run fully
@@ -31,30 +38,20 @@ export async function mockExternalApis(page: Page) {
         });
     });
 
-    await page.route(`${NPM_WEEKLY_DOWNLOADS_URL}/**`, async (route) => {
-        await route.fulfill({ json: { downloads: 12345 } });
-    });
+    await fulfillJson(page, `${NPM_WEEKLY_DOWNLOADS_URL}/**`, { downloads: 12345 });
 
-    await page.route(`${GITHUB_API_URL}/repos/**`, async (route) => {
-        await route.fulfill({ json: { stargazers_count: 42 } });
-    });
+    await fulfillJson(page, `${GITHUB_API_URL}/repos/**`, { stargazers_count: 42 });
 
-    await page.route(`${GITHUB_API_URL}/search/issues**`, async (route) => {
-        await route.fulfill({ json: { total_count: 3 } });
-    });
+    await fulfillJson(page, `${GITHUB_API_URL}/search/issues**`, { total_count: 3 });
 
     // Probed for every GitHub repo URL without a `workspaces` field.
     await page.route(`${GITHUB_RAW_URL}/**/${PNPM_WORKSPACE_FILE}`, async (route) => {
         await route.fulfill({ status: 404 });
     });
 
-    await page.route(OSV_QUERY_URL, async (route) => {
-        await route.fulfill({ json: { vulns: [] } });
-    });
+    await fulfillJson(page, OSV_QUERY_URL, { vulns: [] });
 
-    await page.route(`${BUNDLEPHOBIA_SIZE_URL}**`, async (route) => {
-        await route.fulfill({ json: { gzip: 1024 } });
-    });
+    await fulfillJson(page, `${BUNDLEPHOBIA_SIZE_URL}**`, { gzip: 1024 });
 }
 
 /**

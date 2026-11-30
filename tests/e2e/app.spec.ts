@@ -10,6 +10,7 @@ import {
     hasStoredLookup,
     shownPackageName,
     VIEWPORT_PHONE_SMALL,
+    fulfillJson,
 } from "./helpers";
 import { TOGGLEABLE_COLUMNS } from "../../src/core/utils/tableColumns";
 import {
@@ -260,23 +261,49 @@ const MONOREPO_ROOT = {
     devDependencies: { "root-dep": "1.0.0" },
 };
 
+/** Routes left-pad to a registry doc whose version depends on nested-dep, plus nested-dep itself. */
+async function routeLeftPadWithNestedDep(page: Page) {
+    await fulfillJson(page, `${NPM_REGISTRY_URL}/left-pad`, {
+        "dist-tags": { latest: "1.0.0" },
+        time: { "1.0.0": "2020-01-01T00:00:00.000Z", modified: "2020-01-01T00:00:00.000Z" },
+        versions: {
+            "1.0.0": {
+                name: "left-pad",
+                version: "1.0.0",
+                dependencies: { "nested-dep": "^1.0.0" },
+            },
+        },
+    });
+    await fulfillJson(page, `${NPM_REGISTRY_URL}/nested-dep`, minimalRegistryDoc);
+}
+
+/** Routes the monorepo's root package.json (`root`) and git tree listing (`tree` fulfill options). */
+async function routeMonorepo(
+    page: Page,
+    tree: { json: unknown } | { status: number },
+    root: unknown = MONOREPO_ROOT,
+) {
+    await fulfillJson(page, `${MONOREPO_RAW_URL}/package.json`, root);
+    await page.route(MONOREPO_TREE_URL, async (route) => {
+        await route.fulfill(tree);
+    });
+}
+
 test("GitHub monorepo URL lists pnpm workspaces, picked workspace loads, Back returns to root", async ({
     page,
 }) => {
-    await page.route(`${MONOREPO_RAW_URL}/package.json`, async (route) => {
-        await route.fulfill({
-            json: { name: "mono-root", devDependencies: { "root-dep": "1.0.0" } },
-        });
-    });
     await page.route(`${MONOREPO_RAW_URL}/pnpm-workspace.yaml`, async (route) => {
         await route.fulfill({ body: "packages:\n  - 'packages/*'\n" });
     });
-    await page.route(`${MONOREPO_RAW_URL}/packages/core/package.json`, async (route) => {
-        await route.fulfill({ json: { name: "mono-core", dependencies: { "core-dep": "1.0.0" } } });
+    await fulfillJson(page, `${MONOREPO_RAW_URL}/packages/core/package.json`, {
+        name: "mono-core",
+        dependencies: { "core-dep": "1.0.0" },
     });
-    await page.route(MONOREPO_TREE_URL, async (route) => {
-        await route.fulfill({ json: githubTreeBody(["packages/core", "packages/ui"]) });
-    });
+    await routeMonorepo(
+        page,
+        { json: githubTreeBody(["packages/core", "packages/ui"]) },
+        { name: "mono-root", devDependencies: { "root-dep": "1.0.0" } },
+    );
 
     await openApp(page);
     await fetchFromUrlInput(page, MONOREPO_URL);
@@ -302,14 +329,9 @@ test("GitHub monorepo URL lists pnpm workspaces, picked workspace loads, Back re
 test("missing workspace package.json shows error, keeps root loaded, select back on root", async ({
     page,
 }) => {
-    await page.route(`${MONOREPO_RAW_URL}/package.json`, async (route) => {
-        await route.fulfill({ json: MONOREPO_ROOT });
-    });
+    await routeMonorepo(page, { json: githubTreeBody(["packages/gone"]) });
     await page.route(`${MONOREPO_RAW_URL}/packages/gone/package.json`, async (route) => {
         await route.fulfill({ status: 404 });
-    });
-    await page.route(MONOREPO_TREE_URL, async (route) => {
-        await route.fulfill({ json: githubTreeBody(["packages/gone"]) });
     });
     await openApp(page);
     await fetchFromUrlInput(page, MONOREPO_URL);
@@ -328,12 +350,7 @@ test("missing workspace package.json shows error, keeps root loaded, select back
 test("rate-limited workspace listing shows notice, root package.json still loads", async ({
     page,
 }) => {
-    await page.route(`${MONOREPO_RAW_URL}/package.json`, async (route) => {
-        await route.fulfill({ json: MONOREPO_ROOT });
-    });
-    await page.route(MONOREPO_TREE_URL, async (route) => {
-        await route.fulfill({ status: 403 });
-    });
+    await routeMonorepo(page, { status: 403 });
     await openApp(page);
 
     await fetchFromUrlInput(page, MONOREPO_URL);
@@ -396,24 +413,7 @@ test("paste-from-clipboard button reads clipboard, replaces table", async ({ pag
 });
 
 test("load button loads package's package.json as input", async ({ page }) => {
-    await page.route(`${NPM_REGISTRY_URL}/left-pad`, async (route) => {
-        await route.fulfill({
-            json: {
-                "dist-tags": { latest: "1.0.0" },
-                time: { "1.0.0": "2020-01-01T00:00:00.000Z", modified: "2020-01-01T00:00:00.000Z" },
-                versions: {
-                    "1.0.0": {
-                        name: "left-pad",
-                        version: "1.0.0",
-                        dependencies: { "nested-dep": "^1.0.0" },
-                    },
-                },
-            },
-        });
-    });
-    await page.route(`${NPM_REGISTRY_URL}/nested-dep`, async (route) => {
-        await route.fulfill({ json: minimalRegistryDoc });
-    });
+    await routeLeftPadWithNestedDep(page);
 
     await openApp(page);
     await loadJson(page, {
@@ -466,24 +466,7 @@ test("share link replays steps, Back and drill-down rewrite link", async ({ page
             json: { name: "some-repo", dependencies: { "left-pad": "^1.0.0" } },
         });
     });
-    await page.route(`${NPM_REGISTRY_URL}/left-pad`, async (route) => {
-        await route.fulfill({
-            json: {
-                "dist-tags": { latest: "1.0.0" },
-                time: { "1.0.0": "2020-01-01T00:00:00.000Z", modified: "2020-01-01T00:00:00.000Z" },
-                versions: {
-                    "1.0.0": {
-                        name: "left-pad",
-                        version: "1.0.0",
-                        dependencies: { "nested-dep": "^1.0.0" },
-                    },
-                },
-            },
-        });
-    });
-    await page.route(`${NPM_REGISTRY_URL}/nested-dep`, async (route) => {
-        await route.fulfill({ json: minimalRegistryDoc });
-    });
+    await routeLeftPadWithNestedDep(page);
 
     const params = new URLSearchParams([
         [SHARE_STEP_QUERY_PARAM, urlStep],
@@ -751,12 +734,8 @@ test("renders license, outdated, deprecated, vulnerability, bundle size, maintai
             },
         });
     });
-    await page.route(OSV_QUERY_URL, async (route) => {
-        await route.fulfill({ json: { vulns: [{ id: "GHSA-xxxx-xxxx-xxxx" }] } });
-    });
-    await page.route(`${BUNDLEPHOBIA_SIZE_URL}**`, async (route) => {
-        await route.fulfill({ json: { gzip: 2048 } });
-    });
+    await fulfillJson(page, OSV_QUERY_URL, { vulns: [{ id: "GHSA-xxxx-xxxx-xxxx" }] });
+    await fulfillJson(page, `${BUNDLEPHOBIA_SIZE_URL}**`, { gzip: 2048 });
 
     await openApp(page);
     await loadJson(page, {
@@ -865,9 +844,7 @@ test("hidden column skips request, re-shown column fetches missing data", async 
         osvRequestedNames.push(body.package.name);
         await route.fulfill({ json: { vulns: [{ id: "GHSA-test" }] } });
     });
-    await page.route(`${NPM_REGISTRY_URL}/gated-pkg`, async (route) => {
-        await route.fulfill({ json: minimalRegistryDoc });
-    });
+    await fulfillJson(page, `${NPM_REGISTRY_URL}/gated-pkg`, minimalRegistryDoc);
 
     await openApp(page);
 
