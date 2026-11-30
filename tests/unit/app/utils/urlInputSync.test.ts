@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
-import { hrefWithInputUrlParam, readInputUrlParam } from "../../../../src/app/utils/urlInputSync";
+import {
+    hrefWithInputUrlParam,
+    readInputUrlParam,
+} from "../../../../src/app/utils/pageUrl/urlInputSync";
 
 describe("readInputUrlParam", () => {
     it("reads and decodes inputUrl param", () => {

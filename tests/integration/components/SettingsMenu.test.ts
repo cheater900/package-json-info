@@ -4,7 +4,7 @@ import { fetchPackageInfo } from "../../../src/core/api/npmPackage";
 import SettingsMenu from "../../../src/app/components/SettingsMenu.vue";
 import { STORAGE_KEY_GITHUB_TOKEN } from "../../../src/app/constants";
 import { SETTINGS_DEFAULTS, githubToken, settings } from "../../../src/app/settings";
-import { loadLookup, saveLookup } from "../../../src/app/utils/lookupStore";
+import { loadLookup, saveLookup } from "../../../src/app/utils/storage/lookupStore";
 import {
     HTTP_STATUS,
     countFetchCalls,

@@ -1,6 +1,6 @@
 import { watch } from "vue";
 import type { Ref } from "vue";
-import { encodeSteps, hrefWithSteps, parseSteps } from "../utils/shareState";
+import { encodeSteps, hrefWithSteps, parseSteps } from "../utils/pageUrl/shareState";
 import { WORKSPACE_ROOT } from "../../core/utils/workspaces";
 import type { EntrySource, HistoryEntry } from "../utils/packageJsonHistory";
 import type { WorkspaceContext } from "../../core/utils/workspaces";

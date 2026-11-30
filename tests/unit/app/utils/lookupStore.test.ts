@@ -4,13 +4,13 @@ import {
     LOOKUP_DB_STORE,
     LOOKUP_READ_TIMEOUT_MS,
 } from "../../../../src/app/constants";
-import { withObjectStore } from "../../../../src/app/utils/indexedDb";
+import { withObjectStore } from "../../../../src/app/utils/storage/indexedDb";
 import {
     clearLookups,
     loadLookup,
     lookupStoreGeneration,
     saveLookup,
-} from "../../../../src/app/utils/lookupStore";
+} from "../../../../src/app/utils/storage/lookupStore";
 import { stubIndexedDb } from "../../../helpers/indexedDb";
 
 describe("lookupStore", () => {

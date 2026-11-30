@@ -13,8 +13,8 @@ import {
     saveColumnOrder,
     loadShrinkColumnLabels,
     saveShrinkColumnLabels,
-} from "../utils/columnPreferencesStorage";
-import { isStoredKeyChange } from "../utils/storage";
+} from "../utils/storage/columnPreferencesStorage";
+import { isStoredKeyChange } from "../utils/storage/storage";
 import {
     STORAGE_KEY_COLUMN_ORDER,
     STORAGE_KEY_SHRINK_LABELS,

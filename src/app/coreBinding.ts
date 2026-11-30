@@ -1,7 +1,7 @@
 import { reactive } from "vue";
 import { configureCore } from "../core/runtime";
 import { githubToken, settings } from "./settings";
-import { indexedDbLookupStore } from "./utils/lookupStore";
+import { indexedDbLookupStore } from "./utils/storage/lookupStore";
 
 /** Feeds app settings, Vue reactivity and the IndexedDB lookup store to core. */
 export function bindCore(): void {

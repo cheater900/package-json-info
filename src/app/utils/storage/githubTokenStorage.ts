@@ -6,9 +6,9 @@ import {
     TOKEN_DB_NAME,
     TOKEN_DB_STORE,
     TOKEN_IV_BYTES,
-} from "../constants";
+} from "../../constants";
 import { withObjectStore } from "./indexedDb";
-import { settle } from "../../core/utils/settle";
+import { settle } from "../../../core/utils/settle";
 import { readStoredJson, removeStoredJson } from "./storage";
 
 const StoredTokenSchema = z.object({

@@ -1,6 +1,6 @@
 import { onMounted, onUnmounted, defineComponent, useId } from "vue";
 import { t } from "../../core/i18n";
-import { lockBodyScroll, unlockBodyScroll } from "../utils/scrollLock";
+import { lockBodyScroll, unlockBodyScroll } from "../utils/dom/scrollLock";
 import IconCross from "./icons/IconCross.vue";
 
 /**

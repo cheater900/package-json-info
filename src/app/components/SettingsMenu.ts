@@ -17,8 +17,8 @@ import {
     isTokenStorageAvailable,
     purgeGithubToken,
     saveGithubToken,
-} from "../utils/githubTokenStorage";
-import { clearLookups } from "../utils/lookupStore";
+} from "../utils/storage/githubTokenStorage";
+import { clearLookups } from "../utils/storage/lookupStore";
 import { formatPercent } from "../../core/utils/percent";
 import { settle } from "../../core/utils/settle";
 import IconCheck from "./icons/IconCheck.vue";

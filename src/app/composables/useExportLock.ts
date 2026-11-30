@@ -1,5 +1,5 @@
 import { ref } from "vue";
-import { downloadBlob } from "../utils/download";
+import { downloadBlob } from "../utils/dom/download";
 
 /**
  * Saves rendered files one at a time: a double click must not save the

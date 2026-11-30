@@ -1,8 +1,8 @@
-import { LOOKUP_DB_NAME, LOOKUP_DB_STORE, LOOKUP_READ_TIMEOUT_MS } from "../constants";
-import { delay } from "../../core/utils/delay";
-import { lookupKey, parseStoredLookup, storedLookupOf } from "../../core/utils/memoizeLookup";
-import type { LookupKind, LookupStore, StoredLookup } from "../../core/utils/memoizeLookup";
-import { settle } from "../../core/utils/settle";
+import { LOOKUP_DB_NAME, LOOKUP_DB_STORE, LOOKUP_READ_TIMEOUT_MS } from "../../constants";
+import { delay } from "../../../core/utils/delay";
+import { lookupKey, parseStoredLookup, storedLookupOf } from "../../../core/utils/memoizeLookup";
+import type { LookupKind, LookupStore, StoredLookup } from "../../../core/utils/memoizeLookup";
+import { settle } from "../../../core/utils/settle";
 import { withObjectStore } from "./indexedDb";
 
 // Bumped by clearLookups; a lookup started before a clear must not save after it.

@@ -4,13 +4,13 @@ import {
     DEFAULT_COLUMN_ORDER,
     meetsMinVisible,
     orderColumns,
-} from "../../core/utils/tableColumns";
+} from "../../../core/utils/tableColumns";
 import { readStoredJson, writeStoredJson } from "./storage";
 import {
     STORAGE_KEY_VISIBLE_COLUMNS,
     STORAGE_KEY_COLUMN_ORDER,
     STORAGE_KEY_SHRINK_LABELS,
-} from "../constants";
+} from "../../constants";
 
 function readStoredStringArray(key: string): string[] | null {
     const stored = readStoredJson(key);

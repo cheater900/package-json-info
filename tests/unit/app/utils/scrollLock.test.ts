@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { lockBodyScroll, unlockBodyScroll } from "../../../../src/app/utils/scrollLock";
+import { lockBodyScroll, unlockBodyScroll } from "../../../../src/app/utils/dom/scrollLock";
 
 afterEach(() => {
     // Drain any lock a failed test left, then reset body.

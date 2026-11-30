@@ -6,7 +6,7 @@ import {
     saveColumnOrder,
     loadShrinkColumnLabels,
     saveShrinkColumnLabels,
-} from "../../../../src/app/utils/columnPreferencesStorage";
+} from "../../../../src/app/utils/storage/columnPreferencesStorage";
 import {
     DEFAULT_VISIBLE_COLUMNS,
     DEFAULT_COLUMN_ORDER,

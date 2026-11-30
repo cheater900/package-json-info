@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { encodeSteps, hrefWithSteps, parseSteps } from "../../../../src/app/utils/shareState";
+import {
+    encodeSteps,
+    hrefWithSteps,
+    parseSteps,
+} from "../../../../src/app/utils/pageUrl/shareState";
 import { createHistoryEntry } from "../../../../src/app/utils/packageJsonHistory";
 import type { EntrySource } from "../../../../src/app/utils/packageJsonHistory";
 import { MAX_SHARE_STEP_LENGTH, MAX_SHARE_STEPS } from "../../../../src/app/constants";

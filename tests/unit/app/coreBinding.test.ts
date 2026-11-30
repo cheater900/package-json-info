@@ -2,7 +2,7 @@ import { afterEach, describe, it, expect } from "vitest";
 import { isReactive } from "vue";
 import { coreRuntime } from "../../../src/core/runtime";
 import { githubToken, settings } from "../../../src/app/settings";
-import { indexedDbLookupStore } from "../../../src/app/utils/lookupStore";
+import { indexedDbLookupStore } from "../../../src/app/utils/storage/lookupStore";
 import { resetSettings } from "../../helpers/settings";
 
 describe("bindCore", () => {

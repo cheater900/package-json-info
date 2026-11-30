@@ -5,7 +5,7 @@ import { TOKEN_LOAD_TIMEOUT_MS } from "./constants";
 import { bindCore } from "./coreBinding";
 import { githubToken, resolveColorScheme, settings } from "./settings";
 import { delay } from "../core/utils/delay";
-import { loadGithubToken } from "./utils/githubTokenStorage";
+import { loadGithubToken } from "./utils/storage/githubTokenStorage";
 import { startNetworkLog } from "./utils/networkLog";
 
 const lightSchemeQuery = matchMedia("(prefers-color-scheme: light)");

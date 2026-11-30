@@ -7,7 +7,7 @@ import {
     SETTINGS_THEMES,
     STORAGE_KEY_SETTINGS,
 } from "./constants";
-import { isStoredKeyChange, readStoredJson, writeStoredJson } from "./utils/storage";
+import { isStoredKeyChange, readStoredJson, writeStoredJson } from "./utils/storage/storage";
 import { isConfigInt } from "../core/utils/configInt";
 import { isProxyUrl } from "../core/utils/url";
 

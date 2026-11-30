@@ -10,7 +10,7 @@ import {
 import type { LoadedSource } from "../../core/api/packageJsonSource";
 import { MAX_SOURCE_TEXT_BYTES } from "../../core/constants";
 import { t } from "../../core/i18n";
-import { hrefWithInputUrlParam, readInputUrlParam } from "../utils/urlInputSync";
+import { hrefWithInputUrlParam, readInputUrlParam } from "../utils/pageUrl/urlInputSync";
 import { isHttpUrl } from "../../core/utils/url";
 import { sourceTooLargeMessage } from "../../core/utils/bytes";
 import { settle } from "../../core/utils/settle";

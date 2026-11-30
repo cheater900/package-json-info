@@ -1,4 +1,4 @@
-import { DOWNLOAD_URL_REVOKE_DELAY_MS } from "../constants";
+import { DOWNLOAD_URL_REVOKE_DELAY_MS } from "../../constants";
 
 /** Saves `blob` as `fileName` through a temporary object URL and `<a download>`. */
 export function downloadBlob(blob: Blob, fileName: string) {

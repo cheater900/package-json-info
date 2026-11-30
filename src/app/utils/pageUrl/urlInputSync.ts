@@ -1,4 +1,4 @@
-import { INPUT_URL_QUERY_PARAM } from "../constants";
+import { INPUT_URL_QUERY_PARAM } from "../../constants";
 
 /**
  * Reads the `inputUrl` query param from a `location.search` string (e.g.
