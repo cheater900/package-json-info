@@ -1345,12 +1345,16 @@ describe("fetchPackageInfo failures", () => {
         versions: { "1.0.0": {} },
     });
 
-    function failingFetch(
+    /**
+     * Stubs fetch to fail requests whose URL contains `failPattern` (by status or network
+     * error) and answer all other lookups with live values. Returns the fetch mock.
+     */
+    function stubFailingFetch(
         failPattern: string,
         failure: "status" | "network",
         status: number = HTTP_STATUS.serviceUnavailable,
     ) {
-        return vi.fn(async (url: string) => {
+        return stubFetchWith((url) => {
             if (url.includes(failPattern)) {
                 if (failure === "network") {
                     throw new TypeError("Failed to fetch");
@@ -1376,8 +1380,13 @@ describe("fetchPackageInfo failures", () => {
         });
     }
 
+    /** Stubs fetch so no lookup fails. */
+    function stubHealthyFetch() {
+        return stubFailingFetch("no-such-host", "status");
+    }
+
     it("keeps row with null downloads on downloads server error", async () => {
-        vi.stubGlobal("fetch", failingFetch("api.npmjs.org/downloads", "status"));
+        stubFailingFetch("api.npmjs.org/downloads", "status");
 
         const info = await fetchPackageInfo("pkg", "1.0.0");
 
@@ -1386,7 +1395,7 @@ describe("fetchPackageInfo failures", () => {
     });
 
     it("keeps row with null downloads on network failure", async () => {
-        vi.stubGlobal("fetch", failingFetch("api.npmjs.org/downloads", "network"));
+        stubFailingFetch("api.npmjs.org/downloads", "network");
 
         const info = await fetchPackageInfo("pkg", "1.0.0");
 
@@ -1395,7 +1404,7 @@ describe("fetchPackageInfo failures", () => {
     });
 
     it("keeps npm data with null stars on repo host network failure", async () => {
-        vi.stubGlobal("fetch", failingFetch("api.github.com", "network"));
+        stubFailingFetch("api.github.com", "network");
 
         const info = await fetchPackageInfo("pkg", "1.0.0");
 
@@ -1404,8 +1413,7 @@ describe("fetchPackageInfo failures", () => {
     });
 
     it("retries failed downloads lookup on next fetch instead of caching null", async () => {
-        const fetchMock = failingFetch("api.npmjs.org/downloads", "status");
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFailingFetch("api.npmjs.org/downloads", "status");
 
         await fetchPackageInfo("pkg", "1.0.0");
         await fetchPackageInfo("pkg", "1.0.0");
@@ -1414,7 +1422,7 @@ describe("fetchPackageInfo failures", () => {
     });
 
     it("keeps stars with null issue counts on rate-limited search", async () => {
-        vi.stubGlobal("fetch", failingFetch("search/issues", "status", HTTP_STATUS.forbidden));
+        stubFailingFetch("search/issues", "status", HTTP_STATUS.forbidden);
 
         const info = await fetchPackageInfo("pkg", "1.0.0");
 
@@ -1424,7 +1432,7 @@ describe("fetchPackageInfo failures", () => {
     });
 
     it("marks failed downloads lookup with its error", async () => {
-        vi.stubGlobal("fetch", failingFetch("api.npmjs.org/downloads", "status"));
+        stubFailingFetch("api.npmjs.org/downloads", "status");
 
         const info = await fetchPackageInfo("pkg", "1.0.0");
 
@@ -1435,7 +1443,7 @@ describe("fetchPackageInfo failures", () => {
     });
 
     it("marks lastCommitDate on failed commit lookup", async () => {
-        vi.stubGlobal("fetch", failingFetch("/commits", "status"));
+        stubFailingFetch("/commits", "status");
 
         const info = await fetchPackageInfo("pkg", "1.0.0");
 
@@ -1446,7 +1454,7 @@ describe("fetchPackageInfo failures", () => {
     });
 
     it("marks every issue count column on failed search", async () => {
-        vi.stubGlobal("fetch", failingFetch("search/issues", "network"));
+        stubFailingFetch("search/issues", "network");
 
         const info = await fetchPackageInfo("pkg", "1.0.0");
 
@@ -1459,10 +1467,7 @@ describe("fetchPackageInfo failures", () => {
     });
 
     it("leaves failedLookups null for live 404", async () => {
-        vi.stubGlobal(
-            "fetch",
-            failingFetch("api.npmjs.org/downloads", "status", HTTP_STATUS.notFound),
-        );
+        stubFailingFetch("api.npmjs.org/downloads", "status", HTTP_STATUS.notFound);
 
         const info = await fetchPackageInfo("pkg", "1.0.0");
 
@@ -1471,8 +1476,7 @@ describe("fetchPackageInfo failures", () => {
     });
 
     it("rejects on registry server error, retries on next fetch", async () => {
-        const fetchMock = failingFetch("registry.npmjs.org", "status");
-        vi.stubGlobal("fetch", fetchMock);
+        const fetchMock = stubFailingFetch("registry.npmjs.org", "status");
 
         await expect(fetchPackageInfo("pkg", "1.0.0")).rejects.toThrow("503");
         await expect(fetchPackageInfo("pkg", "1.0.0")).rejects.toThrow("503");
@@ -1496,7 +1500,7 @@ describe("fetchPackageInfo failures", () => {
         });
 
         it("saves live values", async () => {
-            vi.stubGlobal("fetch", failingFetch("no-such-host", "status"));
+            stubHealthyFetch();
 
             const info = await fetchPackageInfo("pkg", "1.0.0");
 
@@ -1512,7 +1516,7 @@ describe("fetchPackageInfo failures", () => {
 
         it("returns stored value marked stale on rejected optional lookup", async () => {
             seedLookup("weeklyDownloads", "pkg", 42, SAVED_OLD);
-            vi.stubGlobal("fetch", failingFetch("api.npmjs.org/downloads", "network"));
+            stubFailingFetch("api.npmjs.org/downloads", "network");
 
             const info = await fetchPackageInfo("pkg", "1.0.0");
 
@@ -1525,7 +1529,7 @@ describe("fetchPackageInfo failures", () => {
         it("returns stored commit activity marked stale on rejected lookup", async () => {
             const stored = { lastCommitDate: "2023-05-05T00:00:00Z", commitsLastYear: 5 };
             seedLookup("repoCommits", "github.com/o/r", stored, SAVED_OLD);
-            vi.stubGlobal("fetch", failingFetch("/commits", "network"));
+            stubFailingFetch("/commits", "network");
 
             const info = await fetchPackageInfo("pkg", "1.0.0");
 
@@ -1535,7 +1539,7 @@ describe("fetchPackageInfo failures", () => {
 
         it("builds row from stored registry document on registry outage", async () => {
             seedLookup("registry", "pkg", registryDoc, SAVED_OLD);
-            vi.stubGlobal("fetch", failingFetch("registry.npmjs.org", "status"));
+            stubFailingFetch("registry.npmjs.org", "status");
 
             const info = await fetchPackageInfo("pkg", "1.0.0");
 
@@ -1544,17 +1548,14 @@ describe("fetchPackageInfo failures", () => {
         });
 
         it("rethrows live error on store miss", async () => {
-            vi.stubGlobal("fetch", failingFetch("registry.npmjs.org", "status"));
+            stubFailingFetch("registry.npmjs.org", "status");
 
             await expect(fetchPackageInfo("pkg", "1.0.0")).rejects.toThrow("503");
         });
 
         it("keeps live null fresh over stored value", async () => {
             seedLookup("weeklyDownloads", "pkg", 42, SAVED_OLD);
-            vi.stubGlobal(
-                "fetch",
-                failingFetch("api.npmjs.org/downloads", "status", HTTP_STATUS.notFound),
-            );
+            stubFailingFetch("api.npmjs.org/downloads", "status", HTTP_STATUS.notFound);
 
             const info = await fetchPackageInfo("pkg", "1.0.0");
 
@@ -1564,8 +1565,7 @@ describe("fetchPackageInfo failures", () => {
 
         it("retries live after stale result instead of memoizing it", async () => {
             seedLookup("registry", "pkg", registryDoc, SAVED_OLD);
-            const fetchMock = failingFetch("registry.npmjs.org", "status");
-            vi.stubGlobal("fetch", fetchMock);
+            const fetchMock = stubFailingFetch("registry.npmjs.org", "status");
 
             await fetchPackageInfo("pkg", "1.0.0");
             await fetchPackageInfo("pkg", "1.0.0");
@@ -1575,9 +1575,9 @@ describe("fetchPackageInfo failures", () => {
 
         it("returns fresh row once live lookup recovers", async () => {
             seedLookup("weeklyDownloads", "pkg", 42, SAVED_OLD);
-            vi.stubGlobal("fetch", failingFetch("api.npmjs.org/downloads", "network"));
+            stubFailingFetch("api.npmjs.org/downloads", "network");
             await fetchPackageInfo("pkg", "1.0.0");
-            vi.stubGlobal("fetch", failingFetch("no-such-host", "status"));
+            stubHealthyFetch();
 
             const info = await fetchPackageInfo("pkg", "1.0.0");
 
@@ -1588,7 +1588,7 @@ describe("fetchPackageInfo failures", () => {
         it("sets staleSince to oldest stored lookup used", async () => {
             seedLookup("weeklyDownloads", "pkg", 42, SAVED_NEW);
             seedLookup("registry", "pkg", registryDoc, SAVED_OLD);
-            vi.stubGlobal("fetch", failingFetch("npmjs.org", "network"));
+            stubFailingFetch("npmjs.org", "network");
 
             const info = await fetchPackageInfo("pkg", "1.0.0");
 
@@ -1599,7 +1599,7 @@ describe("fetchPackageInfo failures", () => {
         it("fills issue counts from store, scores health with them", async () => {
             const counts = { openPRs: 1, closedPRs: 2, openIssues: 0, closedIssues: 4 };
             seedLookup("repoIssueCounts", "github.com/o/r", counts, SAVED_OLD);
-            vi.stubGlobal("fetch", failingFetch("search/issues", "network"));
+            stubFailingFetch("search/issues", "network");
 
             const info = await fetchPackageInfo("pkg", "1.0.0", {
                 visibleColumns: new Set(["openIssues", "closedIssues", "healthScore"]),
@@ -1611,7 +1611,7 @@ describe("fetchPackageInfo failures", () => {
 
         it("builds GitHub source tree from stored release tag", async () => {
             seedLookup("githubReleaseTag", "github.com/o/r@1.0.0", "v1.0.0", SAVED_OLD);
-            vi.stubGlobal("fetch", failingFetch("git/ref/tags", "network"));
+            stubFailingFetch("git/ref/tags", "network");
 
             const info = await fetchPackageInfo("pkg", "1.0.0", {
                 visibleColumns: new Set(["sourceCodeTree"]),
@@ -1628,7 +1628,7 @@ describe("fetchPackageInfo failures", () => {
 
         it("returns live row while IndexedDB save hangs", async () => {
             vi.stubGlobal("indexedDB", { open: () => ({}) });
-            vi.stubGlobal("fetch", failingFetch("no-such-host", "status"));
+            stubHealthyFetch();
 
             const info = await fetchPackageInfo("pkg", "1.0.0", {
                 visibleColumns: new Set(["weeklyDownloads"]),
@@ -1639,7 +1639,7 @@ describe("fetchPackageInfo failures", () => {
 
         it("ignores stored value of wrong shape", async () => {
             seedLookup("weeklyDownloads", "pkg", "lots", SAVED_OLD);
-            vi.stubGlobal("fetch", failingFetch("api.npmjs.org/downloads", "network"));
+            stubFailingFetch("api.npmjs.org/downloads", "network");
 
             const info = await fetchPackageInfo("pkg", "1.0.0");
 
@@ -1649,7 +1649,7 @@ describe("fetchPackageInfo failures", () => {
 
         it("reads malformed stored registry field as missing", async () => {
             seedLookup("registry", "pkg", { ...registryDoc, maintainers: "x" }, SAVED_OLD);
-            vi.stubGlobal("fetch", failingFetch("registry.npmjs.org", "network"));
+            stubFailingFetch("registry.npmjs.org", "network");
 
             const info = await fetchPackageInfo("pkg", "1.0.0");
 
@@ -1681,14 +1681,14 @@ describe("fetchPackageInfo failures", () => {
 
         it("serves drill-down manifest from stored registry document", async () => {
             seedLookup("registry", "pkg", registryDoc, SAVED_OLD);
-            vi.stubGlobal("fetch", failingFetch("registry.npmjs.org", "network"));
+            stubFailingFetch("registry.npmjs.org", "network");
 
             expect(await fetchPackageJsonForVersion("pkg", "1.0.0")).toBe("{}");
         });
 
         it("stores no request headers or token", async () => {
             coreSettings.githubToken = TOKEN;
-            vi.stubGlobal("fetch", failingFetch("no-such-host", "status"));
+            stubHealthyFetch();
 
             await fetchPackageInfo("pkg", "1.0.0");
 
