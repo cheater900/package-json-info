@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { resolveRegistrySpec, splitNameAndRange } from "../../../../src/core/utils/npmSpec";
+import { resolveRegistrySpec, splitNameAndRange } from "../../../../src/core/utils/package/npmSpec";
 
 describe("resolveRegistrySpec", () => {
     it("passes plain range through", () => {

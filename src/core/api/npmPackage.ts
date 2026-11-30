@@ -7,13 +7,13 @@ import type {
     SourceTreeRef,
 } from "../types";
 import { GITHUB_HOST } from "../constants";
-import { isVersionOutdated, pinnedVersionOf } from "../utils/semver";
-import { computeHealthScore } from "../utils/healthScore";
-import { extractLicense } from "../utils/license";
-import { fresh, oldestStaleSince } from "../utils/memoizeLookup";
-import type { Lookup } from "../utils/memoizeLookup";
-import { resolveRegistrySpec } from "../utils/npmSpec";
-import { settle } from "../utils/settle";
+import { isVersionOutdated, pinnedVersionOf } from "../utils/package/semver";
+import { computeHealthScore } from "../utils/health/healthScore";
+import { extractLicense } from "../utils/package/license";
+import { fresh, oldestStaleSince } from "../utils/async/memoizeLookup";
+import type { Lookup } from "../utils/async/memoizeLookup";
+import { resolveRegistrySpec } from "../utils/package/npmSpec";
+import { settle } from "../utils/async/settle";
 import { isHttpUrl } from "../utils/url";
 import { normaliseRepoUrl, parseRepoSlug, repoSlugKey, repoWebUrl } from "../utils/repoUrl";
 import type { RepoSlug } from "../utils/repoUrl";

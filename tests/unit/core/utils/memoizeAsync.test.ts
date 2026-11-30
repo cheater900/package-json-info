@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { memoizeAsync } from "../../../../src/core/utils/memoizeAsync";
+import { memoizeAsync } from "../../../../src/core/utils/async/memoizeAsync";
 
 describe("memoizeAsync", () => {
     it("caches resolved value by key, calls fn once", async () => {

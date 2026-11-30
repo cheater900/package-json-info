@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { BUNDLEPHOBIA_SIZE_URL } from "../constants";
 import { lenient } from "../utils/lenient";
-import type { Lookup } from "../utils/memoizeLookup";
-import { pinnedVersionOf } from "../utils/semver";
+import type { Lookup } from "../utils/async/memoizeLookup";
+import { pinnedVersionOf } from "../utils/package/semver";
 import { fetchJson } from "./http";
 import { defineLookup, StoredCountSchema, trackedLookup } from "./trackedLookup";
 import type { Requester } from "./trackedLookup";

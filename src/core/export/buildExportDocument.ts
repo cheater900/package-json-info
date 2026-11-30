@@ -2,8 +2,8 @@ import { FAILED_VALUE, MISSING_VALUE } from "../constants";
 import { t } from "../i18n";
 import { isPackageError } from "../types";
 import type { DependencyRow, DependencyTable, PackageInfo } from "../types";
-import { formatCell } from "../utils/dependencyRowFormatting";
-import { slugFileBaseName } from "../utils/fileName";
+import { formatCell } from "../utils/format/dependencyRowFormatting";
+import { slugFileBaseName } from "../utils/format/fileName";
 import {
     NAME_COLUMN_KEY,
     columnLabel,

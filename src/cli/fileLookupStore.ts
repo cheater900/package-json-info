@@ -2,9 +2,9 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
-import { lookupKey, parseStoredLookup, storedLookupOf } from "../core/utils/memoizeLookup";
-import type { LookupKind, LookupStore } from "../core/utils/memoizeLookup";
-import { settle } from "../core/utils/settle";
+import { lookupKey, parseStoredLookup, storedLookupOf } from "../core/utils/async/memoizeLookup";
+import type { LookupKind, LookupStore } from "../core/utils/async/memoizeLookup";
+import { settle } from "../core/utils/async/settle";
 import { CACHE_DIR_MODE, CACHE_DIR_NAME, CACHE_FILE_MODE, ENV_CACHE_HOME } from "./constants";
 
 /**

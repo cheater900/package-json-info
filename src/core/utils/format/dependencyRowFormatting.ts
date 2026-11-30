@@ -1,11 +1,11 @@
-import { formatKilobytes } from "./bytes";
+import { formatKilobytes } from "../bytes";
 import { parseTime } from "./date";
-import { healthBand } from "./healthScore";
-import { hasLicenseWarning } from "./license";
-import { MISSING_VALUE, DISPLAY_LOCALE } from "../constants";
-import { t } from "../i18n";
-import { isPackageError } from "../types";
-import type { DependencyRow, PackageInfo, SortDirection } from "../types";
+import { healthBand } from "../health/healthScore";
+import { hasLicenseWarning } from "../package/license";
+import { MISSING_VALUE, DISPLAY_LOCALE } from "../../constants";
+import { t } from "../../i18n";
+import { isPackageError } from "../../types";
+import type { DependencyRow, PackageInfo, SortDirection } from "../../types";
 
 type CellValue = PackageInfo[keyof PackageInfo] | null | undefined;
 

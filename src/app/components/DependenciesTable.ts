@@ -14,9 +14,12 @@ import {
     filterRowsByName,
     fmtStaleNote,
     sortDependencies,
-} from "../../core/utils/dependencyRowFormatting";
-import { filterRowsByHealth, healthFiltersWithoutColumns } from "../../core/utils/healthFilters";
-import type { HealthFilters } from "../../core/utils/healthFilters";
+} from "../../core/utils/format/dependencyRowFormatting";
+import {
+    filterRowsByHealth,
+    healthFiltersWithoutColumns,
+} from "../../core/utils/health/healthFilters";
+import type { HealthFilters } from "../../core/utils/health/healthFilters";
 import { isRowRetryable } from "../utils/packageJsonHistory";
 import Tooltip from "./Tooltip.vue";
 import SortIndicator from "./SortIndicator.vue";

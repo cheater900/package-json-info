@@ -13,10 +13,10 @@ import { t } from "../../core/i18n";
 import { hrefWithInputUrlParam, readInputUrlParam } from "../utils/pageUrl/urlInputSync";
 import { isHttpUrl } from "../../core/utils/url";
 import { sourceTooLargeMessage } from "../../core/utils/bytes";
-import { settle } from "../../core/utils/settle";
+import { settle } from "../../core/utils/async/settle";
 import type { PackageInput } from "../../core/types";
 import type { EntrySource } from "../utils/packageJsonHistory";
-import type { WorkspaceContext } from "../../core/utils/workspaces";
+import type { WorkspaceContext } from "../../core/utils/package/workspaces";
 
 /**
  * How one load reports and tags its result. Empty text shows `emptyMessage`;

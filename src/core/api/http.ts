@@ -8,7 +8,7 @@ import {
 import { t } from "../i18n";
 import { coreRuntime } from "../runtime";
 import { readSourceStreamText } from "../utils/bytes";
-import { settle } from "../utils/settle";
+import { settle } from "../utils/async/settle";
 
 export type HttpHeaders = Record<string, string>;
 

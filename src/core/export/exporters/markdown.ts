@@ -1,5 +1,5 @@
 import { MARKDOWN_MIME_TYPE } from "../../constants";
-import { markdownCell, markdownTableLines } from "../../utils/markdown";
+import { markdownCell, markdownTableLines } from "../../utils/format/markdown";
 import type { ExportDocument, ExportFormat } from "../types";
 
 /** `# title`, then `## section` and a GFM table per section. */

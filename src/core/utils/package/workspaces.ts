@@ -5,7 +5,7 @@ import {
     MAX_WORKSPACE_PATTERN_LENGTH,
     MAX_WORKSPACE_PATTERNS,
     PACKAGE_JSON_FILE,
-} from "../constants";
+} from "../../constants";
 
 const PatternListSchema = z.array(z.string());
 

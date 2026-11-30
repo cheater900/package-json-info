@@ -23,16 +23,16 @@ import { REPORT_COLUMN_KEYS, buildReport, reportFileBaseName } from "../core/rep
 import { renderReportMarkdown } from "../core/report/renderMarkdown";
 import { renderReportPdf } from "../core/report/renderPdf";
 import type { DependencyListId, DependencyTable } from "../core/types";
-import { splitNameAndRange } from "../core/utils/npmSpec";
+import { splitNameAndRange } from "../core/utils/package/npmSpec";
 import { readSourceStreamText } from "../core/utils/bytes";
 import {
     dependencyInputsOf,
     dependencyListTitle,
     packageTitle,
     parsePackageJsonText,
-} from "../core/utils/packageJson";
-import type { PackageJson } from "../core/utils/packageJson";
-import { settle } from "../core/utils/settle";
+} from "../core/utils/package/packageJson";
+import type { PackageJson } from "../core/utils/package/packageJson";
+import { settle } from "../core/utils/async/settle";
 import { DEFAULT_COLUMN_ORDER, DEFAULT_VISIBLE_COLUMNS } from "../core/utils/tableColumns";
 import { isHttpUrl } from "../core/utils/url";
 

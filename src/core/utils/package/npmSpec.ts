@@ -1,4 +1,4 @@
-import { t } from "../i18n";
+import { t } from "../../i18n";
 
 /** Where to look a dependency up in the registry, and which range it asks for. */
 type RegistrySpec = {

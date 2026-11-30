@@ -6,7 +6,7 @@ import {
     TAR_BLOCK_SIZE,
     TAR_HEADER,
     TAR_TYPEFLAG,
-} from "../../../../src/core/utils/tarball";
+} from "../../../../src/core/utils/package/tarball";
 import { buildTar, gzipToArrayBuffer } from "../../../fixtures/tarball";
 
 const TYPEFLAG_SYMLINK = "2";

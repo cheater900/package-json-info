@@ -10,7 +10,7 @@ import {
 } from "../../../../src/core/api/http";
 import type { ObservedRequest } from "../../../../src/core/api/http";
 import { MAX_SOURCE_TEXT_BYTES } from "../../../../src/core/constants";
-import { settle } from "../../../../src/core/utils/settle";
+import { settle } from "../../../../src/core/utils/async/settle";
 import { coreSettings } from "../../../helpers/core";
 import {
     HTTP_STATUS,

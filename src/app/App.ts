@@ -38,9 +38,9 @@ import VueJsonPretty from "vue-json-pretty";
 import "vue-json-pretty/lib/styles.css";
 import appPackageJson from "../../package.json";
 import { JSON_INDENT } from "../core/constants";
-import { dependencyListTitle, packageTitle } from "../core/utils/packageJson";
+import { dependencyListTitle, packageTitle } from "../core/utils/package/packageJson";
 import { t } from "../core/i18n";
-import { WORKSPACE_ROOT, workspacePatternsOf } from "../core/utils/workspaces";
+import { WORKSPACE_ROOT, workspacePatternsOf } from "../core/utils/package/workspaces";
 import { isRowRetryable } from "./utils/packageJsonHistory";
 import { loadTablesWithRows } from "./utils/tableRows";
 import { isColumnVisible } from "../core/utils/tableColumns";
@@ -48,8 +48,8 @@ import {
     activeHealthFilterCount,
     columnsForHealthFilters,
     healthFiltersWithoutColumns,
-} from "../core/utils/healthFilters";
-import type { HealthFilters } from "../core/utils/healthFilters";
+} from "../core/utils/health/healthFilters";
+import type { HealthFilters } from "../core/utils/health/healthFilters";
 import { REPORT_COLUMN_KEYS, buildReport, reportFileBaseName } from "../core/report/buildReport";
 import type { Report } from "../core/report/types";
 import { replayRequest } from "./utils/networkLog";

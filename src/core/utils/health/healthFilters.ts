@@ -1,11 +1,11 @@
-import { BYTES_PER_KB, FILTER_RATIO_MIN_SAMPLE } from "../constants";
-import { t } from "../i18n";
-import { isPackageError } from "../types";
-import type { DependencyListId, DependencyRow, PackageInfo } from "../types";
-import { parseTime, subtractMonths } from "./date";
+import { BYTES_PER_KB, FILTER_RATIO_MIN_SAMPLE } from "../../constants";
+import { t } from "../../i18n";
+import { isPackageError } from "../../types";
+import type { DependencyListId, DependencyRow, PackageInfo } from "../../types";
+import { parseTime, subtractMonths } from "../format/date";
 import { healthBand } from "./healthScore";
-import { isCopyleftLicense, isCustomLicense } from "./license";
-import { majorVersionsBehind } from "./semver";
+import { isCopyleftLicense, isCustomLicense } from "../package/license";
+import { majorVersionsBehind } from "../package/semver";
 
 export type PresetMatcher = (info: PackageInfo, now: Date) => boolean;
 

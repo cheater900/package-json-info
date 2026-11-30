@@ -1,9 +1,9 @@
 import { z } from "zod";
 import type { ZodType } from "zod";
 import { coreRuntime } from "../runtime";
-import { fresh, lookupKey, memoizeLookup } from "../utils/memoizeLookup";
-import type { Lookup, LookupKind } from "../utils/memoizeLookup";
-import { settle } from "../utils/settle";
+import { fresh, lookupKey, memoizeLookup } from "../utils/async/memoizeLookup";
+import type { Lookup, LookupKind } from "../utils/async/memoizeLookup";
+import { settle } from "../utils/async/settle";
 import type { RequestSubject } from "./http";
 
 /** Shape check of a stored count, read back from the offline store (see memoizeLookup). */

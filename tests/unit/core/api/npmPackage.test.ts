@@ -5,8 +5,8 @@ import { clearPackageInfoCache } from "../../../../src/core/api/trackedLookup";
 import { OSV_MAX_PAGES } from "../../../../src/core/constants";
 import { isPackageError } from "../../../../src/core/types";
 import { configureCore } from "../../../../src/core/runtime";
-import { lookupKey } from "../../../../src/core/utils/memoizeLookup";
-import type { LookupKind } from "../../../../src/core/utils/memoizeLookup";
+import { lookupKey } from "../../../../src/core/utils/async/memoizeLookup";
+import type { LookupKind } from "../../../../src/core/utils/async/memoizeLookup";
 import { coreSettings } from "../../../helpers/core";
 import { columnKeysExcept } from "../../../helpers/columns";
 import {

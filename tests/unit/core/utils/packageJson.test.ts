@@ -4,7 +4,7 @@ import {
     dependencyInputsOf,
     formatPackageJsonError,
     parsePackageJsonText,
-} from "../../../../src/core/utils/packageJson";
+} from "../../../../src/core/utils/package/packageJson";
 
 function errorFor(value: unknown): string {
     const result = PackageJsonSchema.safeParse(value);

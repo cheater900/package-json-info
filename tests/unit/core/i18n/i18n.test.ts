@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { hasMessage, t } from "../../../../src/core/i18n";
-import { HEALTH_FILTER_SECTIONS } from "../../../../src/core/utils/healthFilters";
+import { HEALTH_FILTER_SECTIONS } from "../../../../src/core/utils/health/healthFilters";
 import { DEPENDENCY_TABLE_COLUMNS } from "../../../../src/core/utils/tableColumns";
 
 const SRC_DIR = join(__dirname, "../../../../src");

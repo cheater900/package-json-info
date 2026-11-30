@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { JSON_INDENT, NPM_REGISTRY_URL, NPM_WEEKLY_DOWNLOADS_URL } from "../constants";
 import { lenient } from "../utils/lenient";
-import { NpmLicenseSchema } from "../utils/license";
-import type { Lookup } from "../utils/memoizeLookup";
-import { resolveRegistrySpec } from "../utils/npmSpec";
-import { pinnedVersionOf } from "../utils/semver";
+import { NpmLicenseSchema } from "../utils/package/license";
+import type { Lookup } from "../utils/async/memoizeLookup";
+import { resolveRegistrySpec } from "../utils/package/npmSpec";
+import { pinnedVersionOf } from "../utils/package/semver";
 import { fetchJson } from "./http";
 import { defineLookup, StoredCountSchema, trackedLookup } from "./trackedLookup";
 import type { Requester } from "./trackedLookup";

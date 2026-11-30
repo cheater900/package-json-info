@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { t } from "../i18n";
-import type { DependencyListId, PackageInput } from "../types";
-import type { Settled } from "./settle";
+import { t } from "../../i18n";
+import type { DependencyListId, PackageInput } from "../../types";
+import type { Settled } from "../async/settle";
 
 /**
  * Input excerpt V8 appends to some JSON.parse errors (`, "abc"... is not

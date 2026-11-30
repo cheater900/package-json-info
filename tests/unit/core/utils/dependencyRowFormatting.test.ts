@@ -12,7 +12,7 @@ import {
     sortDependencies,
     filterRowsByName,
     fmtStaleNote,
-} from "../../../../src/core/utils/dependencyRowFormatting";
+} from "../../../../src/core/utils/format/dependencyRowFormatting";
 import { MISSING_VALUE } from "../../../../src/core/constants";
 import { t } from "../../../../src/core/i18n";
 import { fullDependency } from "../../../fixtures/dependencies";

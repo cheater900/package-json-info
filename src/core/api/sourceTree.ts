@@ -1,4 +1,4 @@
-import { gunzip, parseTar } from "../utils/tarball";
+import { gunzip, parseTar } from "../utils/package/tarball";
 import { buildFileTree, normalizePath } from "../utils/fileTree";
 import type { FileTreeNode } from "../utils/fileTree";
 import { fetchGithubTree, githubRawFileUrl } from "./github";

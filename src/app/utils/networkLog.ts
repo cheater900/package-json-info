@@ -2,7 +2,7 @@ import { computed, reactive, ref, shallowReactive } from "vue";
 import { observeRequests } from "../../core/api/http";
 import type { ObservedRequest, RequestHandle, RequestSubject } from "../../core/api/http";
 import { NETWORK_LOG_MAX_ENTRIES } from "../constants";
-import { settle } from "../../core/utils/settle";
+import { settle } from "../../core/utils/async/settle";
 
 export type NetworkLogState = "pending" | "success" | "failure";
 

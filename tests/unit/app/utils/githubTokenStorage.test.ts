@@ -7,7 +7,7 @@ import {
     purgeGithubToken,
     saveGithubToken,
 } from "../../../../src/app/utils/storage/githubTokenStorage";
-import { settle } from "../../../../src/core/utils/settle";
+import { settle } from "../../../../src/core/utils/async/settle";
 import { stubIndexedDb } from "../../../helpers/indexedDb";
 import { githubTokenFixture as TOKEN } from "../../../fixtures/github";
 

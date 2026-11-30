@@ -8,7 +8,7 @@ import {
     isHealthFilterSectionApplicable,
     rowMatchesHealthFilters,
     type HealthFilters,
-} from "../../../../src/core/utils/healthFilters";
+} from "../../../../src/core/utils/health/healthFilters";
 import { BYTES_PER_KB } from "../../../../src/core/constants";
 import type { DependencyRow, PackageError, PackageInfo } from "../../../../src/core/types";
 import { fullDependency, sparseDependency } from "../../../fixtures/dependencies";

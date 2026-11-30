@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
-import { computeHealthScore, healthBand } from "../../../../src/core/utils/healthScore";
-import type { HealthSignals } from "../../../../src/core/utils/healthScore";
+import { computeHealthScore, healthBand } from "../../../../src/core/utils/health/healthScore";
+import type { HealthSignals } from "../../../../src/core/utils/health/healthScore";
 import {
     HEALTH_BAND_FAIR_MIN,
     HEALTH_BAND_GOOD_MIN,

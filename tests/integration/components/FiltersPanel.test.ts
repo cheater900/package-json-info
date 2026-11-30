@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { mount } from "@vue/test-utils";
 import FiltersPanel from "../../../src/app/components/FiltersPanel.vue";
-import type { HealthFilters } from "../../../src/core/utils/healthFilters";
+import type { HealthFilters } from "../../../src/core/utils/health/healthFilters";
 import { buttonWithText } from "../../helpers/wrapper";
 
 function mountPanel(modelValue: HealthFilters = {}) {

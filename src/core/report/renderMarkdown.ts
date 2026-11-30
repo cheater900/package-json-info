@@ -1,4 +1,4 @@
-import { markdownCell, markdownTableLines } from "../utils/markdown";
+import { markdownCell, markdownTableLines } from "../utils/format/markdown";
 import type { Report, ReportBlock } from "./types";
 
 /**

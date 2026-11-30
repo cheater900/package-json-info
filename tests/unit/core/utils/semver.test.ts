@@ -5,7 +5,7 @@ import {
     compareSemver,
     pinnedVersionOf,
     majorVersionsBehind,
-} from "../../../../src/core/utils/semver";
+} from "../../../../src/core/utils/package/semver";
 
 describe("isVersionOutdated", () => {
     it("returns false for declared version equal to latest", () => {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { settle } from "../../../../src/core/utils/settle";
+import { settle } from "../../../../src/core/utils/async/settle";
 
 describe("settle", () => {
     it("wraps resolved value", async () => {

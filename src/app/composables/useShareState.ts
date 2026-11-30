@@ -1,9 +1,9 @@
 import { watch } from "vue";
 import type { Ref } from "vue";
 import { encodeSteps, hrefWithSteps, parseSteps } from "../utils/pageUrl/shareState";
-import { WORKSPACE_ROOT } from "../../core/utils/workspaces";
+import { WORKSPACE_ROOT } from "../../core/utils/package/workspaces";
 import type { EntrySource, HistoryEntry } from "../utils/packageJsonHistory";
-import type { WorkspaceContext } from "../../core/utils/workspaces";
+import type { WorkspaceContext } from "../../core/utils/package/workspaces";
 import type { PackageInput } from "../../core/types";
 
 /** Loaders a share link replays; each resolves to true once its entry is loaded. */

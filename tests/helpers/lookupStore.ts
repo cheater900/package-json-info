@@ -1,5 +1,9 @@
-import type { LookupKind, LookupStore, StoredLookup } from "../../src/core/utils/memoizeLookup";
-import { lookupKey } from "../../src/core/utils/memoizeLookup";
+import type {
+    LookupKind,
+    LookupStore,
+    StoredLookup,
+} from "../../src/core/utils/async/memoizeLookup";
+import { lookupKey } from "../../src/core/utils/async/memoizeLookup";
 
 export type FakeLookupStore = LookupStore & {
     /** Everything saved so far, by lookupKey. */

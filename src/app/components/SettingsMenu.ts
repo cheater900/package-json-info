@@ -19,8 +19,8 @@ import {
     saveGithubToken,
 } from "../utils/storage/githubTokenStorage";
 import { clearLookups } from "../utils/storage/lookupStore";
-import { formatPercent } from "../../core/utils/percent";
-import { settle } from "../../core/utils/settle";
+import { formatPercent } from "../../core/utils/format/percent";
+import { settle } from "../../core/utils/async/settle";
 import IconCheck from "./icons/IconCheck.vue";
 import IconGear from "./icons/IconGear.vue";
 import IconGlobe from "./icons/IconGlobe.vue";

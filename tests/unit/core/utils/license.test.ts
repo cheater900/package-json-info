@@ -4,7 +4,7 @@ import {
     isCustomLicense,
     hasLicenseWarning,
     extractLicense,
-} from "../../../../src/core/utils/license";
+} from "../../../../src/core/utils/package/license";
 
 describe("isCopyleftLicense", () => {
     it("flags GPL-family SPDX identifiers", () => {

@@ -4,7 +4,7 @@ import { runInTestScope } from "../../../helpers/scope";
 import { useShareState } from "../../../../src/app/composables/useShareState";
 import { createHistoryEntry } from "../../../../src/app/utils/packageJsonHistory";
 import type { EntrySource, HistoryEntry } from "../../../../src/app/utils/packageJsonHistory";
-import type { WorkspaceContext } from "../../../../src/core/utils/workspaces";
+import type { WorkspaceContext } from "../../../../src/core/utils/package/workspaces";
 import { rootWorkspaceContext } from "../../../fixtures/workspaces";
 import { openShareLink, shareSteps } from "../../../helpers/shareLink";
 

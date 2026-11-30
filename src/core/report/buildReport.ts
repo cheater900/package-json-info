@@ -28,7 +28,7 @@ import {
 import { hasMessage, t } from "../i18n";
 import { isPackageError } from "../types";
 import type { DependencyListId, DependencyTable, PackageError, PackageInfo } from "../types";
-import { filterRowsByName, fmtIsoDate, formatCell } from "../utils/dependencyRowFormatting";
+import { filterRowsByName, fmtIsoDate, formatCell } from "../utils/format/dependencyRowFormatting";
 import {
     HEALTH_FILTER_SECTIONS,
     activeHealthFilters,
@@ -36,16 +36,16 @@ import {
     healthFilterPresetLabel,
     healthFilterSectionLabel,
     isHealthFilterSectionApplicable,
-} from "../utils/healthFilters";
+} from "../utils/health/healthFilters";
 import { columnLabel } from "../utils/tableColumns";
 import type {
     FilterSectionId,
     HealthFilterSection,
     HealthFilters,
     PresetMatcher,
-} from "../utils/healthFilters";
-import { slugFileBaseName } from "../utils/fileName";
-import { formatPercent } from "../utils/percent";
+} from "../utils/health/healthFilters";
+import { slugFileBaseName } from "../utils/format/fileName";
+import { formatPercent } from "../utils/format/percent";
 import type { Report, ReportBlock } from "./types";
 
 export type ReportInput = {

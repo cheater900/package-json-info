@@ -1,7 +1,7 @@
 import { isPackageError } from "../../core/types";
 import type { DependencyRow, PackageInput } from "../../core/types";
-import type { PackageJson } from "../../core/utils/packageJson";
-import type { WorkspaceContext } from "../../core/utils/workspaces";
+import type { PackageJson } from "../../core/utils/package/packageJson";
+import type { WorkspaceContext } from "../../core/utils/package/workspaces";
 
 /** Where a package.json was loaded from, when a link can load it again. */
 export type EntrySource =

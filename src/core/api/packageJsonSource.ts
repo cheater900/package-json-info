@@ -3,7 +3,7 @@ import { t } from "../i18n";
 import { isRepoHostUrl } from "../utils/repoUrl";
 import { isHttpUrl } from "../utils/url";
 import type { PackageInput } from "../types";
-import type { WorkspaceContext } from "../utils/workspaces";
+import type { WorkspaceContext } from "../utils/package/workspaces";
 import { fetchText } from "./http";
 import { fetchPackageJsonForVersion } from "./npmRegistry";
 import { fetchPackageJsonFromRepo } from "./repoPackageJson";

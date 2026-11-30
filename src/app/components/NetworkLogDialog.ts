@@ -3,7 +3,7 @@ import { MISSING_VALUE, DISPLAY_LOCALE } from "../../core/constants";
 import { t } from "../../core/i18n";
 import { NETWORK_LOG_URL_MAX_LENGTH } from "../constants";
 import { formatByteSize } from "../../core/utils/bytes";
-import { fmtList } from "../../core/utils/dependencyRowFormatting";
+import { fmtList } from "../../core/utils/format/dependencyRowFormatting";
 import { columnLabel } from "../../core/utils/tableColumns";
 import { networkLogEntries, networkLogSummary } from "../utils/networkLog";
 import type { NetworkLogEntry } from "../utils/networkLog";

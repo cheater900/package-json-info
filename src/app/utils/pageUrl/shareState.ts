@@ -1,6 +1,6 @@
 import { MAX_SHARE_STEP_LENGTH, MAX_SHARE_STEPS, SHARE_STEP_QUERY_PARAM } from "../../constants";
 import type { EntrySource, HistoryEntry } from "../packageJsonHistory";
-import { splitNameAndRange } from "../../../core/utils/npmSpec";
+import { splitNameAndRange } from "../../../core/utils/package/npmSpec";
 import { isHttpUrl } from "../../../core/utils/url";
 
 const STEP_PREFIX_DEPENDENCY = "dep:";

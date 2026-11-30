@@ -13,10 +13,10 @@ import {
     isRowRetryable,
     replaceRows,
 } from "../utils/packageJsonHistory";
-import { dependencyInputsOf, parsePackageJsonText } from "../../core/utils/packageJson";
-import type { PackageJson } from "../../core/utils/packageJson";
+import { dependencyInputsOf, parsePackageJsonText } from "../../core/utils/package/packageJson";
+import type { PackageJson } from "../../core/utils/package/packageJson";
 import type { EntrySource, HistoryEntry } from "../utils/packageJsonHistory";
-import type { WorkspaceContext } from "../../core/utils/workspaces";
+import type { WorkspaceContext } from "../../core/utils/package/workspaces";
 import type { DependencyListId, DependencyRow } from "../../core/types";
 import { githubToken, settings } from "../settings";
 

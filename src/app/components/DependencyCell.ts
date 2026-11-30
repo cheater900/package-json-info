@@ -1,9 +1,9 @@
 import { computed, defineComponent } from "vue";
 import type { PropType } from "vue";
 import { t } from "../../core/i18n";
-import { fmtList, formatCell } from "../../core/utils/dependencyRowFormatting";
-import { healthBand } from "../../core/utils/healthScore";
-import { hasLicenseWarning } from "../../core/utils/license";
+import { fmtList, formatCell } from "../../core/utils/format/dependencyRowFormatting";
+import { healthBand } from "../../core/utils/health/healthScore";
+import { hasLicenseWarning } from "../../core/utils/package/license";
 import { FAILED_VALUE, MISSING_VALUE, REFERRER_POLICY } from "../../core/constants";
 import type { PackageInfo } from "../../core/types";
 import type { ColumnDef } from "../../core/utils/tableColumns";

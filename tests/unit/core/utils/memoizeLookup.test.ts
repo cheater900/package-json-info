@@ -1,8 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
 import { z } from "zod";
 import { configureCore } from "../../../../src/core/runtime";
-import { memoizeLookup, parseStoredLookup } from "../../../../src/core/utils/memoizeLookup";
-import type { Lookup, LookupStore } from "../../../../src/core/utils/memoizeLookup";
+import { memoizeLookup, parseStoredLookup } from "../../../../src/core/utils/async/memoizeLookup";
+import type { Lookup, LookupStore } from "../../../../src/core/utils/async/memoizeLookup";
 import { nextTask } from "../../../helpers/timers";
 
 const LIVE_ERROR = new Error("offline");

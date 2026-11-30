@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { slugFileBaseName } from "../../../../src/core/utils/fileName";
+import { slugFileBaseName } from "../../../../src/core/utils/format/fileName";
 
 const SUFFIX = "dependencies";
 

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { ZodType } from "zod";
-import { coreRuntime } from "../runtime";
+import { coreRuntime } from "../../runtime";
 import { memoizeAsync } from "./memoizeAsync";
 import { settle } from "./settle";
 

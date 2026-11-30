@@ -1,5 +1,5 @@
 import { DEFAULT_FETCH_CONCURRENCY, DEFAULT_FETCH_TIMEOUT_MS } from "./constants";
-import type { LookupStore } from "./utils/memoizeLookup";
+import type { LookupStore } from "./utils/async/memoizeLookup";
 
 /** Settings core reads at call time; the host app owns where they live. */
 export type CoreSettings = {

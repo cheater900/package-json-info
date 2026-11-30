@@ -1,12 +1,12 @@
 import { GITHUB_ENTRY_FILE, PACKAGE_JSON_FILE, PNPM_WORKSPACE_FILE } from "../constants";
-import { settle } from "../utils/settle";
+import { settle } from "../utils/async/settle";
 import {
     matchWorkspaceDirs,
     parsePnpmWorkspacePatterns,
     workspacePatternsOf,
     WORKSPACE_ROOT,
-} from "../utils/workspaces";
-import type { RepoRef, WorkspaceContext } from "../utils/workspaces";
+} from "../utils/package/workspaces";
+import type { RepoRef, WorkspaceContext } from "../utils/package/workspaces";
 import { fetchGithubTree, githubRawFileUrl } from "./github";
 import { fetchSourceTextIfFound } from "./http";
 

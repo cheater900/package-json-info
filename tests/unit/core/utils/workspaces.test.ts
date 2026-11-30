@@ -3,7 +3,7 @@ import {
     matchWorkspaceDirs,
     parsePnpmWorkspacePatterns,
     workspacePatternsOf,
-} from "../../../../src/core/utils/workspaces";
+} from "../../../../src/core/utils/package/workspaces";
 import {
     MAX_WORKSPACE_DIRS,
     MAX_WORKSPACE_PATTERN_LENGTH,

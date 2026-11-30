@@ -9,7 +9,7 @@ import {
     replayRequest,
     startNetworkLog,
 } from "../../../../src/app/utils/networkLog";
-import { settle } from "../../../../src/core/utils/settle";
+import { settle } from "../../../../src/core/utils/async/settle";
 import { HTTP_STATUS, stubFetchPending, stubFetchWith } from "../../../helpers/fetchMock";
 import { resetSettings } from "../../../helpers/settings";
 import { REQUEST_URL, subjectOf } from "../../../helpers/requests";

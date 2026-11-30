@@ -6,8 +6,8 @@ import {
     activeHealthFilterCount,
     healthFilterPresetLabel,
     healthFilterSectionLabel,
-} from "../../core/utils/healthFilters";
-import type { FilterSectionId, HealthFilters } from "../../core/utils/healthFilters";
+} from "../../core/utils/health/healthFilters";
+import type { FilterSectionId, HealthFilters } from "../../core/utils/health/healthFilters";
 
 /**
  * In-page panel with one radio group per health filter section: "Any"

@@ -1,4 +1,4 @@
-import { DISPLAY_LOCALE } from "../constants";
+import { DISPLAY_LOCALE } from "../../constants";
 
 const PERCENT_FORMAT = new Intl.NumberFormat(DISPLAY_LOCALE, { style: "percent" });
 

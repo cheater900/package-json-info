@@ -3,7 +3,7 @@ import {
     buildExportDocument,
     exportFileBaseName,
 } from "../../../../src/core/export/buildExportDocument";
-import { fmtDate } from "../../../../src/core/utils/dependencyRowFormatting";
+import { fmtDate } from "../../../../src/core/utils/format/dependencyRowFormatting";
 import { FAILED_VALUE, MISSING_VALUE } from "../../../../src/core/constants";
 import { fullDependency, sparseDependency } from "../../../fixtures/dependencies";
 

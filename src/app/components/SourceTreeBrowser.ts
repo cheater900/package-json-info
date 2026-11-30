@@ -5,7 +5,7 @@ import { fetchSourceTree } from "../../core/api/sourceTree";
 import type { SourceTree } from "../../core/api/sourceTree";
 import type { FileTreeNode } from "../../core/utils/fileTree";
 import type { SourceTreeRef } from "../../core/types";
-import { settle } from "../../core/utils/settle";
+import { settle } from "../../core/utils/async/settle";
 import FileTreeItem from "./FileTreeItem.vue";
 
 export default defineComponent({

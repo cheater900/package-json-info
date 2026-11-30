@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { OSV_MAX_PAGES, OSV_NPM_ECOSYSTEM, OSV_QUERY_URL } from "../constants";
 import { lenient } from "../utils/lenient";
-import type { Lookup } from "../utils/memoizeLookup";
+import type { Lookup } from "../utils/async/memoizeLookup";
 import { fetchJson } from "./http";
 import { defineLookup, StoredCountSchema, trackedLookup } from "./trackedLookup";
 import type { Requester } from "./trackedLookup";

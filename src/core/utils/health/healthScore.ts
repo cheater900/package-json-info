@@ -13,9 +13,9 @@ import {
     HEALTH_WEIGHT_RELEASE_AGE,
     HEALTH_WEIGHT_VULNERABILITIES,
     MS_PER_MONTH,
-} from "../constants";
-import type { PackageInfo } from "../types";
-import { parseTime } from "./date";
+} from "../../constants";
+import type { PackageInfo } from "../../types";
+import { parseTime } from "../format/date";
 
 /** Row fields the score reads. A null field means "signal unavailable", not "bad". */
 export type HealthSignals = Pick<

@@ -1,6 +1,6 @@
 import { jsPDF } from "jspdf";
 import { autoTable } from "jspdf-autotable";
-import { pdfTableContent, pdfText } from "../utils/pdf";
+import { pdfTableContent, pdfText } from "../utils/format/pdf";
 import type { Report, ReportBlock } from "./types";
 
 /** Page layout in millimeters (jsPDF default unit). */

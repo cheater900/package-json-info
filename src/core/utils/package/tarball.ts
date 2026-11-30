@@ -1,7 +1,7 @@
-import { BYTES_PER_MB, MAX_UNPACKED_TARBALL_BYTES } from "../constants";
-import { t } from "../i18n";
-import { readBytesUpTo } from "./bytes";
-import { settle } from "./settle";
+import { BYTES_PER_MB, MAX_UNPACKED_TARBALL_BYTES } from "../../constants";
+import { t } from "../../i18n";
+import { readBytesUpTo } from "../bytes";
+import { settle } from "../async/settle";
 
 /** lib.dom types `DecompressionStream` input as `BufferSource`, which rejects a plain `Uint8Array` stream. */
 type GzipTransform = ReadableWritablePair<Uint8Array, Uint8Array>;

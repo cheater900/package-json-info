@@ -8,7 +8,7 @@ import type { ReportInput } from "../../../../src/core/report/buildReport";
 import { renderReportMarkdown } from "../../../../src/core/report/renderMarkdown";
 import type { Report, ReportBlock } from "../../../../src/core/report/types";
 import { HEALTH_BAND_FAIR_MIN, HEALTH_BAND_GOOD_MIN } from "../../../../src/core/constants";
-import { HEALTH_FILTER_SECTIONS } from "../../../../src/core/utils/healthFilters";
+import { HEALTH_FILTER_SECTIONS } from "../../../../src/core/utils/health/healthFilters";
 import { t } from "../../../../src/core/i18n";
 import en from "../../../../src/core/i18n/locales/en.json" with { type: "json" };
 import { fullDependency, sparseDependency } from "../../../fixtures/dependencies";
